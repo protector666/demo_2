@@ -1,0 +1,67 @@
+{
+  "status": "passed",
+  "manager_sha256": "e766996ca216cc9e7f22b50132d9ec575e96097ac3e1abbfdafea67bf9edb32e",
+  "instance": {
+    "status": "running",
+    "host": "127.0.0.1",
+    "port": 3337,
+    "datadir": "E:\\codex\\短视频系统2.0\\demo_2\\.runtime\\mysql-local\\data",
+    "databases": [
+      "pulselens_verify",
+      "pulselens_restored",
+      "pulselens_rollback"
+    ],
+    "server_uuid": "ea2e2bde-e0d5-11f1-98f5-02509f2415fb",
+    "service_registered": false,
+    "installed_mysql84_service_untouched": true,
+    "path_alias": "C:\\Users\\26766\\.codex\\visualizations\\2026\\11\\12\\01a1d028-08a8-7781-96ed-03045afa8c91\\pulselens-mysql-local",
+    "version": "8.4.11",
+    "bind_address": "127.0.0.1",
+    "process_id": 56408,
+    "supervisor_process_id": 58968,
+    "process_started_at": "2026-11-15T09:30:57.0633990Z"
+  },
+  "daily_user": "mx\\26766",
+  "private_directory_protected": true,
+  "private_allowed_principals": 3,
+  "credentials_printed": false,
+  "temporary_bootstrap_removed": true,
+  "current_app_account": "pulselens_local@127.0.0.1",
+  "app_grants": [
+    "GRANT USAGE ON *.* TO `pulselens_local`@`127.0.0.1`",
+    "GRANT SELECT, INSERT, UPDATE, DELETE, CREATE, REFERENCES, INDEX, ALTER ON `pulselens_restored`.* TO `pulselens_local`@`127.0.0.1`",
+    "GRANT SELECT, INSERT, UPDATE, DELETE, CREATE, REFERENCES, INDEX, ALTER ON `pulselens_rollback`.* TO `pulselens_local`@`127.0.0.1`",
+    "GRANT SELECT, INSERT, UPDATE, DELETE, CREATE, REFERENCES, INDEX, ALTER ON `pulselens_verify`.* TO `pulselens_local`@`127.0.0.1`"
+  ],
+  "app_access_to_mysql_user_denied": true,
+  "pymysql_tls_cipher": "TLS_AES_256_GCM_SHA384",
+  "sqlalchemy_tls_cipher": "TLS_AES_256_GCM_SHA384",
+  "tables_present_at_check": {
+    "pulselens_verify": 7
+  },
+  "lifecycle": {
+    "start": true,
+    "same_instance_reuse": true,
+    "graceful_shutdown": true,
+    "restart_same_server_uuid": true
+  },
+  "original_mysql84_port3306_pid": 10340,
+  "original_service_untouched": true,
+  "new_model_training": 0,
+  "new_database_rows_created": 0,
+  "notes": [
+    "An explicit ASCII directory junction resolves to the project-private runtime directory; database bytes stay in demo_2.",
+    "Windows MySQL supervises a worker; manager verifies parent process and executable in addition to UUID/data directory.",
+    "Temporary initialization password is confined to ignored owner-private logs."
+  ],
+  "manager_boundary_tests_passed": 13,
+  "checked_at": "2026-11-15T09:36:12.414146+00:00",
+  "final_same_instance_reuse_passed": true,
+  "review": {
+    "correctness": "passed",
+    "readability": "passed",
+    "architecture": "passed",
+    "security": "passed",
+    "performance": "passed"
+  }
+}

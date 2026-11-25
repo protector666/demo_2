@@ -1,0 +1,29 @@
+{
+  "status": "passed",
+  "raw_rows": 100000,
+  "independent_baseline": {
+    "views": 16001,
+    "users": 152,
+    "effective_rate": 0.7355790263108556,
+    "completion_rate": 0.3223548528216986,
+    "like_rate": 0.010436847697018936,
+    "avg_watch_time": 39.6606462096119
+  },
+  "api_overview_seconds": 0.2202,
+  "xlsx_sheets": [
+    "数据",
+    "分类表现",
+    "时间趋势",
+    "口径与来源"
+  ],
+  "checks": [
+    "independent csv aggregation matches API",
+    "pagination",
+    "threshold monotonicity",
+    "CTR unavailable",
+    "VK unavailable error",
+    "invalid threshold rejected",
+    "CSV attachment",
+    "XLSX metadata"
+  ]
+}

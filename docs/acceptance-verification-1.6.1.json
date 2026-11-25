@@ -1,0 +1,412 @@
+{
+  "schema": "pulselens-acceptance-result-v1",
+  "status": "passed",
+  "checked_at": "2026-11-15T07:29:33.226491+00:00",
+  "version": "1.6.1",
+  "mode": "local_integrity_and_live_get",
+  "baseline_sha256": "888ca828e566c3d4b2c8989ded421ede6f9c25db27db02dda8434d5da541ebf0",
+  "verifier_sha256": "8303de177ca990f61e33e89e8760189688a19e184fd222ece518489ea454d02c",
+  "checks": [
+    {
+      "name": "pinned release files",
+      "status": "passed",
+      "detail": {
+        "files": 310,
+        "bytes": 294813903
+      },
+      "seconds": 0.636
+    },
+    {
+      "name": "SQLite release state and integrity",
+      "status": "passed",
+      "detail": {
+        "dataset_info": {
+          "rows": 2,
+          "sha256": "43bc18258980a708d54ee4e71fc9f5165c2fa479e50e9d23ac85e37a862b38a5"
+        },
+        "behavior_log": {
+          "rows": 94386,
+          "sha256": "032778ae5d30ad5a0b788c0046a33e502107844deee39fc2b16a6282fc2ab117"
+        },
+        "model_experiment": {
+          "rows": 25,
+          "sha256": "a779f05fbeffc1c78b09fb2725662e8fbb8062d881f21c1244c1030bf3c55966"
+        },
+        "research_study": {
+          "rows": 4,
+          "sha256": "3bb631329c8b2a796a5f2b77e67ebe4baf4126c073e6d7397cdfd8330f36a968"
+        },
+        "dataset_version": {
+          "rows": 2,
+          "sha256": "198f0ead5291d293ff6f0666ddcd1f40a9e4294d5570977d23fd6237c37e6793"
+        },
+        "experiment_job": {
+          "rows": 0,
+          "sha256": "5d26ff043759018ff0a8312c02508ba8d73a9f1e1f6b988d7ccbbb173f52d938"
+        },
+        "report_record": {
+          "rows": 9,
+          "sha256": "9e933e52812b03ed234913f62c2a686590d5ffd8a2c82fe0db2107f56e6108c6"
+        }
+      },
+      "seconds": 2.96
+    },
+    {
+      "name": "live datasets match local database",
+      "status": "passed",
+      "detail": null,
+      "seconds": 0.004
+    },
+    {
+      "name": "live experiment history matches release",
+      "status": "passed",
+      "detail": null,
+      "seconds": 0.034
+    },
+    {
+      "name": "independent SQL aggregates match overview",
+      "status": "passed",
+      "detail": {
+        "events": 94386,
+        "users": 1000,
+        "videos": 53809
+      },
+      "seconds": 4.162
+    },
+    {
+      "name": "feedback known denominators",
+      "status": "passed",
+      "detail": {
+        "actions": 6
+      },
+      "seconds": 4.215
+    },
+    {
+      "name": "query pagination and user history",
+      "status": "passed",
+      "detail": {
+        "page_size": 2,
+        "category_filter": "passed",
+        "user_detail": "passed"
+      },
+      "seconds": 12.352
+    },
+    {
+      "name": "empty results, invalid inputs and unavailable VK",
+      "status": "passed",
+      "detail": {
+        "explicit_error_cases": 6,
+        "empty_rates": null
+      },
+      "seconds": 4.069
+    },
+    {
+      "name": "typed study matched-support-v1",
+      "status": "passed",
+      "detail": {
+        "id": "42c575f51dc34c559f9257babea29e08",
+        "sha256": "73d05ca8fa49065373a1f028ca5d38b7f3dd90cc364ac2a4d707d633e6efedf9"
+      },
+      "seconds": 0.578
+    },
+    {
+      "name": "typed study fixed-target-ablation-v2",
+      "status": "passed",
+      "detail": {
+        "id": "e9b6ad524d3f497cad01bab1ef5253f1",
+        "sha256": "3c3f0e5d96006d2d60d5bd4624a5bd9493a23627a85e3cfbc43acf27a48406e3"
+      },
+      "seconds": 0.281
+    },
+    {
+      "name": "typed study subgroup-robustness-v1",
+      "status": "passed",
+      "detail": {
+        "id": "f7da01c37cdf482ab5475233b2a55ad0",
+        "sha256": "eb314c4c33ff5a66ec2fce24a619a11774811ac81efd0f618ee6ca2cfe62096f"
+      },
+      "seconds": 0.143
+    },
+    {
+      "name": "typed study diversity-reranking-v1",
+      "status": "passed",
+      "detail": {
+        "id": "f8cf213fb0b9480dabaf6fa2c343c79e",
+        "sha256": "866b0023b779ff8999aedcfab26c32f45ae6bb2a0245ae0f32467566b9d217ef"
+      },
+      "seconds": 0.108
+    },
+    {
+      "name": "readable HTML report and evidence ZIP",
+      "status": "passed",
+      "detail": {
+        "bytes": 2423041,
+        "members": 13,
+        "checksums": 12
+      },
+      "seconds": 0.463
+    },
+    {
+      "name": "frontend assets served from this release",
+      "status": "passed",
+      "detail": {
+        "assets": 4
+      },
+      "seconds": 0.188
+    },
+    {
+      "name": "host protection",
+      "status": "passed",
+      "detail": null,
+      "seconds": 0.002
+    },
+    {
+      "name": "stable live service",
+      "status": "passed",
+      "detail": {
+        "service": {
+          "status": "ok",
+          "database": "sqlite",
+          "version": "1.6.1",
+          "capabilities": [
+            "source_quality",
+            "immutable_versions",
+            "complete_user_cohort",
+            "full_event_schema",
+            "unified_evaluation",
+            "experiment_jobs",
+            "paired_bootstrap",
+            "fixed_target_ablation",
+            "matched_positive_pairs",
+            "diversity_reranking",
+            "subgroup_robustness_report"
+          ],
+          "service": "pulselens",
+          "process_id": 49892,
+          "instance_id": "5887a0e35898478fb7880644b6ad30e7"
+        },
+        "requests": [
+          {
+            "path": "/api/health",
+            "status": 200,
+            "seconds": 0.009
+          },
+          {
+            "path": "/api/datasets",
+            "status": 200,
+            "seconds": 0.003
+          },
+          {
+            "path": "/api/experiments",
+            "status": 200,
+            "seconds": 0.03
+          },
+          {
+            "path": "/api/overview",
+            "status": 200,
+            "seconds": 4.158
+          },
+          {
+            "path": "/api/metrics",
+            "status": 200,
+            "seconds": 0.004
+          },
+          {
+            "path": "/api/actions",
+            "status": 200,
+            "seconds": 4.215
+          },
+          {
+            "path": "/api/behaviors?page_size=2&page=2",
+            "status": 200,
+            "seconds": 4.006
+          },
+          {
+            "path": "/api/behaviors?page_size=2&page=1",
+            "status": 200,
+            "seconds": 4.002
+          },
+          {
+            "path": "/api/users/9933",
+            "status": 200,
+            "seconds": 4.072
+          },
+          {
+            "path": "/api/behaviors?page_size=2&category=%E8%B5%84%E8%AE%AF",
+            "status": 200,
+            "seconds": 0.27
+          },
+          {
+            "path": "/api/overview?dataset_id=vk_lsvd",
+            "status": 409,
+            "seconds": 0.004
+          },
+          {
+            "path": "/api/overview?dataset_id=unknown",
+            "status": 422,
+            "seconds": 0.02
+          },
+          {
+            "path": "/api/overview?start=2022-09-22&end=2022-09-15",
+            "status": 422,
+            "seconds": 0.003
+          },
+          {
+            "path": "/api/overview?completion_threshold=2",
+            "status": 422,
+            "seconds": 0.003
+          },
+          {
+            "path": "/api/behaviors?page_size=1000",
+            "status": 422,
+            "seconds": 0.002
+          },
+          {
+            "path": "/api/users/__acceptance_missing_user__",
+            "status": 404,
+            "seconds": 3.813
+          },
+          {
+            "path": "/api/overview?category=__acceptance_missing_category__",
+            "status": 200,
+            "seconds": 0.225
+          },
+          {
+            "path": "/api/matched-studies",
+            "status": 200,
+            "seconds": 0.024
+          },
+          {
+            "path": "/api/matched-studies/42c575f51dc34c559f9257babea29e08",
+            "status": 200,
+            "seconds": 0.548
+          },
+          {
+            "path": "/api/matched-studies/e9b6ad524d3f497cad01bab1ef5253f1",
+            "status": 409,
+            "seconds": 0.003
+          },
+          {
+            "path": "/api/studies",
+            "status": 200,
+            "seconds": 0.004
+          },
+          {
+            "path": "/api/studies/e9b6ad524d3f497cad01bab1ef5253f1",
+            "status": 200,
+            "seconds": 0.27
+          },
+          {
+            "path": "/api/studies/42c575f51dc34c559f9257babea29e08",
+            "status": 409,
+            "seconds": 0.004
+          },
+          {
+            "path": "/api/robustness-studies",
+            "status": 200,
+            "seconds": 0.022
+          },
+          {
+            "path": "/api/robustness-studies/f7da01c37cdf482ab5475233b2a55ad0",
+            "status": 200,
+            "seconds": 0.112
+          },
+          {
+            "path": "/api/robustness-studies/42c575f51dc34c559f9257babea29e08",
+            "status": 409,
+            "seconds": 0.004
+          },
+          {
+            "path": "/api/diversity-studies",
+            "status": 200,
+            "seconds": 0.028
+          },
+          {
+            "path": "/api/diversity-studies/f8cf213fb0b9480dabaf6fa2c343c79e",
+            "status": 200,
+            "seconds": 0.073
+          },
+          {
+            "path": "/api/diversity-studies/42c575f51dc34c559f9257babea29e08",
+            "status": 409,
+            "seconds": 0.003
+          },
+          {
+            "path": "/api/robustness-studies/f7da01c37cdf482ab5475233b2a55ad0/report",
+            "status": 200,
+            "seconds": 0.082
+          },
+          {
+            "path": "/api/robustness-studies/f7da01c37cdf482ab5475233b2a55ad0/bundle",
+            "status": 200,
+            "seconds": 0.339
+          },
+          {
+            "path": "/",
+            "status": 200,
+            "seconds": 0.14
+          },
+          {
+            "path": "/assets/index-DQXP8E7T.js",
+            "status": 200,
+            "seconds": 0.005
+          },
+          {
+            "path": "/assets/vue-Vcm86PpA.js",
+            "status": 200,
+            "seconds": 0.004
+          },
+          {
+            "path": "/assets/charts-2nKZW6by.js",
+            "status": 200,
+            "seconds": 0.007
+          },
+          {
+            "path": "/assets/index-BPkqIV6-.css",
+            "status": 200,
+            "seconds": 0.026
+          },
+          {
+            "path": "/api/health",
+            "status": 400,
+            "seconds": 0.002
+          },
+          {
+            "path": "/api/health",
+            "status": 200,
+            "seconds": 0.003
+          }
+        ]
+      },
+      "seconds": 26.662
+    },
+    {
+      "name": "all seven logical tables unchanged",
+      "status": "passed",
+      "detail": {
+        "tables": 7,
+        "unchanged": true
+      },
+      "seconds": 1.588
+    }
+  ],
+  "failed_checks": [],
+  "seconds": 31.847,
+  "new_training_runs": 0,
+  "new_ranking_inference_runs": 0,
+  "scope": "Pinned local release integrity and selected read-only API behavior; not full external validation.",
+  "not_rerun": [
+    "browser/mobile visual QA",
+    "general CSV/XLSX export (writes report history)",
+    "model fitting and independent metric reconstruction"
+  ],
+  "not_validated": [
+    "VK-LSVD import and cross-source replication",
+    "upstream truth of reconstructed logs",
+    "live MySQL",
+    "SASRec/LightGCN training",
+    "online CTR or causal/A-B improvement",
+    "multi-user/public deployment",
+    "fresh-machine dependency installation"
+  ]
+}

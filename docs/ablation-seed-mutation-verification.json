@@ -1,0 +1,7 @@
+{
+  "status": "passed",
+  "mutation": "bootstrap seed overwrites training seed in paired metadata",
+  "regression_detected": true,
+  "production_sha256_unchanged": "32b35416db06d5fda6790dd7c2a1283d518b7e1a3486c94889d5eb5f254a0204",
+  "isolated_test_exit": 1
+}

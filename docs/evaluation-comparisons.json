@@ -1,0 +1,90 @@
+{
+  "status": "passed",
+  "independently_recomputed_paired_bootstrap": true,
+  "results": [
+    {
+      "left_id": "25ba8d2571ac449d9459d66e41db912a",
+      "right_id": "55283571fdef401aa394f03e187813a9",
+      "protocol_fingerprint": "690793b0b1b3dfb9140023daf3fe8fa5aaa586f53fccf341892d58a6e9ad2005",
+      "split": "test",
+      "top_k": 10,
+      "paired_users": 488,
+      "direction": "right minus left",
+      "metrics": {
+        "recall": {
+          "difference": 0.0003408294801737425,
+          "ci_lower": -0.0006234959541824294,
+          "ci_upper": 0.0013331144038111207,
+          "interval_excludes_zero": false
+        },
+        "ndcg": {
+          "difference": 0.0001585386577339863,
+          "ci_lower": -0.001138768783115732,
+          "ci_upper": 0.0014336469614104768,
+          "interval_excludes_zero": false
+        }
+      },
+      "method": "paired percentile user bootstrap",
+      "bootstrap_samples": 2000,
+      "seed": 1729,
+      "confidence_level": 0.95,
+      "warning": "用户bootstrap不涵盖训练种子、源文件缺陷或平台曝光机制的不确定性。"
+    },
+    {
+      "left_id": "25ba8d2571ac449d9459d66e41db912a",
+      "right_id": "2a71baa776c04afc8fb289a2c1911ef5",
+      "protocol_fingerprint": "690793b0b1b3dfb9140023daf3fe8fa5aaa586f53fccf341892d58a6e9ad2005",
+      "split": "test",
+      "top_k": 10,
+      "paired_users": 488,
+      "direction": "right minus left",
+      "metrics": {
+        "recall": {
+          "difference": -0.0020225744201154035,
+          "ci_lower": -0.007316499842370744,
+          "ci_upper": 0.0010518922675684954,
+          "interval_excludes_zero": false
+        },
+        "ndcg": {
+          "difference": -0.0013316232487014831,
+          "ci_lower": -0.004174411316997588,
+          "ci_upper": 0.0007361387043146086,
+          "interval_excludes_zero": false
+        }
+      },
+      "method": "paired percentile user bootstrap",
+      "bootstrap_samples": 2000,
+      "seed": 1729,
+      "confidence_level": 0.95,
+      "warning": "用户bootstrap不涵盖训练种子、源文件缺陷或平台曝光机制的不确定性。"
+    },
+    {
+      "left_id": "25ba8d2571ac449d9459d66e41db912a",
+      "right_id": "fa9f9b53b1c84f6ebcab370581244c08",
+      "protocol_fingerprint": "690793b0b1b3dfb9140023daf3fe8fa5aaa586f53fccf341892d58a6e9ad2005",
+      "split": "test",
+      "top_k": 10,
+      "paired_users": 488,
+      "direction": "right minus left",
+      "metrics": {
+        "recall": {
+          "difference": 0.001353280144263751,
+          "ci_lower": 0.00012293347590478738,
+          "ci_upper": 0.0028813578839193567,
+          "interval_excludes_zero": true
+        },
+        "ndcg": {
+          "difference": 0.004036017865929088,
+          "ci_lower": 0.001502650149173066,
+          "ci_upper": 0.007036647337685476,
+          "interval_excludes_zero": true
+        }
+      },
+      "method": "paired percentile user bootstrap",
+      "bootstrap_samples": 2000,
+      "seed": 1729,
+      "confidence_level": 0.95,
+      "warning": "用户bootstrap不涵盖训练种子、源文件缺陷或平台曝光机制的不确定性。"
+    }
+  ]
+}

@@ -1,0 +1,86 @@
+{
+  "status": "passed",
+  "version": "1.4.0",
+  "study_id": "42c575f51dc34c559f9257babea29e08",
+  "manifest_sha256": "73d05ca8fa49065373a1f028ca5d38b7f3dd90cc364ac2a4d707d633e6efedf9",
+  "dataset_version": "v2-94db86a7e0a9738b389eb196",
+  "production_experiments": 25,
+  "production_ablation_studies": 1,
+  "production_matched_studies": 1,
+  "training_sources_unchanged_from_pretraining_freeze": [
+    "research/bpr.py",
+    "research/run_bpr.py",
+    "research/run_ablation.py",
+    "research/duration_calibration.py",
+    "backend/app/evaluation.py",
+    "backend/app/recommendation.py",
+    "research/matched_labels.py",
+    "research/run_matched.py",
+    "backend/app/experiment_artifacts.py"
+  ],
+  "tests": {
+    "backend_pytest": 81,
+    "research_unittest": 33,
+    "frontend_node": 25
+  },
+  "production_audit_vulnerabilities": 0,
+  "browser": {
+    "actual_export_and_all_44_checksums": true,
+    "fixed_study_unchanged_when_slider_90_to_50": true,
+    "slider_restored_to_90": true,
+    "paired_training_seeds_distinct_from_bootstrap": true,
+    "actual_10_vs_30_epoch_budget_visible": true,
+    "console_errors": [],
+    "desktop_width": 1280,
+    "desktop_document_scroll_width": 1265,
+    "mobile_width": 390,
+    "mobile_document_scroll_width": 375,
+    "temporary_viewport_reset": true,
+    "final_current_study_confirmed_in_default_database": true
+  },
+  "screenshots": {
+    "matched-desktop.jpg": {
+      "width": 1265,
+      "height": 712,
+      "sha256": "5fa441207fd23188b9f0248f7ddc9c10d93af2cee4c2d4e5970d5d094ac2f42a"
+    },
+    "matched-mobile.jpg": {
+      "width": 375,
+      "height": 811,
+      "sha256": "d64d345b3cada7832b719e4d14c5f5e20cf1b457533c0472f75f01a1a0bd8c5b"
+    }
+  },
+  "managed_start_cmd": "passed",
+  "service_identity_at_check": {
+    "status": "ok",
+    "database": "sqlite",
+    "version": "1.4.0",
+    "capabilities": [
+      "source_quality",
+      "immutable_versions",
+      "complete_user_cohort",
+      "full_event_schema",
+      "unified_evaluation",
+      "experiment_jobs",
+      "paired_bootstrap",
+      "fixed_target_ablation",
+      "matched_positive_pairs"
+    ],
+    "service": "pulselens",
+    "process_id": 14308,
+    "instance_id": "d2dccb5123fd4fb9b5ffb318ed5a3401"
+  },
+  "managed_stop_cmd": "passed",
+  "final_ports": [
+    {
+      "port": 8000,
+      "listening": false,
+      "method": "netstat -ano -p tcp; no matching LISTENING rows"
+    },
+    {
+      "port": 8011,
+      "listening": false,
+      "method": "netstat -ano -p tcp; no matching LISTENING rows"
+    }
+  ]
+}

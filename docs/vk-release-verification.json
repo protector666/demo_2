@@ -1,0 +1,125 @@
+{
+  "schema": "pulselens-vk-release-verification-v1",
+  "status": "passed",
+  "version": "1.8.0",
+  "checked_at": "2026-11-16T04:29:39.390616+00:00",
+  "dataset": {
+    "id": "vk_lsvd",
+    "version": "v2-eb544ef0f5c5a29653f014b4",
+    "rows": 43158,
+    "users": 1000,
+    "items": 16575,
+    "split_counts": {
+      "train": 39558,
+      "validation": 1867,
+      "test": 1733
+    },
+    "snapshot_sha256": "8146e877dacfd350186e6067d2ed01106bc3bf7dafa21a52ff1bddb6f679ce7e",
+    "source_content_fingerprint": "7f9f5ebbae6362e72a59f6690fa12b0cb2471e7c54f78fa2b46dcb78820fbbb5",
+    "official_revision": "084a18386e149a454dd6dbe0123478e75c6b09ce",
+    "official_files": 29,
+    "official_subset_rows": 4044900,
+    "all_precise_times_null": true
+  },
+  "preserved": {
+    "shortvideo_rows": 94386,
+    "shortvideo_version": "v2-94db86a7e0a9738b389eb196",
+    "experiments": 25,
+    "studies": 4,
+    "immutable_original_files": 83,
+    "shortvideo_source_records_exact": true,
+    "mysql_non_vk_exact": true,
+    "mysql_report_history_unchanged": true
+  },
+  "validation": {
+    "backend_passed": 209,
+    "backend_skipped_posix_only": 1,
+    "script_unittest": 38,
+    "frontend": 61,
+    "launcher": 17,
+    "stop": 12,
+    "build": "passed",
+    "sqlite_live_checks": 17,
+    "sqlite_offline_checks": 3,
+    "mysql_read_only": "passed",
+    "mysql_api_checks": 12,
+    "independent_raw_cohort_locators": 43158,
+    "all_week_filters": 27,
+    "csv_validation_rows": 1867,
+    "xlsx_bytes": 8311,
+    "snapshot_restore": "passed",
+    "browser": "passed",
+    "console_errors": [],
+    "viewport_restored": true
+  },
+  "baseline": {
+    "path": "docs/release-baseline.json",
+    "sha256": "86227606356fb264f7fd28d20b5a1bede25b8ef73a6c32e490343f8fe5073fb2",
+    "files": 359,
+    "bytes": 330183202,
+    "prior_1_7_sha256": "40126f5902a51e6f18cf5212b783c60060cf5baa1b04d971290cad09a74063f1"
+  },
+  "mysql_sync_backup": {
+    "path": "E:\\codex\\短视频系统2.0\\demo_2\\.runtime\\mysql-before-vk-1.8-fb27b40f7e7a41fda7dd0fecf71c79a0.zip",
+    "sha256": "0a20421ac382a83f8c098c67b9c302b956a5ad8437142f116c355d3dc2ae0ca9",
+    "snapshot": {
+      "schema": "pulselens-semantic-snapshot-v1",
+      "tables": {
+        "dataset_info": {
+          "rows": 2,
+          "sha256": "5503b5355a4b41423cfbb0740d8f33ed3d7b2cf51337b149fda53a3332f45b5f"
+        },
+        "behavior_log": {
+          "rows": 94386,
+          "sha256": "5d6929cb186a8b991eb66eb3baabb52060a633944a673edb58ea8a22e3a8cd46"
+        },
+        "model_experiment": {
+          "rows": 25,
+          "sha256": "26660259ce3f6147ec05bdbdb882825c14261df1d02022b6d2dc03845e1e3ad4"
+        },
+        "research_study": {
+          "rows": 4,
+          "sha256": "f3bd3f5bc8f488d4fb31239f5f7a55694a2172f5c17ed1eeeafa898fa7105ea7"
+        },
+        "dataset_version": {
+          "rows": 2,
+          "sha256": "25fd985a57d97a9945d44833840aa75a1fe42ebf2f3801e015f693416eca9ea6"
+        },
+        "experiment_job": {
+          "rows": 0,
+          "sha256": "adef86cafd2f3c9e0bec0990122723e792ae3350b8dfa2b009cbd8b8d5c9aa68"
+        },
+        "report_record": {
+          "rows": 11,
+          "sha256": "d1827c74c04b5b5734f70bb3b97501fb5e238032f8f56566561571a72ff4b696"
+        }
+      },
+      "sha256": "37fb18208f59f69043aa7764861d106992cfe2fddb05b4304621bf915563f474"
+    }
+  },
+  "evidence_sha256": {
+    "docs/vk-source-verification.json": "f5c3f278990745c684c6c733e65fdfb8bef431ccbd62d6335972158aa06a4b71",
+    "docs/vk-cohort-verification.json": "d1167714c2078b66e32b984926556d2f9476a6cccd1c74601c5307c2b3f0fb21",
+    "docs/vk-browser-verification.json": "872c09461474d524da6d0a42a727f0bc5fc448d620446aa381df8622a217e105",
+    "docs/acceptance-verification.json": "8f5fe134f090205c90f2513db35ca70784f625dbe2745df7914f9762e713802a",
+    "docs/acceptance-offline.json": "d9ab65f90eb939078c1faef5a30255bc2e9e0eba189e8201220f46e488b17de6",
+    "docs/mysql-runtime-verification.json": "561c025d15e8a0a45f8821d95cf675a5cf71a2752496a469da9b9b99acab12d2",
+    ".runtime/vk-production-import.json": "487a3768896fb529c09fefd9e45f8810b550ddfc18fa7fa7960ad3f91705b559",
+    ".runtime/vk-mysql-sync.json": "0d6b6fd81c28ac6f7efe961ecb3bc72679f18bcac055e2822264d32ab777fd62",
+    ".runtime/vk-launcher-verification.json": "40d1d76663c4f34fc0c35d5911524c8f7f1bd48f1490bfe1dba7088fb8aeaf67",
+    ".runtime/vk-stop-verification.json": "1fce85d443984d63f2ab4e2372ab49871aaf39673e5fb1338f612eb0e5c0dde8"
+  },
+  "new_training_runs": 0,
+  "new_ranking_inference_runs": 0,
+  "limitations": [
+    "Official byte equality does not verify platform truth, complete exposure or unbiased feedback.",
+    "Official-split VK model evaluation is not connected; precise-time training is disabled.",
+    "No new full three-database restore exercise or model training in this phase."
+  ],
+  "running_services": {
+    "sqlite": "http://127.0.0.1:8000",
+    "mysql": "http://127.0.0.1:8011",
+    "private_mysql_port": 3337,
+    "existing_3306_untouched": true
+  }
+}

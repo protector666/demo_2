@@ -1,0 +1,62 @@
+{
+  "schema": "pulselens-vk-benchmark-independent-v1",
+  "status": "passed",
+  "checked_at": "2026-11-16T08:32:03.778023+00:00",
+  "study_id": "6e773d08642649328d7fd00321b93129",
+  "manifest_sha256": "8f9ea6ab6861151098ee39495ededf2436534479a00bd87ce4f95f909b37df63",
+  "protocol_fingerprint": "f1e74aa7910d8c367ab9b60b8dee5322eb7b3da0c18eeccfcda06a700c3c5159",
+  "snapshot_sha256": "8146e877dacfd350186e6067d2ed01106bc3bf7dafa21a52ff1bddb6f679ce7e",
+  "recipe_fingerprint": "407c8683a614c0824bb235fce74861c37564fdf83207a1c3178e1c5e09070de5",
+  "counts": {
+    "train_rows": 39558,
+    "train_users": 1000,
+    "warm_users": 857,
+    "candidate_items": 15685,
+    "valid": {
+      "cold_user_events": 11,
+      "new_user_events": 0,
+      "insufficient_history_events": 11,
+      "cold_item_events": 599,
+      "seen_target_events": 0,
+      "duplicate_target_events": 0,
+      "target_events": 808,
+      "total_events": 1867,
+      "positive_events": 1418,
+      "total_users": 468,
+      "evaluated_users": 303,
+      "target_items": 546,
+      "all_cold_item_events": 812,
+      "all_non_warm_users": 13
+    },
+    "test": {
+      "cold_user_events": 20,
+      "new_user_events": 0,
+      "insufficient_history_events": 20,
+      "cold_item_events": 632,
+      "seen_target_events": 0,
+      "duplicate_target_events": 0,
+      "target_events": 666,
+      "total_events": 1733,
+      "positive_events": 1318,
+      "total_users": 463,
+      "evaluated_users": 288,
+      "target_items": 503,
+      "all_cold_item_events": 866,
+      "all_non_warm_users": 19
+    }
+  },
+  "rankings_checked": 1788,
+  "validation_grid": [
+    20,
+    50,
+    100
+  ],
+  "selected_neighbors": 20,
+  "max_numeric_error": 1.734723475976807e-18,
+  "numeric_tolerance": 1e-14,
+  "rankings_targets_hashes_exact": true,
+  "old_source_experiments_and_studies_unchanged": true,
+  "application_imports": false,
+  "submitted_training_jobs": 0,
+  "verifier_sha256": "e34de3cfa2e1643c5f1948adaa8928e411eb55ac1147bb8543c9c2bbda4fa877"
+}

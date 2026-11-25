@@ -1,0 +1,38 @@
+{
+  "status": "passed",
+  "checked_at": "2026-11-16T13:12:10.724767+00:00",
+  "desktop": {
+    "width": 1280,
+    "height": 720,
+    "scrollWidth": 1265
+  },
+  "mobile": {
+    "width": 390,
+    "height": 844,
+    "scrollWidth": 375,
+    "dictionary_horizontal_scroll": "contained auto"
+  },
+  "features": [
+    "three file roles and nonzero KiB/MiB sizes",
+    "source/recovery/current-cohort distinctions",
+    "six taxonomy conflicts expanded",
+    "click and effective_view search",
+    "empty search result",
+    "VK source switch hides Gemini panel",
+    "refresh catalog on MySQL",
+    "actual JSON attachment download separately verified"
+  ],
+  "sqlite_console_errors": [],
+  "mysql_console_errors": [],
+  "viewport_reset": true,
+  "temporary_tabs": "closed or unmarked temporary tab; auto cleanup at end of turn",
+  "screenshots": {
+    "gemini-catalog-desktop.jpg": "2409ba8f9666c3aef847a5921d21bb9c752edabb3a019f3ceb5eb9390ae5a471",
+    "gemini-catalog-mobile.jpg": "569a61c26e0d3dd1110ce5152b5cd88d66cac19e7b5865df2bc318976bc296f4"
+  },
+  "notes": [
+    "Initial viewport measurements before layout settlement were discarded; final390 viewport scrollWidth375.",
+    "A text-locator wait immediately after MySQL navigation timed out; fresh DOM showed the correct loaded catalog, refresh and scoped content verification passed.",
+    "Blob-only download could not be confirmed as a local file; replaced with direct attachment link and verified actual downloadMedia result."
+  ]
+}

@@ -1,0 +1,143 @@
+{
+  "status": "passed",
+  "version": "1.7.0",
+  "release_baseline_sha256": "40126f5902a51e6f18cf5212b783c60060cf5baa1b04d971290cad09a74063f1",
+  "inventory_files": 343,
+  "inventory_bytes": 295144545,
+  "tests": {
+    "backend_passed": 169,
+    "backend_posix_only_skipped": 1,
+    "script_unittest_passed": 33,
+    "powershell_start_passed": 17,
+    "powershell_stop_passed": 12
+  },
+  "acceptance": {
+    "sqlite_live_checks": 17,
+    "local_integrity_checks": 3,
+    "mysql_api_checks": 12,
+    "full_migration_backup_restore": "passed",
+    "fault_injected_second_batch_rollback": "passed",
+    "durable_restart_both_snapshots": "passed",
+    "user_backup_and_profile_protection": "passed"
+  },
+  "sqlite_all_seven_tables_unchanged": true,
+  "source_tables": {
+    "dataset_info": {
+      "rows": 2,
+      "sha256": "43bc18258980a708d54ee4e71fc9f5165c2fa479e50e9d23ac85e37a862b38a5"
+    },
+    "behavior_log": {
+      "rows": 94386,
+      "sha256": "032778ae5d30ad5a0b788c0046a33e502107844deee39fc2b16a6282fc2ab117"
+    },
+    "model_experiment": {
+      "rows": 25,
+      "sha256": "a779f05fbeffc1c78b09fb2725662e8fbb8062d881f21c1244c1030bf3c55966"
+    },
+    "research_study": {
+      "rows": 4,
+      "sha256": "3bb631329c8b2a796a5f2b77e67ebe4baf4126c073e6d7397cdfd8330f36a968"
+    },
+    "dataset_version": {
+      "rows": 2,
+      "sha256": "198f0ead5291d293ff6f0666ddcd1f40a9e4294d5570977d23fd6237c37e6793"
+    },
+    "experiment_job": {
+      "rows": 0,
+      "sha256": "5d26ff043759018ff0a8312c02508ba8d73a9f1e1f6b988d7ccbbb173f52d938"
+    },
+    "report_record": {
+      "rows": 9,
+      "sha256": "9e933e52812b03ed234913f62c2a686590d5ffd8a2c82fe0db2107f56e6108c6"
+    }
+  },
+  "new_training_runs": 0,
+  "new_ranking_inference_runs": 0,
+  "immutable_model_study_and_csv_files_unchanged": true,
+  "source_sha256": {
+    "backend/app/storage.py": "a70d49635aca9f816eb44f3deeeb49bdaab7e624bcb8e089b64c32209f97416e",
+    "backend/app/mysql_json.py": "71b356c8a71f77d6c12cd00aebe355d18a42684a39a9fc726c4d9029a55b0809",
+    "backend/app/database_transfer.py": "f7b90dbdb792987d40e54851bb7035c9df46f276133af53072156f6e8e92c3d5",
+    "scripts/verify_mysql.py": "de4b6fd9823e3e2e5c6562090a568bb0ce2c7b0ee31897d6dbee7dba449a50b1",
+    "scripts/mysql_local.py": "e766996ca216cc9e7f22b50132d9ec575e96097ac3e1abbfdafea67bf9edb32e",
+    "scripts/mysql_demo.py": "e9e9856eb8b3621f4f69d8a02574b9a8b4f81e843069bea9d5b3ef5e0847a669",
+    "scripts/mysql_backup.py": "f1b94454bf31332784435bf789cd07520ee431d67752e25c454c8ce948490fee",
+    "start.ps1": "23b147be476114ef73e00891ab3360a79116968b0eb1df6577b1c75238049360",
+    "stop.ps1": "6ac91e338f9d28626861ae265d6d9660f2286073447ed37669e429390faf1fc5"
+  },
+  "services": {
+    "8000": {
+      "status": "ok",
+      "database": "sqlite",
+      "database_name": "pulselens.db",
+      "version": "1.7.0",
+      "capabilities": [
+        "source_quality",
+        "immutable_versions",
+        "complete_user_cohort",
+        "full_event_schema",
+        "unified_evaluation",
+        "experiment_jobs",
+        "paired_bootstrap",
+        "fixed_target_ablation",
+        "matched_positive_pairs",
+        "diversity_reranking",
+        "subgroup_robustness_report",
+        "mysql_double_precision"
+      ],
+      "service": "pulselens",
+      "process_id": 71788,
+      "instance_id": "c8d469c15b6446f0bdf09f630ee24b9c"
+    },
+    "8011": {
+      "status": "ok",
+      "database": "mysql",
+      "database_name": "pulselens_verify",
+      "version": "1.7.0",
+      "capabilities": [
+        "source_quality",
+        "immutable_versions",
+        "complete_user_cohort",
+        "full_event_schema",
+        "unified_evaluation",
+        "experiment_jobs",
+        "paired_bootstrap",
+        "fixed_target_ablation",
+        "matched_positive_pairs",
+        "diversity_reranking",
+        "subgroup_robustness_report",
+        "mysql_double_precision"
+      ],
+      "service": "pulselens",
+      "process_id": 63340,
+      "instance_id": "293f0aa717524b89ba3f878b874ebeaa"
+    }
+  },
+  "mysql_server_after_restart": {
+    "status": "running",
+    "host": "127.0.0.1",
+    "port": 3337,
+    "datadir": "E:\\codex\\短视频系统2.0\\demo_2\\.runtime\\mysql-local\\data",
+    "databases": [
+      "pulselens_verify",
+      "pulselens_restored",
+      "pulselens_rollback"
+    ],
+    "server_uuid": "ea2e2bde-e0d5-11f1-98f5-02509f2415fb",
+    "service_registered": false,
+    "installed_mysql84_service_untouched": true,
+    "path_alias": "C:\\Users\\26766\\.codex\\visualizations\\2026\\11\\12\\01a1d028-08a8-7781-96ed-03045afa8c91\\pulselens-mysql-local",
+    "version": "8.4.11",
+    "bind_address": "127.0.0.1",
+    "process_id": 49252,
+    "supervisor_process_id": 73220,
+    "process_started_at": "2026-11-15T12:28:52.9927390Z"
+  },
+  "scope": [
+    "MySQL8.4.11 local private instance only",
+    "nativeJSON and binary64 preservation verified",
+    "TLS CA validation enabled; hostname verification disabled for private certificate",
+    "original MySQL84/3306 untouched",
+    "no VK import, deep-model training, public multiuser deployment or upstream truth validation"
+  ]
+}

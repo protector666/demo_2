@@ -1,0 +1,21 @@
+{
+  "status": "passed",
+  "study_id": "6e773d08642649328d7fd00321b93129",
+  "source_switch": "ShortVideo25 records observed, VK dedicated study observed",
+  "selection_neighbors": 20,
+  "test_users": 288,
+  "test_targets": 666,
+  "paired_intervals_include_zero": true,
+  "real_zip_download": "C:\\Users\\26766\\Downloads\\VK_benchmark_6e773d08642649328d7fd00321b93129.zip",
+  "mobile": {
+    "scrollWidth": 375,
+    "width": 390
+  },
+  "console_errors": [],
+  "viewport_reset": true,
+  "screenshots": [
+    "docs/vk-benchmark-desktop.jpg",
+    "docs/vk-benchmark-results.jpg",
+    "docs/vk-benchmark-mobile.jpg"
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "status": "passed",
+  "method": "actual browser export button and downloaded ZIP",
+  "study_id": "42c575f51dc34c559f9257babea29e08",
+  "bytes": 125999936,
+  "sha256": "3e9791d3be7987ce2a1ee9c4ae2ed6a3c4bc12b0dc6d1606de66fe6b784b725a",
+  "members": 45,
+  "checksums_verified": 44,
+  "models": 12,
+  "complete_selection_npz": 6,
+  "calibration_npz": 12,
+  "experiment_artifacts": 12,
+  "manifest_sha256": "73d05ca8fa49065373a1f028ca5d38b7f3dd90cc364ac2a4d707d633e6efedf9",
+  "parent_sha256": "3c3f0e5d96006d2d60d5bd4624a5bd9493a23627a85e3cfbc43acf27a48406e3"
+}

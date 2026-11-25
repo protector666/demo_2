@@ -1,0 +1,10 @@
+{
+  "status": "passed",
+  "downloaded_file": "Gemini_job_source_catalog.json",
+  "bytes": 9906,
+  "sha256": "19d4e71cb47ca92777044e18651e1a36c4ce2c07f169e8d66b3ed93270fb5414",
+  "audit_sha256": "ccb77950644c06a282458145122546f5d69d5d750fbcadcb7304a6aef4a8d367",
+  "live_sqlite_and_mysql_equal": true,
+  "active_version": "v2-94db86a7e0a9738b389eb196",
+  "method": "browser link downloadMedia; attachment JSON endpoint"
+}

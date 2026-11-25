@@ -1,0 +1,508 @@
+{
+  "id": "55283571fdef401aa394f03e187813a9",
+  "name": "BPR-MF · Top 10",
+  "dataset_id": "shortvideo",
+  "algorithm": "bpr",
+  "status": "completed",
+  "config": {
+    "top_k": 10,
+    "seed": 42,
+    "dataset_version": "v2-94db86a7e0a9738b389eb196",
+    "source_quality": {
+      "status": "reconstructed",
+      "label": "重建待源文件核验",
+      "upstream_verified": false,
+      "detail": "本地结构校验与保守重建不等于上游真值验证。",
+      "source_sha256": "eb0ff7e8c3cf3991dc6337aa7a4bef7d92ecb7fea0afa44fb1a8435708abf674",
+      "recovery_id": "recover-physical-log-v1",
+      "quarantine_rows": 0,
+      "quarantine_events": 0,
+      "unknown_fields": [],
+      "warnings": [
+        "重建结果仍待官方源文件与生成流程核验，不能宣称已恢复上游真实日志。",
+        "仅保留经过固定前后字段验证的物理行；含分隔歧义或非法字段的行已隔离。",
+        "p_date/p_hour与曝光时间不一致仅标记并保留，字段业务语义待确认；分析日期应显式从曝光epoch派生。",
+        "恢复时保留无法证明为CSV包裹符的标题引号字面值，不按猜测删改标题。",
+        "同一复合键的不同反馈原样保留并计数；下游须执行明确的冲突隔离规则。"
+      ],
+      "reconstruction_recipe": "recover-physical-log-v1",
+      "recovery_quarantined_rows": 828,
+      "recovered_sha256": "3f1b717bcd085d4fbfe53cac1772cffc0c6fd5ee01d377bad0712602bfd8efe8",
+      "recovery_manifest_sha256": "f9f8e6eeb3feff2317bf4dbe712774e370ae2d7b88a675affabb6334d449abaa",
+      "quarantine_sha256": "15ae31640fcd732bf9d5711c2e5c09e7125c8d854618aeab9e4a9b2f08e087a6"
+    },
+    "snapshot_sha256": "b8dd294ee985bbc6e28efc109d401b20a040f13a57bae0655892666e9fe9fb3a",
+    "time_cutoff": 1663669054.0,
+    "train_rows": 66475,
+    "valid_rows": 15034,
+    "test_rows": 12877,
+    "train_positive_rows": 49768,
+    "test_positive_rows": 9302,
+    "relevance": "watch_time > 3 seconds OR explicitly known liked=true",
+    "exclude_seen": "all train exposures for both valid and test; no validation feedback incorporated",
+    "evaluated_users": 488,
+    "eligible_users": 488,
+    "candidate_items": 40624,
+    "cold_item_events_excluded": 6102,
+    "evaluation_protocol": {
+      "schema": "ranking-protocol-v1",
+      "source": {
+        "dataset_id": "shortvideo",
+        "dataset_version": "v2-94db86a7e0a9738b389eb196",
+        "snapshot_sha256": "b8dd294ee985bbc6e28efc109d401b20a040f13a57bae0655892666e9fe9fb3a",
+        "source_quality": {
+          "status": "reconstructed",
+          "label": "重建待源文件核验",
+          "upstream_verified": false,
+          "detail": "本地结构校验与保守重建不等于上游真值验证。",
+          "source_sha256": "eb0ff7e8c3cf3991dc6337aa7a4bef7d92ecb7fea0afa44fb1a8435708abf674",
+          "recovery_id": "recover-physical-log-v1",
+          "quarantine_rows": 0,
+          "quarantine_events": 0,
+          "unknown_fields": [],
+          "warnings": [
+            "重建结果仍待官方源文件与生成流程核验，不能宣称已恢复上游真实日志。",
+            "仅保留经过固定前后字段验证的物理行；含分隔歧义或非法字段的行已隔离。",
+            "p_date/p_hour与曝光时间不一致仅标记并保留，字段业务语义待确认；分析日期应显式从曝光epoch派生。",
+            "恢复时保留无法证明为CSV包裹符的标题引号字面值，不按猜测删改标题。",
+            "同一复合键的不同反馈原样保留并计数；下游须执行明确的冲突隔离规则。"
+          ],
+          "reconstruction_recipe": "recover-physical-log-v1",
+          "recovery_quarantined_rows": 828,
+          "recovered_sha256": "3f1b717bcd085d4fbfe53cac1772cffc0c6fd5ee01d377bad0712602bfd8efe8",
+          "recovery_manifest_sha256": "f9f8e6eeb3feff2317bf4dbe712774e370ae2d7b88a675affabb6334d449abaa",
+          "quarantine_sha256": "15ae31640fcd732bf9d5711c2e5c09e7125c8d854618aeab9e4a9b2f08e087a6"
+        }
+      },
+      "split": {
+        "method": "global_distinct_timestamp_70_15_15",
+        "valid_start": 1663669054.0,
+        "test_start": 1663760342.0,
+        "rows": {
+          "train": 66475,
+          "valid": 15034,
+          "test": 12877
+        }
+      },
+      "relevance": "watch_time > 3 seconds OR explicitly known liked=true",
+      "candidate_catalog": "all videos exposed in train; full-catalog ranking; no sampled candidate negatives",
+      "seen_filter": "all train exposures for both valid and test; no validation feedback incorporated",
+      "warm_user_rule": "at least 2 distinct relevant train videos",
+      "target_rule": "all distinct eligible novel positive videos per user in each holdout; earliest time retained per target",
+      "metric_aggregation": "macro user recall; binary NDCG with ideal min(K,target_count); coverage over full train catalog",
+      "history_policy": "frozen train only for both valid and test",
+      "user_selection": "all eligible users; identical across models and training seeds",
+      "top_k": 10,
+      "candidate_sha256": "66f3a7380c797e35381b3e6f3c9d053b9033bece279fec63f8e1c123daacfc31",
+      "target_user_sha256": {
+        "valid": "40cd00b1799fa5c6a81ceabf833768120d61e305bec15b0c6ce3a82be253c275",
+        "test": "164733279052ab64f2196f4e32cd5cfb50c84973a894c70fe3ede376283ae5ea"
+      },
+      "counts": {
+        "train_rows": 66475,
+        "valid_rows": 15034,
+        "test_rows": 12877,
+        "train_users": 964,
+        "warm_users": 921,
+        "candidate_items": 40624,
+        "valid": {
+          "cold_user_events": 208,
+          "new_user_events": 133,
+          "insufficient_history_events": 75,
+          "cold_item_events": 7154,
+          "seen_target_events": 6,
+          "duplicate_target_events": 1,
+          "target_events": 3554,
+          "total_events": 15034,
+          "total_users": 695,
+          "positive_events": 10923,
+          "eligible_users": 514,
+          "evaluated_users": 514,
+          "target_items": 2725,
+          "cold_users": 49,
+          "new_users": 22,
+          "insufficient_history_users": 27,
+          "cold_items": 7515
+        },
+        "test": {
+          "cold_user_events": 284,
+          "new_user_events": 170,
+          "insufficient_history_events": 114,
+          "cold_item_events": 6102,
+          "seen_target_events": 14,
+          "duplicate_target_events": 0,
+          "target_events": 2902,
+          "total_events": 12877,
+          "total_users": 678,
+          "positive_events": 9302,
+          "eligible_users": 488,
+          "evaluated_users": 488,
+          "target_items": 2417,
+          "cold_users": 44,
+          "new_users": 21,
+          "insufficient_history_users": 23,
+          "cold_items": 6922
+        }
+      },
+      "confidence_interval": {
+        "method": "percentile user bootstrap",
+        "level": 0.95,
+        "seed": 1729
+      },
+      "fingerprint": "690793b0b1b3dfb9140023daf3fe8fa5aaa586f53fccf341892d58a6e9ad2005"
+    },
+    "protocol_fingerprint": "690793b0b1b3dfb9140023daf3fe8fa5aaa586f53fccf341892d58a6e9ad2005",
+    "evaluation_diagnostics": {
+      "train_rows": 66475,
+      "valid_rows": 15034,
+      "test_rows": 12877,
+      "train_users": 964,
+      "warm_users": 921,
+      "candidate_items": 40624,
+      "valid": {
+        "cold_user_events": 208,
+        "new_user_events": 133,
+        "insufficient_history_events": 75,
+        "cold_item_events": 7154,
+        "seen_target_events": 6,
+        "duplicate_target_events": 1,
+        "target_events": 3554,
+        "total_events": 15034,
+        "total_users": 695,
+        "positive_events": 10923,
+        "eligible_users": 514,
+        "evaluated_users": 514,
+        "target_items": 2725,
+        "cold_users": 49,
+        "new_users": 22,
+        "insufficient_history_users": 27,
+        "cold_items": 7515
+      },
+      "test": {
+        "cold_user_events": 284,
+        "new_user_events": 170,
+        "insufficient_history_events": 114,
+        "cold_item_events": 6102,
+        "seen_target_events": 14,
+        "duplicate_target_events": 0,
+        "target_events": 2902,
+        "total_events": 12877,
+        "total_users": 678,
+        "positive_events": 9302,
+        "eligible_users": 488,
+        "evaluated_users": 488,
+        "target_items": 2417,
+        "cold_users": 44,
+        "new_users": 21,
+        "insufficient_history_users": 23,
+        "cold_items": 6922
+      }
+    },
+    "validation_metrics": {
+      "recall": 0.005729316019773859,
+      "ndcg": 0.0044840767094780735,
+      "coverage": 0.004726270185112249,
+      "ci95": {
+        "recall": [
+          0.0023716321051113114,
+          0.010550964785091954
+        ],
+        "ndcg": [
+          0.002482888745485057,
+          0.006967909825684354
+        ]
+      }
+    },
+    "training": {
+      "implementation": "local NumPy BPR matrix factorization with item bias and mini-batch SGD",
+      "reference": "https://proceedings.mlr.press/r7/rendle09a.html",
+      "selection": {
+        "method": "highest validation macro NDCG@K, then Recall@K; ties prefer fewer factors/epochs and lower regularization",
+        "selected": {
+          "factors": 16,
+          "regularization": 0.02,
+          "learning_rate": 0.03,
+          "batch_size": 256,
+          "seed": 42,
+          "epochs": 30
+        },
+        "trials": [
+          {
+            "config": {
+              "factors": 16,
+              "regularization": 0.002,
+              "learning_rate": 0.03,
+              "batch_size": 256,
+              "seed": 42,
+              "epochs": 10
+            },
+            "validation_metrics": {
+              "recall": 0.005049970819597736,
+              "ndcg": 0.003364687122354321,
+              "coverage": 0.0006892477353288697,
+              "ci95": {
+                "recall": null,
+                "ndcg": null
+              }
+            },
+            "training_loss": 0.6122681845842973,
+            "training_positive_pairs": 49757
+          },
+          {
+            "config": {
+              "factors": 16,
+              "regularization": 0.002,
+              "learning_rate": 0.03,
+              "batch_size": 256,
+              "seed": 42,
+              "epochs": 30
+            },
+            "validation_metrics": {
+              "recall": 0.004137200574373908,
+              "ndcg": 0.0032186301578997103,
+              "coverage": 0.01063410791650256,
+              "ci95": {
+                "recall": null,
+                "ndcg": null
+              }
+            },
+            "training_loss": 0.2398720418847528,
+            "training_positive_pairs": 49757
+          },
+          {
+            "config": {
+              "factors": 16,
+              "regularization": 0.02,
+              "learning_rate": 0.03,
+              "batch_size": 256,
+              "seed": 42,
+              "epochs": 10
+            },
+            "validation_metrics": {
+              "recall": 0.004857707143699362,
+              "ndcg": 0.003093508869587415,
+              "coverage": 0.0004923198109491926,
+              "ci95": {
+                "recall": null,
+                "ndcg": null
+              }
+            },
+            "training_loss": 0.628754039436509,
+            "training_positive_pairs": 49757
+          },
+          {
+            "config": {
+              "factors": 16,
+              "regularization": 0.02,
+              "learning_rate": 0.03,
+              "batch_size": 256,
+              "seed": 42,
+              "epochs": 30
+            },
+            "validation_metrics": {
+              "recall": 0.005729316019773859,
+              "ndcg": 0.0044840767094780735,
+              "coverage": 0.004726270185112249,
+              "ci95": {
+                "recall": null,
+                "ndcg": null
+              }
+            },
+            "training_loss": 0.4106281389614854,
+            "training_positive_pairs": 49757
+          },
+          {
+            "config": {
+              "factors": 32,
+              "regularization": 0.002,
+              "learning_rate": 0.03,
+              "batch_size": 256,
+              "seed": 42,
+              "epochs": 10
+            },
+            "validation_metrics": {
+              "recall": 0.004249526128102462,
+              "ndcg": 0.002701014634717851,
+              "coverage": 0.0008123276880661678,
+              "ci95": {
+                "recall": null,
+                "ndcg": null
+              }
+            },
+            "training_loss": 0.5947573725755055,
+            "training_positive_pairs": 49757
+          },
+          {
+            "config": {
+              "factors": 32,
+              "regularization": 0.002,
+              "learning_rate": 0.03,
+              "batch_size": 256,
+              "seed": 42,
+              "epochs": 30
+            },
+            "validation_metrics": {
+              "recall": 0.007247518079018671,
+              "ndcg": 0.004174545787626313,
+              "coverage": 0.009797164237888933,
+              "ci95": {
+                "recall": null,
+                "ndcg": null
+              }
+            },
+            "training_loss": 0.1942037161023239,
+            "training_positive_pairs": 49757
+          },
+          {
+            "config": {
+              "factors": 32,
+              "regularization": 0.02,
+              "learning_rate": 0.03,
+              "batch_size": 256,
+              "seed": 42,
+              "epochs": 10
+            },
+            "validation_metrics": {
+              "recall": 0.004249526128102462,
+              "ndcg": 0.002678026287960698,
+              "coverage": 0.0005415517920441119,
+              "ci95": {
+                "recall": null,
+                "ndcg": null
+              }
+            },
+            "training_loss": 0.6232342799001496,
+            "training_positive_pairs": 49757
+          },
+          {
+            "config": {
+              "factors": 32,
+              "regularization": 0.02,
+              "learning_rate": 0.03,
+              "batch_size": 256,
+              "seed": 42,
+              "epochs": 30
+            },
+            "validation_metrics": {
+              "recall": 0.005076119305121433,
+              "ndcg": 0.0037742420069857806,
+              "coverage": 0.005169358014966523,
+              "ci95": {
+                "recall": null,
+                "ndcg": null
+              }
+            },
+            "training_loss": 0.3659058544780451,
+            "training_positive_pairs": 49757
+          }
+        ],
+        "search_configs": [
+          {
+            "factors": 16,
+            "regularization": 0.002
+          },
+          {
+            "factors": 16,
+            "regularization": 0.02
+          },
+          {
+            "factors": 32,
+            "regularization": 0.002
+          },
+          {
+            "factors": 32,
+            "regularization": 0.02
+          }
+        ],
+        "epoch_checkpoints": [
+          10,
+          30
+        ],
+        "test_used_for_selection": false
+      },
+      "training_positive_pairs": 49757,
+      "negative_sampling": "uniform rejection over full training-exposure catalog excluding every user training exposure",
+      "negative_label_caveat": "unobserved catalog draws are a learning assumption, not verified dislikes",
+      "training_loss_by_epoch": [
+        0.6923460224678765,
+        0.681601261250785,
+        0.6726014534307212,
+        0.6649872792164105,
+        0.6577187888951959,
+        0.651358416887826,
+        0.6456485019835594,
+        0.640125096947978,
+        0.6342698442749648,
+        0.628754039436509,
+        0.6229083932074945,
+        0.6172271179519353,
+        0.6106984140825475,
+        0.6040204164921406,
+        0.5967396274533978,
+        0.5891022982901369,
+        0.5776948322961472,
+        0.5684275260689629,
+        0.556185512421622,
+        0.5433495491516562,
+        0.5312661834832401,
+        0.5191111810157131,
+        0.5049539871590975,
+        0.4897077268530694,
+        0.47520110807244964,
+        0.46237986640244566,
+        0.4483212087207087,
+        0.4352225136290216,
+        0.4224706055084512,
+        0.4106281389614854
+      ],
+      "history_policy": "all weights and mappings fit training only; no validation/test feedback updates",
+      "environment": {
+        "python": "3.14.0",
+        "numpy": "2.3.4",
+        "platform": "Windows-11-10.0.22631-SP0"
+      }
+    },
+    "artifact": {
+      "artifact_id": "55283571fdef401aa394f03e187813a9",
+      "sha256": "7cddfa8612c1cff5631f52077330134912dff63a6869f257ba08b6cf8d66f216",
+      "available": true,
+      "files": [
+        {
+          "name": "model.npz",
+          "sha256": "36b02212d17adf7b94538541cb52066b8a267ca09668421600a134879d65e7fe",
+          "bytes": 5525499
+        }
+      ],
+      "download_url": "/api/experiments/55283571fdef401aa394f03e187813a9/artifact",
+      "bundle_url": "/api/experiments/55283571fdef401aa394f03e187813a9/bundle"
+    }
+  },
+  "metrics": {
+    "recall": 0.005282769370884125,
+    "ndcg": 0.003565019250166854,
+    "coverage": 0.004455494289090193,
+    "ci95": {
+      "recall": [
+        0.0007699751296062772,
+        0.011334528688524588
+      ],
+      "ndcg": [
+        0.0008194329817536411,
+        0.006967846950197268
+      ]
+    }
+  },
+  "created_at": "2026-11-13T08:57:15.711661+00:00",
+  "duration_seconds": 57.984,
+  "protocol": "全局不同时间戳70/15/15划分，同时间戳不跨区；相关行为为观看>3秒或明确已知点赞；候选为训练曝光目录，验证和测试均只屏蔽训练期全部曝光；暖用户至少有2个不同训练相关视频；每用户评估该留出区全部不同的合格新视频正例，计算用户宏平均Recall/NDCG；训练历史冻结，不吸收验证反馈；全部合格用户共同评估。",
+  "logs": [
+    "数据版本 v2-94db86a7e0a9738b389eb196；快照 b8dd294ee985bbc6e28efc109d401b20a040f13a57bae0655892666e9fe9fb3a",
+    "训练 66,475 / 验证 15,034 / 测试 12,877 条事件，同时间戳不跨区。",
+    "测试 488 位共同合格用户，2,902 个不同用户-目标对，全候选 40,624。",
+    "多目标用户宏平均；验证和测试均冻结训练历史，仅过滤训练曝光；用户bootstrap不涵盖训练或来源不确定性。",
+    "来源状态仍待上游核验；结果不是线上CTR提升或因果证据。",
+    "BPR-MF是成熟成对排序算法的本地NumPy实现；不是SASRec/LightGCN。",
+    "全部参数及轮数只按验证集选择；测试仅在选择结束后评估一次。",
+    "未观察目录项是采样训练假设，不是已证实的负反馈；来源仍待上游核验。"
+  ]
+}

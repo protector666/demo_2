@@ -1,0 +1,18 @@
+{
+  "schema": "content-independent-verification-v1",
+  "checked_at": "2026-11-17T04:25:59.944154+00:00",
+  "verifier_sha256": "026a09e1db501eb7a98286679918b03e604a16ae1e30a36e39a06fedf361b87f",
+  "status": "passed",
+  "version": "ct1-fde16dc20c0b1e5c0dabc545",
+  "manifest_sha256": "1cf154169c1ed9cfd37be0080c3a77a4851c5e478244b5656b280b1613519816",
+  "documents_checked": 40624,
+  "features_checked": 12000,
+  "train_profiles_checked": 964,
+  "unique_full_catalog_users": 698,
+  "ranking_rows_checked": 4122,
+  "max_vector_numeric_error": 1.1102230246251565e-16,
+  "warm_users": 488,
+  "low_history_users": 518,
+  "all_files_sha256_checked": 12,
+  "no_production_refit": true
+}

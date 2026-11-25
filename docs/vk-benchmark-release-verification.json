@@ -1,0 +1,318 @@
+{
+  "schema": "pulselens-vk-benchmark-release-v1",
+  "status": "passed",
+  "version": "1.9.0",
+  "checked_at": "2026-11-16T10:11:22.038381+00:00",
+  "study_id": "6e773d08642649328d7fd00321b93129",
+  "manifest_sha256": "8f9ea6ab6861151098ee39495ededf2436534479a00bd87ce4f95f909b37df63",
+  "dataset_version": "v2-eb544ef0f5c5a29653f014b4",
+  "snapshot_sha256": "8146e877dacfd350186e6067d2ed01106bc3bf7dafa21a52ff1bddb6f679ce7e",
+  "protocol_fingerprint": "f1e74aa7910d8c367ab9b60b8dee5322eb7b3da0c18eeccfcda06a700c3c5159",
+  "recipe_fingerprint": "407c8683a614c0824bb235fce74861c37564fdf83207a1c3178e1c5e09070de5",
+  "counts": {
+    "candidate_items": 15685,
+    "test": {
+      "all_cold_item_events": 866,
+      "all_non_warm_users": 19,
+      "cold_item_events": 632,
+      "cold_user_events": 20,
+      "duplicate_target_events": 0,
+      "evaluated_users": 288,
+      "insufficient_history_events": 20,
+      "new_user_events": 0,
+      "positive_events": 1318,
+      "seen_target_events": 0,
+      "target_events": 666,
+      "target_items": 503,
+      "total_events": 1733,
+      "total_users": 463
+    },
+    "train_rows": 39558,
+    "train_users": 1000,
+    "valid": {
+      "all_cold_item_events": 812,
+      "all_non_warm_users": 13,
+      "cold_item_events": 599,
+      "cold_user_events": 11,
+      "duplicate_target_events": 0,
+      "evaluated_users": 303,
+      "insufficient_history_events": 11,
+      "new_user_events": 0,
+      "positive_events": 1418,
+      "seen_target_events": 0,
+      "target_events": 808,
+      "target_items": 546,
+      "total_events": 1867,
+      "total_users": 468
+    },
+    "warm_users": 857
+  },
+  "results": {
+    "itemknn": {
+      "ci95": {
+        "ndcg": [
+          0.0006629196742324122,
+          0.014576601928271182
+        ],
+        "recall": [
+          0.0011574074074074073,
+          0.019097222222222224
+        ]
+      },
+      "coverage": 0.08549569652534268,
+      "ndcg": 0.005717104221411094,
+      "recall": 0.008101851851851851
+    },
+    "popularity": {
+      "ci95": {
+        "ndcg": [
+          0.0,
+          0.001413041389921331
+        ],
+        "recall": [
+          0.0,
+          0.003472222222222222
+        ]
+      },
+      "coverage": 0.0014663691424928276,
+      "ndcg": 0.00047101379664044366,
+      "recall": 0.0011574074074074073
+    }
+  },
+  "selection": {
+    "grid": [
+      {
+        "metrics": {
+          "ci95": {
+            "ndcg": [
+              0.0008586839570563734,
+              0.01051704679356875
+            ],
+            "recall": [
+              0.0016501650165016502,
+              0.021765301530153002
+            ]
+          },
+          "coverage": 0.085878227605993,
+          "ndcg": 0.004900990523769096,
+          "recall": 0.0102010201020102
+        },
+        "neighbors": 20
+      },
+      {
+        "metrics": {
+          "ci95": {
+            "ndcg": [
+              0.00045893128551411093,
+              0.007507062719863821
+            ],
+            "recall": [
+              0.0008250825082508251,
+              0.020627062706270627
+            ]
+          },
+          "coverage": 0.08670704494740197,
+          "ndcg": 0.003396487393474227,
+          "recall": 0.009075907590759076
+        },
+        "neighbors": 50
+      },
+      {
+        "metrics": {
+          "ci95": {
+            "ndcg": [
+              0.00040643958538074255,
+              0.008395302649668522
+            ],
+            "recall": [
+              0.0008250825082508251,
+              0.020627062706270627
+            ]
+          },
+          "coverage": 0.08983104877271278,
+          "ndcg": 0.0037242322652473415,
+          "recall": 0.009075907590759076
+        },
+        "neighbors": 100
+      }
+    ],
+    "metric": "macro NDCG@10",
+    "neighbors": 20,
+    "partition": "valid",
+    "test_used_for_selection": false,
+    "tie_break": "lower neighbors"
+  },
+  "paired": {
+    "bootstrap_samples": 2000,
+    "confidence_level": 0.95,
+    "direction": "right minus left",
+    "method": "paired percentile user bootstrap",
+    "metrics": {
+      "ndcg": {
+        "ci_lower": -3.7160163289522085e-05,
+        "ci_upper": 0.013978779795438191,
+        "difference": 0.00524609042477065,
+        "interval_excludes_zero": false
+      },
+      "recall": {
+        "ci_lower": -0.0005787037037037036,
+        "ci_upper": 0.01678240740740741,
+        "difference": 0.006944444444444444,
+        "interval_excludes_zero": false
+      }
+    },
+    "paired_users": 288,
+    "protocol_fingerprint": "f1e74aa7910d8c367ab9b60b8dee5322eb7b3da0c18eeccfcda06a700c3c5159",
+    "seed": 1729,
+    "split": "test",
+    "top_k": 10,
+    "warning": "用户bootstrap不涵盖训练种子、源文件缺陷或平台曝光机制的不确定性。"
+  },
+  "independent": {
+    "rankings_checked": 1788,
+    "max_numeric_error": 1.734723475976807e-18,
+    "all_rankings_targets_hashes_exact": true,
+    "application_imports": false,
+    "training_submissions": 0
+  },
+  "formal_benchmark_jobs": 1,
+  "formal_ranker_fits": 2,
+  "validation_evaluations": 4,
+  "test_evaluations": 2,
+  "legacy_models_retrained": false,
+  "preserved": {
+    "old_experiments": 25,
+    "old_studies": 4,
+    "old_artifact_files": 85,
+    "dataset_tables_unchanged": true,
+    "sqlite_tables_before": {
+      "dataset_info": {
+        "rows": 2,
+        "sha256": "79eabe7bef23329f25ca14d3034ea7032d97ed86f813e9cb4a202255f6399105"
+      },
+      "behavior_log": {
+        "rows": 137544,
+        "sha256": "078d9e0975c40988c164489cf65904a6ec5074e8bd49b3a0a7a885cbfd84e667"
+      },
+      "model_experiment": {
+        "rows": 25,
+        "sha256": "a779f05fbeffc1c78b09fb2725662e8fbb8062d881f21c1244c1030bf3c55966"
+      },
+      "research_study": {
+        "rows": 4,
+        "sha256": "3bb631329c8b2a796a5f2b77e67ebe4baf4126c073e6d7397cdfd8330f36a968"
+      },
+      "dataset_version": {
+        "rows": 3,
+        "sha256": "aa40a01581e753a474ac73aee7c3b36793aa041eb1c9f191df58a8f2efde87d6"
+      },
+      "experiment_job": {
+        "rows": 0,
+        "sha256": "5d26ff043759018ff0a8312c02508ba8d73a9f1e1f6b988d7ccbbb173f52d938"
+      },
+      "report_record": {
+        "rows": 9,
+        "sha256": "9e933e52812b03ed234913f62c2a686590d5ffd8a2c82fe0db2107f56e6108c6"
+      }
+    },
+    "sqlite_tables_after": {
+      "dataset_info": {
+        "rows": 2,
+        "sha256": "79eabe7bef23329f25ca14d3034ea7032d97ed86f813e9cb4a202255f6399105"
+      },
+      "behavior_log": {
+        "rows": 137544,
+        "sha256": "078d9e0975c40988c164489cf65904a6ec5074e8bd49b3a0a7a885cbfd84e667"
+      },
+      "model_experiment": {
+        "rows": 25,
+        "sha256": "a779f05fbeffc1c78b09fb2725662e8fbb8062d881f21c1244c1030bf3c55966"
+      },
+      "research_study": {
+        "rows": 5,
+        "sha256": "fa97490235c7eff96bdb2424d3519ce5e79c90ee61fd94edfc9595d04e2874fe"
+      },
+      "dataset_version": {
+        "rows": 3,
+        "sha256": "aa40a01581e753a474ac73aee7c3b36793aa041eb1c9f191df58a8f2efde87d6"
+      },
+      "experiment_job": {
+        "rows": 1,
+        "sha256": "b9845e142e6bdd6f1aec627b8677d9148085ee0d6e7bdabc48968c32cecc8555"
+      },
+      "report_record": {
+        "rows": 9,
+        "sha256": "9e933e52812b03ed234913f62c2a686590d5ffd8a2c82fe0db2107f56e6108c6"
+      }
+    }
+  },
+  "validation": {
+    "backend_passed": 227,
+    "backend_skipped_posix_only": 1,
+    "final_api_targeted_tests": 18,
+    "frontend_passed": 69,
+    "scripts_unittest_passed": 40,
+    "launcher": 17,
+    "stop": 12,
+    "frontend_build": "passed",
+    "sqlite_live_checks": 18,
+    "sqlite_offline_checks": 3,
+    "mysql_read_only": "passed",
+    "mysql_api_checks": 13,
+    "browser": "passed",
+    "browser_mobile": {
+      "scrollWidth": 375,
+      "width": 390
+    },
+    "console_errors": [],
+    "actual_zip": {
+      "status": "passed",
+      "bytes": 170080,
+      "sha256": "6c23cbecf86ee70e94d69b74544572f0b3c58fe0570d76e75a7a18e291465dfa",
+      "members": 9,
+      "checksums": 8
+    }
+  },
+  "baseline": {
+    "path": "docs/release-baseline.json",
+    "sha256": "77a827db7c08fefd6f128c2c6db859271a71b1c6142e68747e4904e060918e2b",
+    "files": 383,
+    "bytes": 332384725,
+    "prior_1_8_sha256": "86227606356fb264f7fd28d20b5a1bede25b8ef73a6c32e490343f8fe5073fb2",
+    "superseded_1_9_candidate_sha256": "58c0f5e0e0b5ae9c2fcc041dfa8bdd06fb97958600d65f4aa689e17b5cf1a54e"
+  },
+  "release_correction": "First live candidate rejected a missing list manifest_sha256; added typed list digest plus regression, preserved failed proofs and created a separately reviewed corrected inventory. No refitting.",
+  "mysql_scope": {
+    "added_studies": 1,
+    "added_completed_jobs": 1,
+    "six_tables_equal": true,
+    "backup_path": "E:\\codex\\短视频系统2.0\\demo_2\\.runtime\\mysql-before-vk-benchmark-8803c1e9a22f4eda998173501ad86464.zip",
+    "backup_sha256": "e8300fb016b1e1c0a5f9e421fefe8b8e3de9a877f50ee57ee4d73dc681d45a79",
+    "unrelated_3306_untouched": true
+  },
+  "evidence_sha256": {
+    "docs/vk-benchmark-independent-verification.json": "117cf3ef24fa51faa767ad5f726c9a141dca66bf125b38a5bd993e23cc9c00d5",
+    "docs/vk-benchmark-browser-verification.json": "11f5ef3a8d8d2c8bcf2c3ac2de56e1cfd66ea4fc64bd1ca8f0853a670bc81ef2",
+    "docs/vk-benchmark-download-verification.json": "66f8c16d2110c08df59ad5fbb4f36d71dbb7e4e9eb3c796168fb187fe56ef4ab",
+    "docs/acceptance-verification.json": "e93071441f5f4722e0ea7b7ee761b98d0aa7b086284b78bba541da48dd6042c0",
+    "docs/acceptance-offline.json": "221a2f2b7b99d4b832c5aa3bb06c38426d8edce6fd54e047bb86fef99723ec7a",
+    "docs/mysql-runtime-verification.json": "a9bd1296438af42bb23818d51fb6369dc3aa93d6a1593dcde6fa680a1262e035",
+    ".runtime/vk-benchmark-source-freeze.json": "a20f0aeafdc439ecfda42eddf582a580c11746f1414ef2c9043a8d5f2fe77592",
+    ".runtime/vk-benchmark-job.json": "4c1ec21277dbb49611014af713c83ae19fa17fbc968b27ac54c681830f2a1ace",
+    ".runtime/vk-benchmark-mysql-sync.json": "4c800ac05edb99e0f4d9dc1ee598d5df9c8ed254e6da49106535378b86a08027",
+    ".runtime/vk-benchmark-launcher.json": "42473762186f77f2f764827dcbd29588b145d036934776d0328677fc543d4ced",
+    ".runtime/vk-benchmark-stop.json": "1fce85d443984d63f2ab4e2372ab49871aaf39673e5fb1338f612eb0e5c0dde8",
+    ".runtime/vk-benchmark-rc1-acceptance.json": "4810d5828746320dccbc3dc597e47454bae5382d428d5e7c1199837b00527751",
+    ".runtime/vk-benchmark-rc1-mysql.json": "3b58801854fe3a60b4126d4f79d485eb58a5ab3448634eb2d7ce96659bbafad0"
+  },
+  "limitations": [
+    "本地固定用户子样本、训练可见目录内的暖用户新目标评估，不是全平台成绩。",
+    "采用项目自定相关标签和候选规则，并非复刻官方挑战赛完整协议；不与ShortVideo绝对成绩混榜。",
+    "用户bootstrap只描述该样本内用户差异，不涵盖来源、抽样、模型选择或平台曝光机制的不确定性。",
+    "保留255秒边界和未知反馈；没有精确时间、内容类别、真实视频CTR或线上A/B证据。"
+  ],
+  "services": {
+    "sqlite": "http://127.0.0.1:8000",
+    "mysql": "http://127.0.0.1:8011"
+  }
+}

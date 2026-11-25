@@ -1,0 +1,7 @@
+# Use a separate Python 3.10/3.11 environment; choose CUDA wheel using pytorch.org if needed.
+# Versions below are an explicit conservative environment, not a claim of upstream certification.
+recbole==1.2.1
+torch==2.5.1
+numpy==1.26.4
+scipy==1.12.0
+pandas==2.2.3

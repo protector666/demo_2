@@ -1,0 +1,7 @@
+{
+  "rows": 25,
+  "mysql_json_sha256": "71b356c8a71f77d6c12cd00aebe355d18a42684a39a9fc726c4d9029a55b0809",
+  "status": "passed",
+  "all_model_rows_exact": true,
+  "nested_boolean_null_and_update_exact": true
+}

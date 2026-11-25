@@ -1,0 +1,2326 @@
+{
+  "schema": "pulselens-mysql-verification-v1",
+  "status": "passed",
+  "version": "1.7.0",
+  "checked_at": "2026-11-15T12:15:32.134282+00:00",
+  "mode": "exercise",
+  "source_sqlite_before": {
+    "dataset_info": {
+      "rows": 2,
+      "sha256": "43bc18258980a708d54ee4e71fc9f5165c2fa479e50e9d23ac85e37a862b38a5"
+    },
+    "behavior_log": {
+      "rows": 94386,
+      "sha256": "032778ae5d30ad5a0b788c0046a33e502107844deee39fc2b16a6282fc2ab117"
+    },
+    "model_experiment": {
+      "rows": 25,
+      "sha256": "a779f05fbeffc1c78b09fb2725662e8fbb8062d881f21c1244c1030bf3c55966"
+    },
+    "research_study": {
+      "rows": 4,
+      "sha256": "3bb631329c8b2a796a5f2b77e67ebe4baf4126c073e6d7397cdfd8330f36a968"
+    },
+    "dataset_version": {
+      "rows": 2,
+      "sha256": "198f0ead5291d293ff6f0666ddcd1f40a9e4294d5570977d23fd6237c37e6793"
+    },
+    "experiment_job": {
+      "rows": 0,
+      "sha256": "5d26ff043759018ff0a8312c02508ba8d73a9f1e1f6b988d7ccbbb173f52d938"
+    },
+    "report_record": {
+      "rows": 9,
+      "sha256": "9e933e52812b03ed234913f62c2a686590d5ffd8a2c82fe0db2107f56e6108c6"
+    }
+  },
+  "new_training_runs": 0,
+  "new_ranking_inference_runs": 0,
+  "transfer": {
+    "sqlite_backup": {
+      "path": "E:\\codex\\短视频系统2.0\\demo_2\\.runtime\\mysql-verification-final\\sqlite-snapshot.zip",
+      "sha256": "46e3988cc0a916ace477c465d97d2f78f866bbf121d42d15d9759a773abb70a2",
+      "manifest": {
+        "schema": "pulselens-database-backup-v1",
+        "created_at": "2026-11-15T12:15:43.400400+00:00",
+        "source": {
+          "dialect": "sqlite",
+          "database": "pulselens.db"
+        },
+        "tables": [
+          {
+            "name": "dataset_info",
+            "columns": [
+              {
+                "name": "id",
+                "type": "string",
+                "nullable": false
+              },
+              {
+                "name": "name",
+                "type": "string",
+                "nullable": true
+              },
+              {
+                "name": "status",
+                "type": "string",
+                "nullable": true
+              },
+              {
+                "name": "source",
+                "type": "string",
+                "nullable": true
+              },
+              {
+                "name": "rows",
+                "type": "integer",
+                "nullable": true
+              },
+              {
+                "name": "users",
+                "type": "integer",
+                "nullable": true
+              },
+              {
+                "name": "items",
+                "type": "integer",
+                "nullable": true
+              },
+              {
+                "name": "version",
+                "type": "string",
+                "nullable": true
+              },
+              {
+                "name": "time_granularity",
+                "type": "string",
+                "nullable": true
+              },
+              {
+                "name": "capabilities",
+                "type": "json",
+                "nullable": true
+              },
+              {
+                "name": "quality",
+                "type": "json",
+                "nullable": true
+              },
+              {
+                "name": "description",
+                "type": "string",
+                "nullable": true
+              }
+            ],
+            "primary_key": [
+              "id"
+            ],
+            "file": "dataset_info.jsonl",
+            "rows": 2,
+            "bytes": 2662,
+            "sha256": "56cdda3f8065140d10d5f9b1cdf0c76cb9353d59adde04bccf2f2522dcd79a7f"
+          },
+          {
+            "name": "behavior_log",
+            "columns": [
+              {
+                "name": "id",
+                "type": "integer",
+                "nullable": false
+              },
+              {
+                "name": "dataset_id",
+                "type": "string",
+                "nullable": false
+              },
+              {
+                "name": "user_id",
+                "type": "string",
+                "nullable": true
+              },
+              {
+                "name": "video_id",
+                "type": "string",
+                "nullable": true
+              },
+              {
+                "name": "category",
+                "type": "string",
+                "nullable": true
+              },
+              {
+                "name": "watch_time",
+                "type": "float64",
+                "nullable": true
+              },
+              {
+                "name": "duration",
+                "type": "float64",
+                "nullable": true
+              },
+              {
+                "name": "watch_ratio",
+                "type": "float64",
+                "nullable": true
+              },
+              {
+                "name": "liked",
+                "type": "boolean",
+                "nullable": true
+              },
+              {
+                "name": "commented",
+                "type": "boolean",
+                "nullable": true
+              },
+              {
+                "name": "shared",
+                "type": "boolean",
+                "nullable": true
+              },
+              {
+                "name": "period",
+                "type": "string",
+                "nullable": true
+              },
+              {
+                "name": "event_time",
+                "type": "float64",
+                "nullable": true
+              },
+              {
+                "name": "title",
+                "type": "string",
+                "nullable": true
+              },
+              {
+                "name": "tags",
+                "type": "string",
+                "nullable": true
+              },
+              {
+                "name": "author_id",
+                "type": "string",
+                "nullable": true
+              },
+              {
+                "name": "author_fans_count",
+                "type": "float64",
+                "nullable": true
+              },
+              {
+                "name": "followed",
+                "type": "boolean",
+                "nullable": true
+              },
+              {
+                "name": "collected",
+                "type": "boolean",
+                "nullable": true
+              },
+              {
+                "name": "disliked",
+                "type": "boolean",
+                "nullable": true
+              },
+              {
+                "name": "category_ids",
+                "type": "json",
+                "nullable": true
+              },
+              {
+                "name": "category_paths",
+                "type": "json",
+                "nullable": true
+              },
+              {
+                "name": "root_ids",
+                "type": "json",
+                "nullable": true
+              },
+              {
+                "name": "known_fields",
+                "type": "json",
+                "nullable": true
+              },
+              {
+                "name": "quality_flags",
+                "type": "json",
+                "nullable": true
+              },
+              {
+                "name": "source_row_ids",
+                "type": "json",
+                "nullable": true
+              },
+              {
+                "name": "gender",
+                "type": "string",
+                "nullable": true
+              },
+              {
+                "name": "age",
+                "type": "float64",
+                "nullable": true
+              },
+              {
+                "name": "raw_p_date",
+                "type": "string",
+                "nullable": true
+              },
+              {
+                "name": "raw_p_hour",
+                "type": "float64",
+                "nullable": true
+              },
+              {
+                "name": "raw_click",
+                "type": "string",
+                "nullable": true
+              },
+              {
+                "name": "mod_price",
+                "type": "float64",
+                "nullable": true
+              },
+              {
+                "name": "fre_city",
+                "type": "string",
+                "nullable": true
+              },
+              {
+                "name": "fre_community_type",
+                "type": "string",
+                "nullable": true
+              },
+              {
+                "name": "fre_city_level",
+                "type": "string",
+                "nullable": true
+              }
+            ],
+            "primary_key": [
+              "id"
+            ],
+            "file": "behavior_log.jsonl",
+            "rows": 94386,
+            "bytes": 70633280,
+            "sha256": "a1daf9642ec6e631c6d16bfc65fd0c990ac0342063a8eca6c2c3452d7c5c6b47"
+          },
+          {
+            "name": "model_experiment",
+            "columns": [
+              {
+                "name": "id",
+                "type": "string",
+                "nullable": false
+              },
+              {
+                "name": "dataset_id",
+                "type": "string",
+                "nullable": true
+              },
+              {
+                "name": "name",
+                "type": "string",
+                "nullable": true
+              },
+              {
+                "name": "algorithm",
+                "type": "string",
+                "nullable": true
+              },
+              {
+                "name": "status",
+                "type": "string",
+                "nullable": true
+              },
+              {
+                "name": "config",
+                "type": "json",
+                "nullable": true
+              },
+              {
+                "name": "metrics",
+                "type": "json",
+                "nullable": true
+              },
+              {
+                "name": "created_at",
+                "type": "string",
+                "nullable": true
+              },
+              {
+                "name": "duration_seconds",
+                "type": "float64",
+                "nullable": true
+              },
+              {
+                "name": "protocol",
+                "type": "string",
+                "nullable": true
+              },
+              {
+                "name": "logs",
+                "type": "json",
+                "nullable": true
+              }
+            ],
+            "primary_key": [
+              "id"
+            ],
+            "file": "model_experiment.jsonl",
+            "rows": 25,
+            "bytes": 319758,
+            "sha256": "93b4037dfd61c2e761258ea10584adffd26e06a5196cbe476b9dd2432d72e716"
+          },
+          {
+            "name": "research_study",
+            "columns": [
+              {
+                "name": "id",
+                "type": "string",
+                "nullable": false
+              },
+              {
+                "name": "dataset_id",
+                "type": "string",
+                "nullable": true
+              },
+              {
+                "name": "dataset_version",
+                "type": "string",
+                "nullable": true
+              },
+              {
+                "name": "protocol_fingerprint",
+                "type": "string",
+                "nullable": true
+              },
+              {
+                "name": "created_at",
+                "type": "string",
+                "nullable": true
+              },
+              {
+                "name": "manifest_sha256",
+                "type": "string",
+                "nullable": true
+              },
+              {
+                "name": "summary",
+                "type": "json",
+                "nullable": true
+              }
+            ],
+            "primary_key": [
+              "id"
+            ],
+            "file": "research_study.jsonl",
+            "rows": 4,
+            "bytes": 9102,
+            "sha256": "2f1524834e8f84a3505e6dfa717699536e78545019e0eca544760863ce0a85e2"
+          },
+          {
+            "name": "dataset_version",
+            "columns": [
+              {
+                "name": "dataset_id",
+                "type": "string",
+                "nullable": false
+              },
+              {
+                "name": "version",
+                "type": "string",
+                "nullable": false
+              },
+              {
+                "name": "created_at",
+                "type": "string",
+                "nullable": true
+              },
+              {
+                "name": "rows",
+                "type": "integer",
+                "nullable": true
+              },
+              {
+                "name": "users",
+                "type": "integer",
+                "nullable": true
+              },
+              {
+                "name": "items",
+                "type": "integer",
+                "nullable": true
+              },
+              {
+                "name": "source",
+                "type": "string",
+                "nullable": true
+              },
+              {
+                "name": "manifest",
+                "type": "json",
+                "nullable": true
+              }
+            ],
+            "primary_key": [
+              "dataset_id",
+              "version"
+            ],
+            "file": "dataset_version.jsonl",
+            "rows": 2,
+            "bytes": 8437,
+            "sha256": "e7673d8ec904530cdc04f039cbf7020976c390de60bac5e5e47b70578b520ab8"
+          },
+          {
+            "name": "experiment_job",
+            "columns": [
+              {
+                "name": "id",
+                "type": "string",
+                "nullable": false
+              },
+              {
+                "name": "dataset_id",
+                "type": "string",
+                "nullable": true
+              },
+              {
+                "name": "dataset_version",
+                "type": "string",
+                "nullable": true
+              },
+              {
+                "name": "algorithm",
+                "type": "string",
+                "nullable": true
+              },
+              {
+                "name": "status",
+                "type": "string",
+                "nullable": true
+              },
+              {
+                "name": "config",
+                "type": "json",
+                "nullable": true
+              },
+              {
+                "name": "created_at",
+                "type": "string",
+                "nullable": true
+              },
+              {
+                "name": "started_at",
+                "type": "string",
+                "nullable": true
+              },
+              {
+                "name": "finished_at",
+                "type": "string",
+                "nullable": true
+              },
+              {
+                "name": "experiment_id",
+                "type": "string",
+                "nullable": true
+              },
+              {
+                "name": "cancel_requested",
+                "type": "boolean",
+                "nullable": true
+              },
+              {
+                "name": "error",
+                "type": "string",
+                "nullable": true
+              },
+              {
+                "name": "logs",
+                "type": "json",
+                "nullable": true
+              }
+            ],
+            "primary_key": [
+              "id"
+            ],
+            "file": "experiment_job.jsonl",
+            "rows": 0,
+            "bytes": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          {
+            "name": "report_record",
+            "columns": [
+              {
+                "name": "id",
+                "type": "string",
+                "nullable": false
+              },
+              {
+                "name": "name",
+                "type": "string",
+                "nullable": true
+              },
+              {
+                "name": "kind",
+                "type": "string",
+                "nullable": true
+              },
+              {
+                "name": "dataset_id",
+                "type": "string",
+                "nullable": true
+              },
+              {
+                "name": "created_at",
+                "type": "string",
+                "nullable": true
+              },
+              {
+                "name": "row_count",
+                "type": "integer",
+                "nullable": true
+              }
+            ],
+            "primary_key": [
+              "id"
+            ],
+            "file": "report_record.jsonl",
+            "rows": 9,
+            "bytes": 1516,
+            "sha256": "9519c8a1dbf8b5c18dec1b4e5ff8f16332082296422568a4ec665e6fe4a47341"
+          }
+        ],
+        "snapshot": {
+          "schema": "pulselens-semantic-snapshot-v1",
+          "tables": {
+            "dataset_info": {
+              "rows": 2,
+              "sha256": "5503b5355a4b41423cfbb0740d8f33ed3d7b2cf51337b149fda53a3332f45b5f"
+            },
+            "behavior_log": {
+              "rows": 94386,
+              "sha256": "5d6929cb186a8b991eb66eb3baabb52060a633944a673edb58ea8a22e3a8cd46"
+            },
+            "model_experiment": {
+              "rows": 25,
+              "sha256": "26660259ce3f6147ec05bdbdb882825c14261df1d02022b6d2dc03845e1e3ad4"
+            },
+            "research_study": {
+              "rows": 4,
+              "sha256": "f3bd3f5bc8f488d4fb31239f5f7a55694a2172f5c17ed1eeeafa898fa7105ea7"
+            },
+            "dataset_version": {
+              "rows": 2,
+              "sha256": "25fd985a57d97a9945d44833840aa75a1fe42ebf2f3801e015f693416eca9ea6"
+            },
+            "experiment_job": {
+              "rows": 0,
+              "sha256": "adef86cafd2f3c9e0bec0990122723e792ae3350b8dfa2b009cbd8b8d5c9aa68"
+            },
+            "report_record": {
+              "rows": 9,
+              "sha256": "043eb31f49551680ddcb7a8d69221c93e7413eb89d6e88d5a4a8dced0adec7ae"
+            }
+          },
+          "sha256": "0fddf65b403fda57ea959c744554410f2dc80a1130a7fd0e232462f7f493aba9"
+        },
+        "scope": "Database rows only. Keep the corresponding CSV snapshots, models and study files separately."
+      },
+      "source_snapshot": {
+        "schema": "pulselens-semantic-snapshot-v1",
+        "tables": {
+          "dataset_info": {
+            "rows": 2,
+            "sha256": "5503b5355a4b41423cfbb0740d8f33ed3d7b2cf51337b149fda53a3332f45b5f"
+          },
+          "behavior_log": {
+            "rows": 94386,
+            "sha256": "5d6929cb186a8b991eb66eb3baabb52060a633944a673edb58ea8a22e3a8cd46"
+          },
+          "model_experiment": {
+            "rows": 25,
+            "sha256": "26660259ce3f6147ec05bdbdb882825c14261df1d02022b6d2dc03845e1e3ad4"
+          },
+          "research_study": {
+            "rows": 4,
+            "sha256": "f3bd3f5bc8f488d4fb31239f5f7a55694a2172f5c17ed1eeeafa898fa7105ea7"
+          },
+          "dataset_version": {
+            "rows": 2,
+            "sha256": "25fd985a57d97a9945d44833840aa75a1fe42ebf2f3801e015f693416eca9ea6"
+          },
+          "experiment_job": {
+            "rows": 0,
+            "sha256": "adef86cafd2f3c9e0bec0990122723e792ae3350b8dfa2b009cbd8b8d5c9aa68"
+          },
+          "report_record": {
+            "rows": 9,
+            "sha256": "043eb31f49551680ddcb7a8d69221c93e7413eb89d6e88d5a4a8dced0adec7ae"
+          }
+        },
+        "sha256": "0fddf65b403fda57ea959c744554410f2dc80a1130a7fd0e232462f7f493aba9"
+      }
+    },
+    "migration": {
+      "status": "passed",
+      "source_snapshot": {
+        "schema": "pulselens-semantic-snapshot-v1",
+        "sha256": "0fddf65b403fda57ea959c744554410f2dc80a1130a7fd0e232462f7f493aba9",
+        "tables": {
+          "behavior_log": {
+            "rows": 94386,
+            "sha256": "5d6929cb186a8b991eb66eb3baabb52060a633944a673edb58ea8a22e3a8cd46"
+          },
+          "dataset_info": {
+            "rows": 2,
+            "sha256": "5503b5355a4b41423cfbb0740d8f33ed3d7b2cf51337b149fda53a3332f45b5f"
+          },
+          "dataset_version": {
+            "rows": 2,
+            "sha256": "25fd985a57d97a9945d44833840aa75a1fe42ebf2f3801e015f693416eca9ea6"
+          },
+          "experiment_job": {
+            "rows": 0,
+            "sha256": "adef86cafd2f3c9e0bec0990122723e792ae3350b8dfa2b009cbd8b8d5c9aa68"
+          },
+          "model_experiment": {
+            "rows": 25,
+            "sha256": "26660259ce3f6147ec05bdbdb882825c14261df1d02022b6d2dc03845e1e3ad4"
+          },
+          "report_record": {
+            "rows": 9,
+            "sha256": "043eb31f49551680ddcb7a8d69221c93e7413eb89d6e88d5a4a8dced0adec7ae"
+          },
+          "research_study": {
+            "rows": 4,
+            "sha256": "f3bd3f5bc8f488d4fb31239f5f7a55694a2172f5c17ed1eeeafa898fa7105ea7"
+          }
+        }
+      },
+      "target_snapshot": {
+        "schema": "pulselens-semantic-snapshot-v1",
+        "tables": {
+          "dataset_info": {
+            "rows": 2,
+            "sha256": "5503b5355a4b41423cfbb0740d8f33ed3d7b2cf51337b149fda53a3332f45b5f"
+          },
+          "behavior_log": {
+            "rows": 94386,
+            "sha256": "5d6929cb186a8b991eb66eb3baabb52060a633944a673edb58ea8a22e3a8cd46"
+          },
+          "model_experiment": {
+            "rows": 25,
+            "sha256": "26660259ce3f6147ec05bdbdb882825c14261df1d02022b6d2dc03845e1e3ad4"
+          },
+          "research_study": {
+            "rows": 4,
+            "sha256": "f3bd3f5bc8f488d4fb31239f5f7a55694a2172f5c17ed1eeeafa898fa7105ea7"
+          },
+          "dataset_version": {
+            "rows": 2,
+            "sha256": "25fd985a57d97a9945d44833840aa75a1fe42ebf2f3801e015f693416eca9ea6"
+          },
+          "experiment_job": {
+            "rows": 0,
+            "sha256": "adef86cafd2f3c9e0bec0990122723e792ae3350b8dfa2b009cbd8b8d5c9aa68"
+          },
+          "report_record": {
+            "rows": 9,
+            "sha256": "043eb31f49551680ddcb7a8d69221c93e7413eb89d6e88d5a4a8dced0adec7ae"
+          }
+        },
+        "sha256": "0fddf65b403fda57ea959c744554410f2dc80a1130a7fd0e232462f7f493aba9"
+      },
+      "rows": 94428,
+      "row_counts": {
+        "dataset_info": 2,
+        "behavior_log": 94386,
+        "model_experiment": 25,
+        "research_study": 4,
+        "dataset_version": 2,
+        "experiment_job": 0,
+        "report_record": 9
+      },
+      "target_database": "pulselens_verify",
+      "schema_evidence": {
+        "status": "passed",
+        "dialect": "mysql",
+        "tables": {
+          "behavior_log": {
+            "engine": "innodb",
+            "charset": "utf8mb4",
+            "collation": "utf8mb4_bin",
+            "double_columns": [
+              "watch_time",
+              "duration",
+              "watch_ratio",
+              "event_time",
+              "author_fans_count",
+              "age",
+              "raw_p_hour",
+              "mod_price"
+            ],
+            "json_columns": [
+              "category_ids",
+              "category_paths",
+              "root_ids",
+              "known_fields",
+              "quality_flags",
+              "source_row_ids"
+            ]
+          },
+          "dataset_info": {
+            "engine": "innodb",
+            "charset": "utf8mb4",
+            "collation": "utf8mb4_bin",
+            "double_columns": [],
+            "json_columns": [
+              "capabilities",
+              "quality"
+            ]
+          },
+          "dataset_version": {
+            "engine": "innodb",
+            "charset": "utf8mb4",
+            "collation": "utf8mb4_bin",
+            "double_columns": [],
+            "json_columns": [
+              "manifest"
+            ]
+          },
+          "experiment_job": {
+            "engine": "innodb",
+            "charset": "utf8mb4",
+            "collation": "utf8mb4_bin",
+            "double_columns": [],
+            "json_columns": [
+              "config",
+              "logs"
+            ]
+          },
+          "model_experiment": {
+            "engine": "innodb",
+            "charset": "utf8mb4",
+            "collation": "utf8mb4_bin",
+            "double_columns": [
+              "duration_seconds"
+            ],
+            "json_columns": [
+              "config",
+              "metrics",
+              "logs"
+            ]
+          },
+          "report_record": {
+            "engine": "innodb",
+            "charset": "utf8mb4",
+            "collation": "utf8mb4_bin",
+            "double_columns": [],
+            "json_columns": []
+          },
+          "research_study": {
+            "engine": "innodb",
+            "charset": "utf8mb4",
+            "collation": "utf8mb4_bin",
+            "double_columns": [],
+            "json_columns": [
+              "summary"
+            ]
+          }
+        },
+        "extra_tables": []
+      },
+      "ddl_policy": "DDL created before transactional restore; rollback covers inserted data only."
+    },
+    "mysql_backup": {
+      "path": "E:\\codex\\短视频系统2.0\\demo_2\\.runtime\\mysql-verification-final\\mysql-backup.zip",
+      "sha256": "0147c0c6c98cdac7652ae15cf5c82fce6056fd4765f71526e1e693608896b123",
+      "manifest": {
+        "schema": "pulselens-database-backup-v1",
+        "created_at": "2026-11-15T12:16:52.280995+00:00",
+        "source": {
+          "dialect": "mysql",
+          "database": "pulselens_verify"
+        },
+        "tables": [
+          {
+            "name": "dataset_info",
+            "columns": [
+              {
+                "name": "id",
+                "type": "string",
+                "nullable": false
+              },
+              {
+                "name": "name",
+                "type": "string",
+                "nullable": true
+              },
+              {
+                "name": "status",
+                "type": "string",
+                "nullable": true
+              },
+              {
+                "name": "source",
+                "type": "string",
+                "nullable": true
+              },
+              {
+                "name": "rows",
+                "type": "integer",
+                "nullable": true
+              },
+              {
+                "name": "users",
+                "type": "integer",
+                "nullable": true
+              },
+              {
+                "name": "items",
+                "type": "integer",
+                "nullable": true
+              },
+              {
+                "name": "version",
+                "type": "string",
+                "nullable": true
+              },
+              {
+                "name": "time_granularity",
+                "type": "string",
+                "nullable": true
+              },
+              {
+                "name": "capabilities",
+                "type": "json",
+                "nullable": true
+              },
+              {
+                "name": "quality",
+                "type": "json",
+                "nullable": true
+              },
+              {
+                "name": "description",
+                "type": "string",
+                "nullable": true
+              }
+            ],
+            "primary_key": [
+              "id"
+            ],
+            "file": "dataset_info.jsonl",
+            "rows": 2,
+            "bytes": 2662,
+            "sha256": "56cdda3f8065140d10d5f9b1cdf0c76cb9353d59adde04bccf2f2522dcd79a7f"
+          },
+          {
+            "name": "behavior_log",
+            "columns": [
+              {
+                "name": "id",
+                "type": "integer",
+                "nullable": false
+              },
+              {
+                "name": "dataset_id",
+                "type": "string",
+                "nullable": false
+              },
+              {
+                "name": "user_id",
+                "type": "string",
+                "nullable": true
+              },
+              {
+                "name": "video_id",
+                "type": "string",
+                "nullable": true
+              },
+              {
+                "name": "category",
+                "type": "string",
+                "nullable": true
+              },
+              {
+                "name": "watch_time",
+                "type": "float64",
+                "nullable": true
+              },
+              {
+                "name": "duration",
+                "type": "float64",
+                "nullable": true
+              },
+              {
+                "name": "watch_ratio",
+                "type": "float64",
+                "nullable": true
+              },
+              {
+                "name": "liked",
+                "type": "boolean",
+                "nullable": true
+              },
+              {
+                "name": "commented",
+                "type": "boolean",
+                "nullable": true
+              },
+              {
+                "name": "shared",
+                "type": "boolean",
+                "nullable": true
+              },
+              {
+                "name": "period",
+                "type": "string",
+                "nullable": true
+              },
+              {
+                "name": "event_time",
+                "type": "float64",
+                "nullable": true
+              },
+              {
+                "name": "title",
+                "type": "string",
+                "nullable": true
+              },
+              {
+                "name": "tags",
+                "type": "string",
+                "nullable": true
+              },
+              {
+                "name": "author_id",
+                "type": "string",
+                "nullable": true
+              },
+              {
+                "name": "author_fans_count",
+                "type": "float64",
+                "nullable": true
+              },
+              {
+                "name": "followed",
+                "type": "boolean",
+                "nullable": true
+              },
+              {
+                "name": "collected",
+                "type": "boolean",
+                "nullable": true
+              },
+              {
+                "name": "disliked",
+                "type": "boolean",
+                "nullable": true
+              },
+              {
+                "name": "category_ids",
+                "type": "json",
+                "nullable": true
+              },
+              {
+                "name": "category_paths",
+                "type": "json",
+                "nullable": true
+              },
+              {
+                "name": "root_ids",
+                "type": "json",
+                "nullable": true
+              },
+              {
+                "name": "known_fields",
+                "type": "json",
+                "nullable": true
+              },
+              {
+                "name": "quality_flags",
+                "type": "json",
+                "nullable": true
+              },
+              {
+                "name": "source_row_ids",
+                "type": "json",
+                "nullable": true
+              },
+              {
+                "name": "gender",
+                "type": "string",
+                "nullable": true
+              },
+              {
+                "name": "age",
+                "type": "float64",
+                "nullable": true
+              },
+              {
+                "name": "raw_p_date",
+                "type": "string",
+                "nullable": true
+              },
+              {
+                "name": "raw_p_hour",
+                "type": "float64",
+                "nullable": true
+              },
+              {
+                "name": "raw_click",
+                "type": "string",
+                "nullable": true
+              },
+              {
+                "name": "mod_price",
+                "type": "float64",
+                "nullable": true
+              },
+              {
+                "name": "fre_city",
+                "type": "string",
+                "nullable": true
+              },
+              {
+                "name": "fre_community_type",
+                "type": "string",
+                "nullable": true
+              },
+              {
+                "name": "fre_city_level",
+                "type": "string",
+                "nullable": true
+              }
+            ],
+            "primary_key": [
+              "id"
+            ],
+            "file": "behavior_log.jsonl",
+            "rows": 94386,
+            "bytes": 70633280,
+            "sha256": "a1daf9642ec6e631c6d16bfc65fd0c990ac0342063a8eca6c2c3452d7c5c6b47"
+          },
+          {
+            "name": "model_experiment",
+            "columns": [
+              {
+                "name": "id",
+                "type": "string",
+                "nullable": false
+              },
+              {
+                "name": "dataset_id",
+                "type": "string",
+                "nullable": true
+              },
+              {
+                "name": "name",
+                "type": "string",
+                "nullable": true
+              },
+              {
+                "name": "algorithm",
+                "type": "string",
+                "nullable": true
+              },
+              {
+                "name": "status",
+                "type": "string",
+                "nullable": true
+              },
+              {
+                "name": "config",
+                "type": "json",
+                "nullable": true
+              },
+              {
+                "name": "metrics",
+                "type": "json",
+                "nullable": true
+              },
+              {
+                "name": "created_at",
+                "type": "string",
+                "nullable": true
+              },
+              {
+                "name": "duration_seconds",
+                "type": "float64",
+                "nullable": true
+              },
+              {
+                "name": "protocol",
+                "type": "string",
+                "nullable": true
+              },
+              {
+                "name": "logs",
+                "type": "json",
+                "nullable": true
+              }
+            ],
+            "primary_key": [
+              "id"
+            ],
+            "file": "model_experiment.jsonl",
+            "rows": 25,
+            "bytes": 319758,
+            "sha256": "93b4037dfd61c2e761258ea10584adffd26e06a5196cbe476b9dd2432d72e716"
+          },
+          {
+            "name": "research_study",
+            "columns": [
+              {
+                "name": "id",
+                "type": "string",
+                "nullable": false
+              },
+              {
+                "name": "dataset_id",
+                "type": "string",
+                "nullable": true
+              },
+              {
+                "name": "dataset_version",
+                "type": "string",
+                "nullable": true
+              },
+              {
+                "name": "protocol_fingerprint",
+                "type": "string",
+                "nullable": true
+              },
+              {
+                "name": "created_at",
+                "type": "string",
+                "nullable": true
+              },
+              {
+                "name": "manifest_sha256",
+                "type": "string",
+                "nullable": true
+              },
+              {
+                "name": "summary",
+                "type": "json",
+                "nullable": true
+              }
+            ],
+            "primary_key": [
+              "id"
+            ],
+            "file": "research_study.jsonl",
+            "rows": 4,
+            "bytes": 9102,
+            "sha256": "2f1524834e8f84a3505e6dfa717699536e78545019e0eca544760863ce0a85e2"
+          },
+          {
+            "name": "dataset_version",
+            "columns": [
+              {
+                "name": "dataset_id",
+                "type": "string",
+                "nullable": false
+              },
+              {
+                "name": "version",
+                "type": "string",
+                "nullable": false
+              },
+              {
+                "name": "created_at",
+                "type": "string",
+                "nullable": true
+              },
+              {
+                "name": "rows",
+                "type": "integer",
+                "nullable": true
+              },
+              {
+                "name": "users",
+                "type": "integer",
+                "nullable": true
+              },
+              {
+                "name": "items",
+                "type": "integer",
+                "nullable": true
+              },
+              {
+                "name": "source",
+                "type": "string",
+                "nullable": true
+              },
+              {
+                "name": "manifest",
+                "type": "json",
+                "nullable": true
+              }
+            ],
+            "primary_key": [
+              "dataset_id",
+              "version"
+            ],
+            "file": "dataset_version.jsonl",
+            "rows": 2,
+            "bytes": 8437,
+            "sha256": "e7673d8ec904530cdc04f039cbf7020976c390de60bac5e5e47b70578b520ab8"
+          },
+          {
+            "name": "experiment_job",
+            "columns": [
+              {
+                "name": "id",
+                "type": "string",
+                "nullable": false
+              },
+              {
+                "name": "dataset_id",
+                "type": "string",
+                "nullable": true
+              },
+              {
+                "name": "dataset_version",
+                "type": "string",
+                "nullable": true
+              },
+              {
+                "name": "algorithm",
+                "type": "string",
+                "nullable": true
+              },
+              {
+                "name": "status",
+                "type": "string",
+                "nullable": true
+              },
+              {
+                "name": "config",
+                "type": "json",
+                "nullable": true
+              },
+              {
+                "name": "created_at",
+                "type": "string",
+                "nullable": true
+              },
+              {
+                "name": "started_at",
+                "type": "string",
+                "nullable": true
+              },
+              {
+                "name": "finished_at",
+                "type": "string",
+                "nullable": true
+              },
+              {
+                "name": "experiment_id",
+                "type": "string",
+                "nullable": true
+              },
+              {
+                "name": "cancel_requested",
+                "type": "boolean",
+                "nullable": true
+              },
+              {
+                "name": "error",
+                "type": "string",
+                "nullable": true
+              },
+              {
+                "name": "logs",
+                "type": "json",
+                "nullable": true
+              }
+            ],
+            "primary_key": [
+              "id"
+            ],
+            "file": "experiment_job.jsonl",
+            "rows": 0,
+            "bytes": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          {
+            "name": "report_record",
+            "columns": [
+              {
+                "name": "id",
+                "type": "string",
+                "nullable": false
+              },
+              {
+                "name": "name",
+                "type": "string",
+                "nullable": true
+              },
+              {
+                "name": "kind",
+                "type": "string",
+                "nullable": true
+              },
+              {
+                "name": "dataset_id",
+                "type": "string",
+                "nullable": true
+              },
+              {
+                "name": "created_at",
+                "type": "string",
+                "nullable": true
+              },
+              {
+                "name": "row_count",
+                "type": "integer",
+                "nullable": true
+              }
+            ],
+            "primary_key": [
+              "id"
+            ],
+            "file": "report_record.jsonl",
+            "rows": 9,
+            "bytes": 1516,
+            "sha256": "9519c8a1dbf8b5c18dec1b4e5ff8f16332082296422568a4ec665e6fe4a47341"
+          }
+        ],
+        "snapshot": {
+          "schema": "pulselens-semantic-snapshot-v1",
+          "tables": {
+            "dataset_info": {
+              "rows": 2,
+              "sha256": "5503b5355a4b41423cfbb0740d8f33ed3d7b2cf51337b149fda53a3332f45b5f"
+            },
+            "behavior_log": {
+              "rows": 94386,
+              "sha256": "5d6929cb186a8b991eb66eb3baabb52060a633944a673edb58ea8a22e3a8cd46"
+            },
+            "model_experiment": {
+              "rows": 25,
+              "sha256": "26660259ce3f6147ec05bdbdb882825c14261df1d02022b6d2dc03845e1e3ad4"
+            },
+            "research_study": {
+              "rows": 4,
+              "sha256": "f3bd3f5bc8f488d4fb31239f5f7a55694a2172f5c17ed1eeeafa898fa7105ea7"
+            },
+            "dataset_version": {
+              "rows": 2,
+              "sha256": "25fd985a57d97a9945d44833840aa75a1fe42ebf2f3801e015f693416eca9ea6"
+            },
+            "experiment_job": {
+              "rows": 0,
+              "sha256": "adef86cafd2f3c9e0bec0990122723e792ae3350b8dfa2b009cbd8b8d5c9aa68"
+            },
+            "report_record": {
+              "rows": 9,
+              "sha256": "043eb31f49551680ddcb7a8d69221c93e7413eb89d6e88d5a4a8dced0adec7ae"
+            }
+          },
+          "sha256": "0fddf65b403fda57ea959c744554410f2dc80a1130a7fd0e232462f7f493aba9"
+        },
+        "scope": "Database rows only. Keep the corresponding CSV snapshots, models and study files separately."
+      },
+      "source_snapshot": {
+        "schema": "pulselens-semantic-snapshot-v1",
+        "tables": {
+          "dataset_info": {
+            "rows": 2,
+            "sha256": "5503b5355a4b41423cfbb0740d8f33ed3d7b2cf51337b149fda53a3332f45b5f"
+          },
+          "behavior_log": {
+            "rows": 94386,
+            "sha256": "5d6929cb186a8b991eb66eb3baabb52060a633944a673edb58ea8a22e3a8cd46"
+          },
+          "model_experiment": {
+            "rows": 25,
+            "sha256": "26660259ce3f6147ec05bdbdb882825c14261df1d02022b6d2dc03845e1e3ad4"
+          },
+          "research_study": {
+            "rows": 4,
+            "sha256": "f3bd3f5bc8f488d4fb31239f5f7a55694a2172f5c17ed1eeeafa898fa7105ea7"
+          },
+          "dataset_version": {
+            "rows": 2,
+            "sha256": "25fd985a57d97a9945d44833840aa75a1fe42ebf2f3801e015f693416eca9ea6"
+          },
+          "experiment_job": {
+            "rows": 0,
+            "sha256": "adef86cafd2f3c9e0bec0990122723e792ae3350b8dfa2b009cbd8b8d5c9aa68"
+          },
+          "report_record": {
+            "rows": 9,
+            "sha256": "043eb31f49551680ddcb7a8d69221c93e7413eb89d6e88d5a4a8dced0adec7ae"
+          }
+        },
+        "sha256": "0fddf65b403fda57ea959c744554410f2dc80a1130a7fd0e232462f7f493aba9"
+      }
+    },
+    "restore": {
+      "status": "passed",
+      "source_snapshot": {
+        "schema": "pulselens-semantic-snapshot-v1",
+        "sha256": "0fddf65b403fda57ea959c744554410f2dc80a1130a7fd0e232462f7f493aba9",
+        "tables": {
+          "behavior_log": {
+            "rows": 94386,
+            "sha256": "5d6929cb186a8b991eb66eb3baabb52060a633944a673edb58ea8a22e3a8cd46"
+          },
+          "dataset_info": {
+            "rows": 2,
+            "sha256": "5503b5355a4b41423cfbb0740d8f33ed3d7b2cf51337b149fda53a3332f45b5f"
+          },
+          "dataset_version": {
+            "rows": 2,
+            "sha256": "25fd985a57d97a9945d44833840aa75a1fe42ebf2f3801e015f693416eca9ea6"
+          },
+          "experiment_job": {
+            "rows": 0,
+            "sha256": "adef86cafd2f3c9e0bec0990122723e792ae3350b8dfa2b009cbd8b8d5c9aa68"
+          },
+          "model_experiment": {
+            "rows": 25,
+            "sha256": "26660259ce3f6147ec05bdbdb882825c14261df1d02022b6d2dc03845e1e3ad4"
+          },
+          "report_record": {
+            "rows": 9,
+            "sha256": "043eb31f49551680ddcb7a8d69221c93e7413eb89d6e88d5a4a8dced0adec7ae"
+          },
+          "research_study": {
+            "rows": 4,
+            "sha256": "f3bd3f5bc8f488d4fb31239f5f7a55694a2172f5c17ed1eeeafa898fa7105ea7"
+          }
+        }
+      },
+      "target_snapshot": {
+        "schema": "pulselens-semantic-snapshot-v1",
+        "tables": {
+          "dataset_info": {
+            "rows": 2,
+            "sha256": "5503b5355a4b41423cfbb0740d8f33ed3d7b2cf51337b149fda53a3332f45b5f"
+          },
+          "behavior_log": {
+            "rows": 94386,
+            "sha256": "5d6929cb186a8b991eb66eb3baabb52060a633944a673edb58ea8a22e3a8cd46"
+          },
+          "model_experiment": {
+            "rows": 25,
+            "sha256": "26660259ce3f6147ec05bdbdb882825c14261df1d02022b6d2dc03845e1e3ad4"
+          },
+          "research_study": {
+            "rows": 4,
+            "sha256": "f3bd3f5bc8f488d4fb31239f5f7a55694a2172f5c17ed1eeeafa898fa7105ea7"
+          },
+          "dataset_version": {
+            "rows": 2,
+            "sha256": "25fd985a57d97a9945d44833840aa75a1fe42ebf2f3801e015f693416eca9ea6"
+          },
+          "experiment_job": {
+            "rows": 0,
+            "sha256": "adef86cafd2f3c9e0bec0990122723e792ae3350b8dfa2b009cbd8b8d5c9aa68"
+          },
+          "report_record": {
+            "rows": 9,
+            "sha256": "043eb31f49551680ddcb7a8d69221c93e7413eb89d6e88d5a4a8dced0adec7ae"
+          }
+        },
+        "sha256": "0fddf65b403fda57ea959c744554410f2dc80a1130a7fd0e232462f7f493aba9"
+      },
+      "rows": 94428,
+      "row_counts": {
+        "dataset_info": 2,
+        "behavior_log": 94386,
+        "model_experiment": 25,
+        "research_study": 4,
+        "dataset_version": 2,
+        "experiment_job": 0,
+        "report_record": 9
+      },
+      "target_database": "pulselens_restored",
+      "schema_evidence": {
+        "status": "passed",
+        "dialect": "mysql",
+        "tables": {
+          "behavior_log": {
+            "engine": "innodb",
+            "charset": "utf8mb4",
+            "collation": "utf8mb4_bin",
+            "double_columns": [
+              "watch_time",
+              "duration",
+              "watch_ratio",
+              "event_time",
+              "author_fans_count",
+              "age",
+              "raw_p_hour",
+              "mod_price"
+            ],
+            "json_columns": [
+              "category_ids",
+              "category_paths",
+              "root_ids",
+              "known_fields",
+              "quality_flags",
+              "source_row_ids"
+            ]
+          },
+          "dataset_info": {
+            "engine": "innodb",
+            "charset": "utf8mb4",
+            "collation": "utf8mb4_bin",
+            "double_columns": [],
+            "json_columns": [
+              "capabilities",
+              "quality"
+            ]
+          },
+          "dataset_version": {
+            "engine": "innodb",
+            "charset": "utf8mb4",
+            "collation": "utf8mb4_bin",
+            "double_columns": [],
+            "json_columns": [
+              "manifest"
+            ]
+          },
+          "experiment_job": {
+            "engine": "innodb",
+            "charset": "utf8mb4",
+            "collation": "utf8mb4_bin",
+            "double_columns": [],
+            "json_columns": [
+              "config",
+              "logs"
+            ]
+          },
+          "model_experiment": {
+            "engine": "innodb",
+            "charset": "utf8mb4",
+            "collation": "utf8mb4_bin",
+            "double_columns": [
+              "duration_seconds"
+            ],
+            "json_columns": [
+              "config",
+              "metrics",
+              "logs"
+            ]
+          },
+          "report_record": {
+            "engine": "innodb",
+            "charset": "utf8mb4",
+            "collation": "utf8mb4_bin",
+            "double_columns": [],
+            "json_columns": []
+          },
+          "research_study": {
+            "engine": "innodb",
+            "charset": "utf8mb4",
+            "collation": "utf8mb4_bin",
+            "double_columns": [],
+            "json_columns": [
+              "summary"
+            ]
+          }
+        },
+        "extra_tables": []
+      },
+      "ddl_policy": "DDL created before transactional restore; rollback covers inserted data only."
+    },
+    "rollback": {
+      "status": "passed",
+      "attempted_batches": [
+        {
+          "table": "dataset_info",
+          "batch": 0,
+          "rows": 2
+        },
+        {
+          "table": "behavior_log",
+          "batch": 0,
+          "rows": 500
+        },
+        {
+          "table": "behavior_log",
+          "batch": 1,
+          "rows": 500
+        }
+      ],
+      "remaining_rows": {
+        "dataset_info": 0,
+        "behavior_log": 0,
+        "model_experiment": 0,
+        "report_record": 0,
+        "dataset_version": 0,
+        "experiment_job": 0,
+        "research_study": 0
+      },
+      "scope": "DML rolled back; schema DDL was created before that transaction."
+    },
+    "actual_float_schema_rejected": true,
+    "rejected_restores": [
+      "nonempty_target",
+      "untrusted_archive_sha"
+    ]
+  },
+  "managed_mysql_app": {
+    "status": "running",
+    "profile": "mysql",
+    "port": 8011,
+    "health": {
+      "status": "ok",
+      "database": "mysql",
+      "database_name": "pulselens_verify",
+      "version": "1.7.0",
+      "capabilities": [
+        "source_quality",
+        "immutable_versions",
+        "complete_user_cohort",
+        "full_event_schema",
+        "unified_evaluation",
+        "experiment_jobs",
+        "paired_bootstrap",
+        "fixed_target_ablation",
+        "matched_positive_pairs",
+        "diversity_reranking",
+        "subgroup_robustness_report",
+        "mysql_double_precision"
+      ],
+      "service": "pulselens",
+      "process_id": 73496,
+      "instance_id": "4cab21a122e14231b80a9b38174b57b1"
+    }
+  },
+  "mysql_schema": {
+    "status": "passed",
+    "dialect": "mysql",
+    "tables": {
+      "behavior_log": {
+        "engine": "innodb",
+        "charset": "utf8mb4",
+        "collation": "utf8mb4_bin",
+        "double_columns": [
+          "watch_time",
+          "duration",
+          "watch_ratio",
+          "event_time",
+          "author_fans_count",
+          "age",
+          "raw_p_hour",
+          "mod_price"
+        ],
+        "json_columns": [
+          "category_ids",
+          "category_paths",
+          "root_ids",
+          "known_fields",
+          "quality_flags",
+          "source_row_ids"
+        ]
+      },
+      "dataset_info": {
+        "engine": "innodb",
+        "charset": "utf8mb4",
+        "collation": "utf8mb4_bin",
+        "double_columns": [],
+        "json_columns": [
+          "capabilities",
+          "quality"
+        ]
+      },
+      "dataset_version": {
+        "engine": "innodb",
+        "charset": "utf8mb4",
+        "collation": "utf8mb4_bin",
+        "double_columns": [],
+        "json_columns": [
+          "manifest"
+        ]
+      },
+      "experiment_job": {
+        "engine": "innodb",
+        "charset": "utf8mb4",
+        "collation": "utf8mb4_bin",
+        "double_columns": [],
+        "json_columns": [
+          "config",
+          "logs"
+        ]
+      },
+      "model_experiment": {
+        "engine": "innodb",
+        "charset": "utf8mb4",
+        "collation": "utf8mb4_bin",
+        "double_columns": [
+          "duration_seconds"
+        ],
+        "json_columns": [
+          "config",
+          "metrics",
+          "logs"
+        ]
+      },
+      "report_record": {
+        "engine": "innodb",
+        "charset": "utf8mb4",
+        "collation": "utf8mb4_bin",
+        "double_columns": [],
+        "json_columns": []
+      },
+      "research_study": {
+        "engine": "innodb",
+        "charset": "utf8mb4",
+        "collation": "utf8mb4_bin",
+        "double_columns": [],
+        "json_columns": [
+          "summary"
+        ]
+      }
+    },
+    "extra_tables": []
+  },
+  "numeric_fidelity": {
+    "status": "passed",
+    "tables": {
+      "behavior_log": {
+        "rows": 94386,
+        "columns": [
+          "watch_time",
+          "duration",
+          "watch_ratio",
+          "event_time",
+          "author_fans_count",
+          "age",
+          "raw_p_hour",
+          "mod_price"
+        ],
+        "exact_binary64_cells": 755088,
+        "null_cells": 0
+      },
+      "model_experiment": {
+        "rows": 25,
+        "columns": [
+          "duration_seconds"
+        ],
+        "exact_binary64_cells": 25,
+        "null_cells": 0
+      }
+    },
+    "single_precision_counterexample": {
+      "changed_event_times": 93653,
+      "max_shift_seconds": 64.0,
+      "distinct_original_times": 54883,
+      "distinct_float32_times": 4267
+    }
+  },
+  "protocol_fidelity": {
+    "status": "passed",
+    "fingerprint": "690793b0b1b3dfb9140023daf3fe8fa5aaa586f53fccf341892d58a6e9ad2005",
+    "counts": {
+      "train_rows": 66475,
+      "valid_rows": 15034,
+      "test_rows": 12877,
+      "train_users": 964,
+      "warm_users": 921,
+      "candidate_items": 40624,
+      "valid": {
+        "cold_user_events": 208,
+        "new_user_events": 133,
+        "insufficient_history_events": 75,
+        "cold_item_events": 7154,
+        "seen_target_events": 6,
+        "duplicate_target_events": 1,
+        "target_events": 3554,
+        "total_events": 15034,
+        "total_users": 695,
+        "positive_events": 10923,
+        "eligible_users": 514,
+        "evaluated_users": 514,
+        "target_items": 2725,
+        "cold_users": 49,
+        "new_users": 22,
+        "insufficient_history_users": 27,
+        "cold_items": 7515
+      },
+      "test": {
+        "cold_user_events": 284,
+        "new_user_events": 170,
+        "insufficient_history_events": 114,
+        "cold_item_events": 6102,
+        "seen_target_events": 14,
+        "duplicate_target_events": 0,
+        "target_events": 2902,
+        "total_events": 12877,
+        "total_users": 678,
+        "positive_events": 9302,
+        "eligible_users": 488,
+        "evaluated_users": 488,
+        "target_items": 2417,
+        "cold_users": 44,
+        "new_users": 21,
+        "insufficient_history_users": 23,
+        "cold_items": 6922
+      }
+    },
+    "scope": "Protocol construction only; no model fitting, ranking or bootstrap rerun."
+  },
+  "mysql_before_read_only_checks": {
+    "schema": "pulselens-semantic-snapshot-v1",
+    "tables": {
+      "dataset_info": {
+        "rows": 2,
+        "sha256": "5503b5355a4b41423cfbb0740d8f33ed3d7b2cf51337b149fda53a3332f45b5f"
+      },
+      "behavior_log": {
+        "rows": 94386,
+        "sha256": "5d6929cb186a8b991eb66eb3baabb52060a633944a673edb58ea8a22e3a8cd46"
+      },
+      "model_experiment": {
+        "rows": 25,
+        "sha256": "26660259ce3f6147ec05bdbdb882825c14261df1d02022b6d2dc03845e1e3ad4"
+      },
+      "research_study": {
+        "rows": 4,
+        "sha256": "f3bd3f5bc8f488d4fb31239f5f7a55694a2172f5c17ed1eeeafa898fa7105ea7"
+      },
+      "dataset_version": {
+        "rows": 2,
+        "sha256": "25fd985a57d97a9945d44833840aa75a1fe42ebf2f3801e015f693416eca9ea6"
+      },
+      "experiment_job": {
+        "rows": 0,
+        "sha256": "adef86cafd2f3c9e0bec0990122723e792ae3350b8dfa2b009cbd8b8d5c9aa68"
+      },
+      "report_record": {
+        "rows": 9,
+        "sha256": "043eb31f49551680ddcb7a8d69221c93e7413eb89d6e88d5a4a8dced0adec7ae"
+      }
+    },
+    "sha256": "0fddf65b403fda57ea959c744554410f2dc80a1130a7fd0e232462f7f493aba9"
+  },
+  "api": {
+    "status": "passed",
+    "checks": [
+      {
+        "name": "dataset metadata matches SQLite",
+        "status": "passed",
+        "detail": null,
+        "seconds": 0.009
+      },
+      {
+        "name": "25 saved experiments match SQLite",
+        "status": "passed",
+        "detail": null,
+        "seconds": 0.033
+      },
+      {
+        "name": "SQL aggregates and metric availability",
+        "status": "passed",
+        "detail": {
+          "events": 94386,
+          "users": 1000,
+          "videos": 53809
+        },
+        "seconds": 6.011
+      },
+      {
+        "name": "six feedback denominators",
+        "status": "passed",
+        "detail": {
+          "actions": 6
+        },
+        "seconds": 5.76
+      },
+      {
+        "name": "pagination, category and user history",
+        "status": "passed",
+        "detail": {
+          "page_size": 2,
+          "category_filter": "passed",
+          "user_detail": "passed"
+        },
+        "seconds": 17.331
+      },
+      {
+        "name": "validation and VK unavailable",
+        "status": "passed",
+        "detail": {
+          "explicit_error_cases": 6,
+          "empty_rates": null
+        },
+        "seconds": 5.49
+      },
+      {
+        "name": "typed research matched-support-v1",
+        "status": "passed",
+        "detail": {
+          "id": "42c575f51dc34c559f9257babea29e08",
+          "sha256": "73d05ca8fa49065373a1f028ca5d38b7f3dd90cc364ac2a4d707d633e6efedf9"
+        },
+        "seconds": 0.653
+      },
+      {
+        "name": "typed research fixed-target-ablation-v2",
+        "status": "passed",
+        "detail": {
+          "id": "e9b6ad524d3f497cad01bab1ef5253f1",
+          "sha256": "3c3f0e5d96006d2d60d5bd4624a5bd9493a23627a85e3cfbc43acf27a48406e3"
+        },
+        "seconds": 0.308
+      },
+      {
+        "name": "typed research subgroup-robustness-v1",
+        "status": "passed",
+        "detail": {
+          "id": "f7da01c37cdf482ab5475233b2a55ad0",
+          "sha256": "eb314c4c33ff5a66ec2fce24a619a11774811ac81efd0f618ee6ca2cfe62096f"
+        },
+        "seconds": 0.208
+      },
+      {
+        "name": "typed research diversity-reranking-v1",
+        "status": "passed",
+        "detail": {
+          "id": "f8cf213fb0b9480dabaf6fa2c343c79e",
+          "sha256": "866b0023b779ff8999aedcfab26c32f45ae6bb2a0245ae0f32467566b9d217ef"
+        },
+        "seconds": 0.124
+      },
+      {
+        "name": "HTML and source-bound report ZIP",
+        "status": "passed",
+        "detail": {
+          "bytes": 2423041,
+          "members": 13,
+          "checksums": 12
+        },
+        "seconds": 0.606
+      },
+      {
+        "name": "frontend served from current build",
+        "status": "passed",
+        "detail": {
+          "assets": 4
+        },
+        "seconds": 0.303
+      }
+    ],
+    "health": {
+      "status": "ok",
+      "database": "mysql",
+      "database_name": "pulselens_verify",
+      "version": "1.7.0",
+      "capabilities": [
+        "source_quality",
+        "immutable_versions",
+        "complete_user_cohort",
+        "full_event_schema",
+        "unified_evaluation",
+        "experiment_jobs",
+        "paired_bootstrap",
+        "fixed_target_ablation",
+        "matched_positive_pairs",
+        "diversity_reranking",
+        "subgroup_robustness_report",
+        "mysql_double_precision"
+      ],
+      "service": "pulselens",
+      "process_id": 73496,
+      "instance_id": "4cab21a122e14231b80a9b38174b57b1"
+    },
+    "requests": [
+      {
+        "path": "/api/health",
+        "status": 200,
+        "seconds": 0.006
+      },
+      {
+        "path": "/api/datasets",
+        "status": 200,
+        "seconds": 0.009
+      },
+      {
+        "path": "/api/experiments",
+        "status": 200,
+        "seconds": 0.03
+      },
+      {
+        "path": "/api/overview",
+        "status": 200,
+        "seconds": 6.004
+      },
+      {
+        "path": "/api/metrics",
+        "status": 200,
+        "seconds": 0.006
+      },
+      {
+        "path": "/api/actions",
+        "status": 200,
+        "seconds": 5.76
+      },
+      {
+        "path": "/api/behaviors?page_size=2&page=2",
+        "status": 200,
+        "seconds": 5.785
+      },
+      {
+        "path": "/api/behaviors?page_size=2&page=1",
+        "status": 200,
+        "seconds": 5.847
+      },
+      {
+        "path": "/api/users/9933",
+        "status": 200,
+        "seconds": 5.4
+      },
+      {
+        "path": "/api/behaviors?page_size=2&category=%E8%B5%84%E8%AE%AF",
+        "status": 200,
+        "seconds": 0.298
+      },
+      {
+        "path": "/api/overview?dataset_id=vk_lsvd",
+        "status": 409,
+        "seconds": 0.015
+      },
+      {
+        "path": "/api/overview?dataset_id=unknown",
+        "status": 422,
+        "seconds": 0.002
+      },
+      {
+        "path": "/api/overview?start=2022-09-22&end=2022-09-15",
+        "status": 422,
+        "seconds": 0.002
+      },
+      {
+        "path": "/api/overview?completion_threshold=2",
+        "status": 422,
+        "seconds": 0.001
+      },
+      {
+        "path": "/api/behaviors?page_size=1000",
+        "status": 422,
+        "seconds": 0.024
+      },
+      {
+        "path": "/api/users/__acceptance_missing_user__",
+        "status": 404,
+        "seconds": 5.186
+      },
+      {
+        "path": "/api/overview?category=__acceptance_missing_category__",
+        "status": 200,
+        "seconds": 0.26
+      },
+      {
+        "path": "/api/matched-studies",
+        "status": 200,
+        "seconds": 0.01
+      },
+      {
+        "path": "/api/matched-studies/42c575f51dc34c559f9257babea29e08",
+        "status": 200,
+        "seconds": 0.63
+      },
+      {
+        "path": "/api/matched-studies/e9b6ad524d3f497cad01bab1ef5253f1",
+        "status": 409,
+        "seconds": 0.01
+      },
+      {
+        "path": "/api/studies",
+        "status": 200,
+        "seconds": 0.009
+      },
+      {
+        "path": "/api/studies/e9b6ad524d3f497cad01bab1ef5253f1",
+        "status": 200,
+        "seconds": 0.281
+      },
+      {
+        "path": "/api/studies/42c575f51dc34c559f9257babea29e08",
+        "status": 409,
+        "seconds": 0.015
+      },
+      {
+        "path": "/api/robustness-studies",
+        "status": 200,
+        "seconds": 0.022
+      },
+      {
+        "path": "/api/robustness-studies/f7da01c37cdf482ab5475233b2a55ad0",
+        "status": 200,
+        "seconds": 0.145
+      },
+      {
+        "path": "/api/robustness-studies/42c575f51dc34c559f9257babea29e08",
+        "status": 409,
+        "seconds": 0.033
+      },
+      {
+        "path": "/api/diversity-studies",
+        "status": 200,
+        "seconds": 0.005
+      },
+      {
+        "path": "/api/diversity-studies/f8cf213fb0b9480dabaf6fa2c343c79e",
+        "status": 200,
+        "seconds": 0.086
+      },
+      {
+        "path": "/api/diversity-studies/42c575f51dc34c559f9257babea29e08",
+        "status": 409,
+        "seconds": 0.027
+      },
+      {
+        "path": "/api/robustness-studies/f7da01c37cdf482ab5475233b2a55ad0/report",
+        "status": 200,
+        "seconds": 0.097
+      },
+      {
+        "path": "/api/robustness-studies/f7da01c37cdf482ab5475233b2a55ad0/bundle",
+        "status": 200,
+        "seconds": 0.467
+      },
+      {
+        "path": "/",
+        "status": 200,
+        "seconds": 0.24
+      },
+      {
+        "path": "/assets/index-DQXP8E7T.js",
+        "status": 200,
+        "seconds": 0.008
+      },
+      {
+        "path": "/assets/vue-Vcm86PpA.js",
+        "status": 200,
+        "seconds": 0.018
+      },
+      {
+        "path": "/assets/charts-2nKZW6by.js",
+        "status": 200,
+        "seconds": 0.01
+      },
+      {
+        "path": "/assets/index-BPkqIV6-.css",
+        "status": 200,
+        "seconds": 0.018
+      },
+      {
+        "path": "/api/reports",
+        "status": 200,
+        "seconds": 0.009
+      },
+      {
+        "path": "/api/reports/export?kind=behaviors&format=csv&start=2022-09-16&end=2022-09-16",
+        "status": 200,
+        "seconds": 6.277
+      },
+      {
+        "path": "/api/reports/export?kind=overview&format=xlsx",
+        "status": 200,
+        "seconds": 13.554
+      },
+      {
+        "path": "/api/reports",
+        "status": 200,
+        "seconds": 0.006
+      },
+      {
+        "path": "/api/health",
+        "status": 200,
+        "seconds": 0.004
+      }
+    ],
+    "exports": {
+      "csv_bytes": 12277614,
+      "xlsx_bytes": 11620,
+      "xlsx_sheets": [
+        "数据",
+        "分类表现",
+        "时间趋势",
+        "口径与来源"
+      ],
+      "new_mysql_report_records": 2,
+      "sqlite_reports_untouched": true
+    }
+  },
+  "mysql_after_checks": {
+    "schema": "pulselens-semantic-snapshot-v1",
+    "tables": {
+      "dataset_info": {
+        "rows": 2,
+        "sha256": "5503b5355a4b41423cfbb0740d8f33ed3d7b2cf51337b149fda53a3332f45b5f"
+      },
+      "behavior_log": {
+        "rows": 94386,
+        "sha256": "5d6929cb186a8b991eb66eb3baabb52060a633944a673edb58ea8a22e3a8cd46"
+      },
+      "model_experiment": {
+        "rows": 25,
+        "sha256": "26660259ce3f6147ec05bdbdb882825c14261df1d02022b6d2dc03845e1e3ad4"
+      },
+      "research_study": {
+        "rows": 4,
+        "sha256": "f3bd3f5bc8f488d4fb31239f5f7a55694a2172f5c17ed1eeeafa898fa7105ea7"
+      },
+      "dataset_version": {
+        "rows": 2,
+        "sha256": "25fd985a57d97a9945d44833840aa75a1fe42ebf2f3801e015f693416eca9ea6"
+      },
+      "experiment_job": {
+        "rows": 0,
+        "sha256": "adef86cafd2f3c9e0bec0990122723e792ae3350b8dfa2b009cbd8b8d5c9aa68"
+      },
+      "report_record": {
+        "rows": 11,
+        "sha256": "d1827c74c04b5b5734f70bb3b97501fb5e238032f8f56566561571a72ff4b696"
+      }
+    },
+    "sha256": "37fb18208f59f69043aa7764861d106992cfe2fddb05b4304621bf915563f474"
+  },
+  "source_sqlite_after": {
+    "dataset_info": {
+      "rows": 2,
+      "sha256": "43bc18258980a708d54ee4e71fc9f5165c2fa479e50e9d23ac85e37a862b38a5"
+    },
+    "behavior_log": {
+      "rows": 94386,
+      "sha256": "032778ae5d30ad5a0b788c0046a33e502107844deee39fc2b16a6282fc2ab117"
+    },
+    "model_experiment": {
+      "rows": 25,
+      "sha256": "a779f05fbeffc1c78b09fb2725662e8fbb8062d881f21c1244c1030bf3c55966"
+    },
+    "research_study": {
+      "rows": 4,
+      "sha256": "3bb631329c8b2a796a5f2b77e67ebe4baf4126c073e6d7397cdfd8330f36a968"
+    },
+    "dataset_version": {
+      "rows": 2,
+      "sha256": "198f0ead5291d293ff6f0666ddcd1f40a9e4294d5570977d23fd6237c37e6793"
+    },
+    "experiment_job": {
+      "rows": 0,
+      "sha256": "5d26ff043759018ff0a8312c02508ba8d73a9f1e1f6b988d7ccbbb173f52d938"
+    },
+    "report_record": {
+      "rows": 9,
+      "sha256": "9e933e52812b03ed234913f62c2a686590d5ffd8a2c82fe0db2107f56e6108c6"
+    }
+  },
+  "seconds": 329.242,
+  "verifier_sha256": "a5da771010a2765f27833bf84b0011fa4f754de6097a23bbc3f84da6b596eef0",
+  "verifier_sha256_scope": "File hash measured at report write; verifier output guards and default read-only six-table comparison were strengthened during this exercise. Final frozen verifier is checked separately in mysql-runtime-verification.json."
+}

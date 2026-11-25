@@ -1,0 +1,126 @@
+{
+  "status": "passed",
+  "dataset_version": "v2-94db86a7e0a9738b389eb196",
+  "snapshot_sha256": "b8dd294ee985bbc6e28efc109d401b20a040f13a57bae0655892666e9fe9fb3a",
+  "protocol_fingerprint": "690793b0b1b3dfb9140023daf3fe8fa5aaa586f53fccf341892d58a6e9ad2005",
+  "rows": 94386,
+  "train_rows": 66475,
+  "valid_rows": 15034,
+  "test_rows": 12877,
+  "catalog": 40624,
+  "warm_users": 921,
+  "test_users": 488,
+  "test_targets": 2902,
+  "experiments": [
+    {
+      "id": "fa9f9b53b1c84f6ebcab370581244c08",
+      "algorithm": "bpr",
+      "seed": 2026,
+      "metrics": {
+        "recall": 0.006295220034974133,
+        "ndcg": 0.007442498458361956,
+        "coverage": 0.004381646317447814,
+        "ci95": {
+          "recall": [
+            0.0014770655971987937,
+            0.012504507161781751
+          ],
+          "ndcg": [
+            0.0023601361932415786,
+            0.013759430282985003
+          ]
+        }
+      }
+    },
+    {
+      "id": "2a71baa776c04afc8fb289a2c1911ef5",
+      "algorithm": "bpr",
+      "seed": 7,
+      "metrics": {
+        "recall": 0.002919365470594979,
+        "ndcg": 0.0020748573437313848,
+        "coverage": 0.008886372587632927,
+        "ci95": {
+          "recall": [
+            0.00015762925598991173,
+            0.007633080290611027
+          ],
+          "ndcg": [
+            0.00022550385891196737,
+            0.005099604899214934
+          ]
+        }
+      }
+    },
+    {
+      "id": "55283571fdef401aa394f03e187813a9",
+      "algorithm": "bpr",
+      "seed": 42,
+      "metrics": {
+        "recall": 0.005282769370884125,
+        "ndcg": 0.003565019250166854,
+        "coverage": 0.004455494289090193,
+        "ci95": {
+          "recall": [
+            0.0007699751296062772,
+            0.011334528688524588
+          ],
+          "ndcg": [
+            0.0008194329817536411,
+            0.006967846950197268
+          ]
+        }
+      }
+    },
+    {
+      "id": "e6e28fa653d84d04ad1a5a05f4263e13",
+      "algorithm": "itemknn",
+      "seed": 42,
+      "metrics": {
+        "recall": 0.0004098360655737705,
+        "ndcg": 0.0003884769031538966,
+        "coverage": 0.053909019298936586,
+        "ci95": {
+          "recall": [
+            0.0,
+            0.0010245901639344263
+          ],
+          "ndcg": [
+            0.0,
+            0.0009711922578847416
+          ]
+        }
+      }
+    },
+    {
+      "id": "25ba8d2571ac449d9459d66e41db912a",
+      "algorithm": "popularity",
+      "seed": 42,
+      "metrics": {
+        "recall": 0.004941939890710382,
+        "ndcg": 0.0034064805924328683,
+        "coverage": 0.00036923985821189445,
+        "ci95": {
+          "recall": [
+            0.0005020491803278689,
+            0.011183743169398906
+          ],
+          "ndcg": [
+            0.0006286428978992507,
+            0.006993835246075531
+          ]
+        }
+      }
+    }
+  ],
+  "checks": [
+    "independent CSV timestamps/catalog/targets/exclusions",
+    "all per-user Recall/NDCG/coverage",
+    "percentile bootstrap recomputation",
+    "all Popularity rankings",
+    "five ItemKNN users per holdout",
+    "artifact hashes and executable source hashes",
+    "API equals immutable evidence",
+    "source remains unverified"
+  ]
+}

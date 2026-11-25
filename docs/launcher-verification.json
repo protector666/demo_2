@@ -1,0 +1,78 @@
+{
+  "scope": "isolated ownership regression",
+  "start_script_sha256": "4687ee7ede0b500595ff49f4dbdb4cb8af84fdbacc68411b5712bd6db600d833",
+  "running_services_untouched": true,
+  "new_processes": 0,
+  "status": "passed",
+  "cases": [
+    {
+      "outcome": "reused",
+      "status": "passed",
+      "case": "owned_same_version"
+    },
+    {
+      "outcome": "rejected",
+      "status": "passed",
+      "case": "foreign_checkout"
+    },
+    {
+      "outcome": "rejected",
+      "status": "passed",
+      "case": "wrong_port"
+    },
+    {
+      "outcome": "rejected",
+      "status": "passed",
+      "case": "wrong_instance"
+    },
+    {
+      "outcome": "rejected",
+      "status": "passed",
+      "case": "missing_record"
+    },
+    {
+      "outcome": "rejected",
+      "status": "passed",
+      "case": "other_service"
+    },
+    {
+      "outcome": "rejected",
+      "status": "passed",
+      "case": "older_foreign_checkout"
+    }
+  ],
+  "previous_fast_path_mutation": {
+    "caught": true,
+    "failing_case": "foreign_checkout",
+    "production_script_changed": false,
+    "note": "Ownership branch unchanged; mutation exercised before the metadata-only 1.6.1 version bump."
+  },
+  "version": "1.6.1",
+  "managed_upgrade_from_1_6_0": {
+    "passed": true,
+    "service_after": {
+      "status": "ok",
+      "database": "sqlite",
+      "version": "1.6.1",
+      "capabilities": [
+        "source_quality",
+        "immutable_versions",
+        "complete_user_cohort",
+        "full_event_schema",
+        "unified_evaluation",
+        "experiment_jobs",
+        "paired_bootstrap",
+        "fixed_target_ablation",
+        "matched_positive_pairs",
+        "diversity_reranking",
+        "subgroup_robustness_report"
+      ],
+      "service": "pulselens",
+      "process_id": 49892,
+      "instance_id": "5887a0e35898478fb7880644b6ad30e7"
+    }
+  },
+  "limitations": [
+    "One managed 8000 service remains running. Fresh-machine installation and first empty-database import were not tested."
+  ]
+}

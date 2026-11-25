@@ -1,0 +1,144 @@
+{
+  "schema": "pulselens-vk-runtime-v1",
+  "status": "passed",
+  "rows": 43158,
+  "users": 1000,
+  "items": 16575,
+  "version": "v2-ad491360a912ade266830cd8",
+  "split_counts": {
+    "train": 39558,
+    "validation": 1867,
+    "test": 1733
+  },
+  "week_counts": {
+    "0": 993,
+    "1": 1506,
+    "2": 1555,
+    "3": 1413,
+    "4": 1502,
+    "5": 1027,
+    "6": 1344,
+    "7": 1593,
+    "8": 1682,
+    "9": 1570,
+    "10": 1478,
+    "11": 1568,
+    "12": 1527,
+    "13": 1804,
+    "14": 1793,
+    "15": 1850,
+    "16": 1781,
+    "17": 1648,
+    "18": 1645,
+    "19": 1594,
+    "20": 1600,
+    "21": 1695,
+    "22": 1672,
+    "23": 1865,
+    "24": 1853,
+    "25": 1867,
+    "26": 1733
+  },
+  "zero_based_source_rows_verified": 43158,
+  "native_feedback_verified": true,
+  "joined_durations_verified": true,
+  "precise_times_all_null": true,
+  "api": [
+    {
+      "path": "/api/overview?dataset_id=vk_lsvd",
+      "status": 200
+    },
+    {
+      "path": "/api/behaviors?dataset_id=vk_lsvd&page_size=2",
+      "status": 200
+    },
+    {
+      "path": "/api/actions?dataset_id=vk_lsvd",
+      "status": 200
+    },
+    {
+      "path": "/api/users?dataset_id=vk_lsvd&page_size=2",
+      "status": 200
+    },
+    {
+      "path": "/api/bias?dataset_id=vk_lsvd",
+      "status": 200
+    },
+    {
+      "path": "/api/metrics?dataset_id=vk_lsvd",
+      "status": 200
+    },
+    {
+      "path": "/api/source/vk",
+      "status": 200
+    }
+  ],
+  "all_27_week_filters": "passed",
+  "csv_validation_rows": 1867,
+  "xlsx_bytes": 8311,
+  "restore": "passed",
+  "shortvideo_sha256": "2d1d16cfb73e9674b4f1820589f6e0887e4bb9c9d0c4fa5b918d7b484be771bc",
+  "source_tables_before": {
+    "dataset_info": {
+      "rows": 2,
+      "sha256": "43bc18258980a708d54ee4e71fc9f5165c2fa479e50e9d23ac85e37a862b38a5"
+    },
+    "behavior_log": {
+      "rows": 94386,
+      "sha256": "032778ae5d30ad5a0b788c0046a33e502107844deee39fc2b16a6282fc2ab117"
+    },
+    "model_experiment": {
+      "rows": 25,
+      "sha256": "a779f05fbeffc1c78b09fb2725662e8fbb8062d881f21c1244c1030bf3c55966"
+    },
+    "research_study": {
+      "rows": 4,
+      "sha256": "3bb631329c8b2a796a5f2b77e67ebe4baf4126c073e6d7397cdfd8330f36a968"
+    },
+    "dataset_version": {
+      "rows": 2,
+      "sha256": "198f0ead5291d293ff6f0666ddcd1f40a9e4294d5570977d23fd6237c37e6793"
+    },
+    "experiment_job": {
+      "rows": 0,
+      "sha256": "5d26ff043759018ff0a8312c02508ba8d73a9f1e1f6b988d7ccbbb173f52d938"
+    },
+    "report_record": {
+      "rows": 9,
+      "sha256": "9e933e52812b03ed234913f62c2a686590d5ffd8a2c82fe0db2107f56e6108c6"
+    }
+  },
+  "source_tables_after": {
+    "dataset_info": {
+      "rows": 2,
+      "sha256": "43bc18258980a708d54ee4e71fc9f5165c2fa479e50e9d23ac85e37a862b38a5"
+    },
+    "behavior_log": {
+      "rows": 94386,
+      "sha256": "032778ae5d30ad5a0b788c0046a33e502107844deee39fc2b16a6282fc2ab117"
+    },
+    "model_experiment": {
+      "rows": 25,
+      "sha256": "a779f05fbeffc1c78b09fb2725662e8fbb8062d881f21c1244c1030bf3c55966"
+    },
+    "research_study": {
+      "rows": 4,
+      "sha256": "3bb631329c8b2a796a5f2b77e67ebe4baf4126c073e6d7397cdfd8330f36a968"
+    },
+    "dataset_version": {
+      "rows": 2,
+      "sha256": "198f0ead5291d293ff6f0666ddcd1f40a9e4294d5570977d23fd6237c37e6793"
+    },
+    "experiment_job": {
+      "rows": 0,
+      "sha256": "5d26ff043759018ff0a8312c02508ba8d73a9f1e1f6b988d7ccbbb173f52d938"
+    },
+    "report_record": {
+      "rows": 9,
+      "sha256": "9e933e52812b03ed234913f62c2a686590d5ffd8a2c82fe0db2107f56e6108c6"
+    }
+  },
+  "preserved_immutable_files": 83,
+  "new_training_runs": 0,
+  "source_content_fingerprint": "7f9f5ebbae6362e72a59f6690fa12b0cb2471e7c54f78fa2b46dcb78820fbbb5"
+}

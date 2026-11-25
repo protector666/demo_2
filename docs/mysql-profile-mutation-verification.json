@@ -1,0 +1,10 @@
+{
+  "status": "passed",
+  "mutation": "Removed active-record cross-port guard in isolated copy.",
+  "caught": true,
+  "failing_case": "wrong_port",
+  "exit_code": 1,
+  "production_source_changed": false,
+  "real_services_contacted": false,
+  "source_sha256": "23b147be476114ef73e00891ab3360a79116968b0eb1df6577b1c75238049360"
+}

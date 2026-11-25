@@ -1,0 +1,642 @@
+{
+  "audit_date": "2026-11-12",
+  "source_relative_path": "../数据集/Gemini_job/interaction_filtered.csv",
+  "source_bytes": 834754018,
+  "source_sha256": "eb0ff7e8c3cf3991dc6337aa7a4bef7d92ecb7fea0afa44fb1a8435708abf674",
+  "parsed_raw_rows": 4061798,
+  "unique_composite_events": 645363,
+  "key": [
+    "user_id",
+    "pid",
+    "exposed_time"
+  ],
+  "expanded_duplicate_rows": 3416435,
+  "expanded_duplicate_fraction": 0.8411139598768821,
+  "mean_rows_per_event": 6.293819137446677,
+  "max_rows_per_event": 1872,
+  "events_with_multiple_rows": 609932,
+  "invalid_key_rows": 0,
+  "invalid_numeric_rows": 0,
+  "events_containing_invalid_numeric_rows": 0,
+  "users": 6893,
+  "videos": 135666,
+  "raw_columns": [
+    "user_id",
+    "pid",
+    "author_id",
+    "category_id",
+    "category_level",
+    "parent_id",
+    "root_id",
+    "exposed_time",
+    "author_fans_count",
+    "watch_time",
+    "duration",
+    "cvm_like",
+    "click",
+    "comment",
+    "follow",
+    "collect",
+    "forward",
+    "hate",
+    "tag_name",
+    "title",
+    "p_hour",
+    "p_date",
+    "gender",
+    "age",
+    "mod_price",
+    "fre_city",
+    "fre_community_type",
+    "fre_city_level"
+  ],
+  "missing_raw_rows": {
+    "user_id": 0,
+    "pid": 0,
+    "author_id": 0,
+    "category_id": 0,
+    "category_level": 0,
+    "parent_id": 0,
+    "root_id": 0,
+    "exposed_time": 0,
+    "author_fans_count": 0,
+    "watch_time": 0,
+    "duration": 0,
+    "cvm_like": 0,
+    "click": 0,
+    "comment": 0,
+    "follow": 0,
+    "collect": 0,
+    "forward": 0,
+    "hate": 0,
+    "tag_name": 0,
+    "title": 0,
+    "p_hour": 0,
+    "p_date": 0,
+    "gender": 0,
+    "age": 0,
+    "mod_price": 0,
+    "fre_city": 0,
+    "fre_community_type": 0,
+    "fre_city_level": 0
+  },
+  "max_raw_field_lengths": {
+    "user_id": 4,
+    "pid": 6,
+    "author_id": 10,
+    "category_id": 4,
+    "category_level": 1,
+    "parent_id": 4,
+    "root_id": 4,
+    "exposed_time": 10,
+    "author_fans_count": 9,
+    "watch_time": 3,
+    "duration": 18,
+    "cvm_like": 5,
+    "click": 5,
+    "comment": 5,
+    "follow": 5,
+    "collect": 5,
+    "forward": 5,
+    "hate": 5,
+    "tag_name": 48,
+    "title": 386822,
+    "p_hour": 2,
+    "p_date": 8,
+    "gender": 1,
+    "age": 2,
+    "mod_price": 5,
+    "fre_city": 11,
+    "fre_community_type": 7,
+    "fre_city_level": 7
+  },
+  "event_time": {
+    "min_epoch_seconds": 1663263896.0,
+    "max_epoch_seconds": 1663861931.0,
+    "min_local": "2022-09-16T01:44:56+08:00",
+    "max_local": "2022-09-22T23:52:11+08:00",
+    "timezone": "Asia/Shanghai"
+  },
+  "event_dates_from_p_date": {
+    "20220916": 64035,
+    "20220917": 98537,
+    "20220918": 123387,
+    "20220919": 102918,
+    "20220920": 106117,
+    "20220921": 88847,
+    "20220922": 61522
+  },
+  "raw_dates": {
+    "20220916": 406214,
+    "20220917": 611828,
+    "20220918": 786687,
+    "20220919": 638743,
+    "20220920": 666800,
+    "20220921": 561960,
+    "20220922": 389566
+  },
+  "same_key_conflicts": {
+    "watch_time": 3,
+    "duration": 0,
+    "p_date": 38,
+    "cvm_like": 0,
+    "click": 0,
+    "comment": 0,
+    "follow": 0,
+    "collect": 0,
+    "forward": 0,
+    "hate": 0
+  },
+  "actions": {
+    "cvm_like": {
+      "positive_events_any_true": 12476,
+      "known_label_events": 645363,
+      "event_rate": 0.019331755926509576,
+      "conflicting_events": 0,
+      "raw_positive_rows": 75894,
+      "raw_unknown_boolean_rows": 0,
+      "positive_users": 2297,
+      "positive_videos": 10242
+    },
+    "click": {
+      "positive_events_any_true": 386054,
+      "known_label_events": 645363,
+      "event_rate": 0.5981966738099334,
+      "conflicting_events": 0,
+      "raw_positive_rows": 2455406,
+      "raw_unknown_boolean_rows": 0,
+      "positive_users": 6836,
+      "positive_videos": 111357
+    },
+    "comment": {
+      "positive_events_any_true": 1761,
+      "known_label_events": 645363,
+      "event_rate": 0.002728696872922681,
+      "conflicting_events": 0,
+      "raw_positive_rows": 10240,
+      "raw_unknown_boolean_rows": 0,
+      "positive_users": 689,
+      "positive_videos": 1645
+    },
+    "follow": {
+      "positive_events_any_true": 2649,
+      "known_label_events": 645363,
+      "event_rate": 0.00410466667596376,
+      "conflicting_events": 0,
+      "raw_positive_rows": 14713,
+      "raw_unknown_boolean_rows": 0,
+      "positive_users": 956,
+      "positive_videos": 2402
+    },
+    "collect": {
+      "positive_events_any_true": 3411,
+      "known_label_events": 645363,
+      "event_rate": 0.005285397520465226,
+      "conflicting_events": 0,
+      "raw_positive_rows": 19976,
+      "raw_unknown_boolean_rows": 0,
+      "positive_users": 1086,
+      "positive_videos": 3136
+    },
+    "forward": {
+      "positive_events_any_true": 1371,
+      "known_label_events": 645363,
+      "event_rate": 0.0021243858107762607,
+      "conflicting_events": 0,
+      "raw_positive_rows": 7848,
+      "raw_unknown_boolean_rows": 0,
+      "positive_users": 843,
+      "positive_videos": 1314
+    },
+    "hate": {
+      "positive_events_any_true": 416,
+      "known_label_events": 645363,
+      "event_rate": 0.0006445984662895146,
+      "conflicting_events": 0,
+      "raw_positive_rows": 2685,
+      "raw_unknown_boolean_rows": 0,
+      "positive_users": 131,
+      "positive_videos": 411
+    }
+  },
+  "effective_watch_events_gt3": 461929,
+  "effective_watch_rate": 0.7157661657082913,
+  "watch_duration": {
+    "mean_watch_seconds": 36.05901949755409,
+    "mean_duration_seconds": 107.39892691245082,
+    "min_duration_seconds": 2.702,
+    "max_duration_seconds": 1734.92,
+    "min_watch_seconds": 0.0,
+    "max_watch_seconds": 951.0,
+    "events_watch_exceeds_duration": 182168,
+    "events_ratio_ge_0_9": 207221,
+    "events_ratio_ge_1": 182566
+  },
+  "raw_click_vs_watch_gt3_mismatches": 576918,
+  "event_click_vs_watch_gt3_mismatches": 93181,
+  "classification": {
+    "events_with_multiple_category_ids": 431381,
+    "events_with_multiple_root_ids": 5652,
+    "events_with_multiple_nonempty_tags": 535174,
+    "max_roots_per_event": 3,
+    "roots_observed": 39,
+    "root_event_counts_multilabel": [
+      {
+        "root_id": "1",
+        "name": "舞蹈",
+        "events_with_root": 8332
+      },
+      {
+        "root_id": "10",
+        "name": "旅游",
+        "events_with_root": 6023
+      },
+      {
+        "root_id": "11",
+        "name": "生活",
+        "events_with_root": 37744
+      },
+      {
+        "root_id": "12",
+        "name": "美食",
+        "events_with_root": 41352
+      },
+      {
+        "root_id": "13",
+        "name": "三农",
+        "events_with_root": 19547
+      },
+      {
+        "root_id": "14",
+        "name": "教育",
+        "events_with_root": 2909
+      },
+      {
+        "root_id": "15",
+        "name": "才艺",
+        "events_with_root": 17465
+      },
+      {
+        "root_id": "16",
+        "name": "健康",
+        "events_with_root": 10831
+      },
+      {
+        "root_id": "17",
+        "name": "动物",
+        "events_with_root": 15106
+      },
+      {
+        "root_id": "18",
+        "name": "汽车",
+        "events_with_root": 12210
+      },
+      {
+        "root_id": "1879",
+        "name": "口技",
+        "events_with_root": 6
+      },
+      {
+        "root_id": "19",
+        "name": "情感",
+        "events_with_root": 22095
+      },
+      {
+        "root_id": "2",
+        "name": "音乐",
+        "events_with_root": 30190
+      },
+      {
+        "root_id": "20",
+        "name": "二次元",
+        "events_with_root": 17364
+      },
+      {
+        "root_id": "21",
+        "name": "历史",
+        "events_with_root": 5173
+      },
+      {
+        "root_id": "215",
+        "name": "亲子周边",
+        "events_with_root": 582
+      },
+      {
+        "root_id": "22",
+        "name": "财经",
+        "events_with_root": 6550
+      },
+      {
+        "root_id": "23",
+        "name": "宗教",
+        "events_with_root": 913
+      },
+      {
+        "root_id": "24",
+        "name": "星座命理",
+        "events_with_root": 2460
+      },
+      {
+        "root_id": "25",
+        "name": "亲子",
+        "events_with_root": 25870
+      },
+      {
+        "root_id": "26",
+        "name": "摄影",
+        "events_with_root": 2401
+      },
+      {
+        "root_id": "27",
+        "name": "高新数码",
+        "events_with_root": 4723
+      },
+      {
+        "root_id": "28",
+        "name": "资讯",
+        "events_with_root": 34712
+      },
+      {
+        "root_id": "29",
+        "name": "科学",
+        "events_with_root": 4588
+      },
+      {
+        "root_id": "3",
+        "name": "游戏",
+        "events_with_root": 33305
+      },
+      {
+        "root_id": "30",
+        "name": "法律",
+        "events_with_root": 5022
+      },
+      {
+        "root_id": "34",
+        "name": "随手拍",
+        "events_with_root": 4919
+      },
+      {
+        "root_id": "35",
+        "name": "军事",
+        "events_with_root": 9032
+      },
+      {
+        "root_id": "36",
+        "name": "房产家居",
+        "events_with_root": 10135
+      },
+      {
+        "root_id": "37",
+        "name": "奇人异象",
+        "events_with_root": 4625
+      },
+      {
+        "root_id": "38",
+        "name": "读书",
+        "events_with_root": 7264
+      },
+      {
+        "root_id": "39",
+        "name": "影视和短剧",
+        "events_with_root": 115196
+      },
+      {
+        "root_id": "4",
+        "name": "美妆",
+        "events_with_root": 10927
+      },
+      {
+        "root_id": "5",
+        "name": "穿搭",
+        "events_with_root": 9028
+      },
+      {
+        "root_id": "541",
+        "name": "军训",
+        "events_with_root": 116
+      },
+      {
+        "root_id": "6",
+        "name": "明星娱乐",
+        "events_with_root": 27847
+      },
+      {
+        "root_id": "7",
+        "name": "运动",
+        "events_with_root": 17399
+      },
+      {
+        "root_id": "8",
+        "name": "颜值",
+        "events_with_root": 3415
+      },
+      {
+        "root_id": "9",
+        "name": "搞笑",
+        "events_with_root": 63641
+      }
+    ],
+    "raw_category_levels": {
+      "1": 1786029,
+      "2": 1284633,
+      "3": 991136
+    },
+    "warning": "Root totals are multilabel and may exceed unique events; do not select an arbitrary first root without declaring it."
+  },
+  "user_activity": {
+    "min": 1,
+    "median": 45.0,
+    "p90": 236.0,
+    "p95": 346.39999999999964,
+    "p99": 615.0799999999999,
+    "max": 2228,
+    "mean": 93.62585231394168,
+    "counts": {
+      "one": 18,
+      "at_most_2": 49,
+      "at_most_5": 256,
+      "at_least_10": 6073,
+      "at_least_50": 3293,
+      "at_least_100": 1983
+    },
+    "top_entity_interaction_share": {
+      "0.01": 0.09468159779844831,
+      "0.05": 0.2811363527193223,
+      "0.1": 0.4323628717481479
+    }
+  },
+  "video_popularity": {
+    "min": 1,
+    "median": 3.0,
+    "p90": 10.0,
+    "p95": 15.0,
+    "p99": 37.0,
+    "max": 811,
+    "mean": 4.756998805890938,
+    "counts": {
+      "one": 37082,
+      "at_most_2": 66499,
+      "at_most_5": 107181,
+      "at_least_10": 13798,
+      "at_least_50": 733,
+      "at_least_100": 134
+    },
+    "top_entity_interaction_share": {
+      "0.01": 0.13631862998033664,
+      "0.05": 0.32475211625085415,
+      "0.1": 0.450915221356043
+    }
+  },
+  "users_at_least_2_effective_events": 6786,
+  "videos_with_one_event_fraction": 0.27333303849158963,
+  "videos_with_one_event_interaction_share": 0.05745913540131678,
+  "source_order": {
+    "users_with_multiple_disjoint_runs": 0,
+    "max_disjoint_runs_per_user": 1,
+    "users_with_conflicting_age_values": 7,
+    "users_with_conflicting_gender_values": 4
+  },
+  "raw_gender_rows": {
+    "M": 2530263,
+    "F": 1531535
+  },
+  "prefix_coverage": {
+    "100000": {
+      "raw_rows": 100000,
+      "unique_interactions": 16001,
+      "users": 152,
+      "items": 13416,
+      "user_coverage": 0.022051356448571015,
+      "item_coverage": 0.09888992083499182,
+      "interaction_coverage": 0.024793798218986834,
+      "full_events_from_prefix_users": 16011,
+      "completeness_for_prefix_user_cohort": 0.9993754293922928,
+      "prefix_users_with_later_rows": 1
+    },
+    "200000": {
+      "raw_rows": 200000,
+      "unique_interactions": 31475,
+      "users": 315,
+      "items": 23613,
+      "user_coverage": 0.04569853474539388,
+      "item_coverage": 0.17405245234620317,
+      "interaction_coverage": 0.04877100174630402,
+      "full_events_from_prefix_users": 31732,
+      "completeness_for_prefix_user_cohort": 0.9919009202067314,
+      "prefix_users_with_later_rows": 1
+    },
+    "500000": {
+      "raw_rows": 500000,
+      "unique_interactions": 80383,
+      "users": 795,
+      "items": 47694,
+      "user_coverage": 0.1153343972145655,
+      "item_coverage": 0.351554553093627,
+      "interaction_coverage": 0.124554707970553,
+      "full_events_from_prefix_users": 80387,
+      "completeness_for_prefix_user_cohort": 0.9999502407105626,
+      "prefix_users_with_later_rows": 1
+    },
+    "1000000": {
+      "raw_rows": 1000000,
+      "unique_interactions": 159982,
+      "users": 1653,
+      "items": 73173,
+      "user_coverage": 0.23980850137820978,
+      "item_coverage": 0.5393613727831587,
+      "interaction_coverage": 0.24789459575463732,
+      "full_events_from_prefix_users": 160008,
+      "completeness_for_prefix_user_cohort": 0.9998375081245938,
+      "prefix_users_with_later_rows": 1
+    },
+    "2000000": {
+      "raw_rows": 2000000,
+      "unique_interactions": 316929,
+      "users": 3323,
+      "items": 105247,
+      "user_coverage": 0.48208327288553604,
+      "item_coverage": 0.7757802249642505,
+      "interaction_coverage": 0.4910864118333403,
+      "full_events_from_prefix_users": 317308,
+      "completeness_for_prefix_user_cohort": 0.9988055769158042,
+      "prefix_users_with_later_rows": 1
+    },
+    "4000000": {
+      "raw_rows": 4000000,
+      "unique_interactions": 635479,
+      "users": 6784,
+      "items": 135050,
+      "user_coverage": 0.9841868562309589,
+      "item_coverage": 0.9954594371471113,
+      "interaction_coverage": 0.9846845883634482,
+      "full_events_from_prefix_users": 635541,
+      "completeness_for_prefix_user_cohort": 0.9999024453182407,
+      "prefix_users_with_later_rows": 1
+    }
+  },
+  "semantics": {
+    "event_feedback": "OR(any true) across same-key rows; both-true-and-false conflicts reported separately",
+    "watch_duration": "minimum nonmissing value per event; max also retained to detect conflicts",
+    "missingness": "raw-row null or whitespace-only counts; raw flag positives are expansion-weighted; literal unknown/sentinel values are profiled separately and are not nulls",
+    "dates": "p_date distribution is reported separately from epoch range; no individual identifiers exported",
+    "classification": "all unique roots retained as exact bit sets; categories/tags use min/max to detect >1 distinct nonempty values",
+    "scope": "Full supplied Gemini_job file as parsed by the CSV reader; composite-key events are provisional until embedded-log contamination is resolved; not original platform population or complete exposure ground truth."
+  },
+  "runtime_seconds": 183.79,
+  "title_quality": {
+    "parsed_title_fields": 4061798,
+    "title_fields_gt_500_chars": 66,
+    "title_fields_gt_5000_chars": 60,
+    "max_title_chars": 386822,
+    "title_fields_with_newlines": 676,
+    "title_newline_characters": 22576,
+    "embedded_strict_log_prefix_matches": 22576,
+    "embedded_broad_csv_prefix_matches": 22576,
+    "title_fields_with_embedded_strict_log_prefix": 676,
+    "max_strict_log_prefix_matches_in_one_title": 2280,
+    "method": "Second full streaming pass, title plus six demographic columns; strict regex matches 8 numeric CSV log fields including category_level and 10-digit epoch. No text or identifiers exported.",
+    "interpretation": "CSV-shaped log prefixes inside very long titles indicate possible field contamination or malformed upstream quoting; a parsed row is not proof of a semantically sound video title. Do not auto-repair.",
+    "prefix_100000": {
+      "parsed_prefix_rows": 100000,
+      "title_fields_with_newlines": 28,
+      "title_fields_gt500": 1,
+      "title_fields_gt5000": 1,
+      "max_title_chars": 27519,
+      "embedded_strict_log_prefix_matches": 197,
+      "title_fields_with_embedded_strict_log_prefix": 28,
+      "affected_composite_keys": 6,
+      "affected_visible_users": 6,
+      "affected_visible_videos": 6
+    }
+  },
+  "raw_demographic_sentinel_rows": {
+    "gender": {
+      "unknown_or_unspecified_rows": 0
+    },
+    "age": {
+      "unknown_or_unspecified_rows": 0,
+      "nonpositive_or_non_numeric_rows": 0
+    },
+    "mod_price": {
+      "unknown_or_unspecified_rows": 0,
+      "nonpositive_or_non_numeric_rows": 0
+    },
+    "fre_city": {
+      "unknown_or_unspecified_rows": 0
+    },
+    "fre_community_type": {
+      "unknown_or_unspecified_rows": 1289386
+    },
+    "fre_city_level": {
+      "unknown_or_unspecified_rows": 2313
+    }
+  },
+  "verification": {
+    "null_watch_or_duration_extrema": 0,
+    "null_age_extrema_users": 0,
+    "p_date_disagrees_with_epoch_cn_date_events": 49,
+    "watch_conflicts_cross_effective_threshold": 2
+  },
+  "structural_quality_status": "needs_source_validation"
+}

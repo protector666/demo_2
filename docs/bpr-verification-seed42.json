@@ -1,0 +1,31 @@
+{
+  "status": "passed",
+  "experiment_id": "55283571fdef401aa394f03e187813a9",
+  "seed": 42,
+  "protocol_fingerprint": "690793b0b1b3dfb9140023daf3fe8fa5aaa586f53fccf341892d58a6e9ad2005",
+  "users_scored_independently_from_saved_factors": 20,
+  "all_test_users_metrics_checked": 488,
+  "metrics": {
+    "recall": 0.005282769370884125,
+    "ndcg": 0.003565019250166854,
+    "coverage": 0.004455494289090193
+  },
+  "ci95": {
+    "recall": [
+      0.0007699751296062772,
+      0.011334528688524588
+    ],
+    "ndcg": [
+      0.0008194329817536411,
+      0.006967846950197268
+    ]
+  },
+  "checks": [
+    "artifact/model/snapshot SHA256",
+    "NPZ mapping and shape without pickle",
+    "finite saved factors and selected checkpoint epoch",
+    "independent full-sort factor scores for sampled users",
+    "all-user macro Recall/NDCG and coverage",
+    "independent user bootstrap"
+  ]
+}

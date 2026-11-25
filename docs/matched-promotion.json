@@ -1,0 +1,14 @@
+{
+  "status": "passed",
+  "study_id": "42c575f51dc34c559f9257babea29e08",
+  "manifest_sha256": "73d05ca8fa49065373a1f028ca5d38b7f3dd90cc364ac2a4d707d633e6efedf9",
+  "dataset_version": "v2-94db86a7e0a9738b389eb196",
+  "new_experiments": 6,
+  "reused_target_experiments": 6,
+  "previous_experiments_preserved": 19,
+  "previous_studies_preserved": 1,
+  "total_experiments": 25,
+  "total_studies": 2,
+  "excluded_qa_draft": "4d4cf45c0e9f4e07b466e98ca532f959",
+  "backup": "E:\\codex\\短视频系统2.0\\demo_2\\.runtime\\pre-matched.sqlite"
+}

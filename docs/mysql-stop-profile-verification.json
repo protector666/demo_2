@@ -1,0 +1,122 @@
+﻿{
+    "fake_pids":  [
+                      2100000001,
+                      2100000002
+                  ],
+    "production_records_untouched":  true,
+    "real_processes_stopped":  0,
+    "stop_script_sha256":  "6ac91e338f9d28626861ae265d6d9660f2286073447ed37669e429390faf1fc5",
+    "real_http_requests":  0,
+    "status":  "passed",
+    "cases":  [
+                  {
+                      "outcome":  "selected_profile_only",
+                      "status":  "passed",
+                      "case":  "mysql_profile_only",
+                      "mock_stops":  [
+                                         2100000002
+                                     ],
+                      "other_record_unchanged":  true
+                  },
+                  {
+                      "outcome":  "selected_profile_only",
+                      "status":  "passed",
+                      "case":  "default_profile_only",
+                      "mock_stops":  [
+                                         2100000001
+                                     ],
+                      "other_record_unchanged":  true
+                  },
+                  {
+                      "outcome":  "rejected_without_stop",
+                      "status":  "passed",
+                      "case":  "wrong_instance",
+                      "mock_stops":  [
+
+                                     ],
+                      "other_record_unchanged":  true
+                  },
+                  {
+                      "outcome":  "rejected_without_stop",
+                      "status":  "passed",
+                      "case":  "wrong_checkout",
+                      "mock_stops":  [
+
+                                     ],
+                      "other_record_unchanged":  true
+                  },
+                  {
+                      "outcome":  "rejected_without_stop",
+                      "status":  "passed",
+                      "case":  "wrong_executable",
+                      "mock_stops":  [
+
+                                     ],
+                      "other_record_unchanged":  true
+                  },
+                  {
+                      "outcome":  "rejected_without_stop",
+                      "status":  "passed",
+                      "case":  "wrong_started_at",
+                      "mock_stops":  [
+
+                                     ],
+                      "other_record_unchanged":  true
+                  },
+                  {
+                      "outcome":  "no_record_no_action",
+                      "status":  "passed",
+                      "case":  "missing_record",
+                      "mock_stops":  [
+
+                                     ],
+                      "other_record_unchanged":  true
+                  },
+                  {
+                      "outcome":  "rejected_without_stop",
+                      "status":  "passed",
+                      "case":  "other_service",
+                      "mock_stops":  [
+
+                                     ],
+                      "other_record_unchanged":  true
+                  },
+                  {
+                      "outcome":  "rejected_without_stop",
+                      "status":  "passed",
+                      "case":  "wrong_profile",
+                      "mock_stops":  [
+
+                                     ],
+                      "other_record_unchanged":  true
+                  },
+                  {
+                      "outcome":  "rejected_without_stop",
+                      "status":  "passed",
+                      "case":  "second_process_identity_changed",
+                      "mock_stops":  [
+
+                                     ],
+                      "other_record_unchanged":  true
+                  },
+                  {
+                      "outcome":  "selected_profile_only",
+                      "status":  "passed",
+                      "case":  "unhealthy_owned_profile",
+                      "mock_stops":  [
+                                         2100000002
+                                     ],
+                      "other_record_unchanged":  true
+                  },
+                  {
+                      "outcome":  "selected_profile_only",
+                      "status":  "passed",
+                      "case":  "already_exited_profile",
+                      "mock_stops":  [
+
+                                     ],
+                      "other_record_unchanged":  true
+                  }
+              ],
+    "scope":  "isolated stop RuntimeName ownership regression"
+}

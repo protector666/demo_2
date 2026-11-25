@@ -1,0 +1,147 @@
+{
+  "status": "passed",
+  "study_id": "42c575f51dc34c559f9257babea29e08",
+  "manifest_sha256": "73d05ca8fa49065373a1f028ca5d38b7f3dd90cc364ac2a4d707d633e6efedf9",
+  "parent_study": {
+    "id": "e9b6ad524d3f497cad01bab1ef5253f1",
+    "manifest_sha256": "3c3f0e5d96006d2d60d5bd4624a5bd9493a23627a85e3cfbc43acf27a48406e3"
+  },
+  "protocol_fingerprint": "690793b0b1b3dfb9140023daf3fe8fa5aaa586f53fccf341892d58a6e9ad2005",
+  "verifier_sha256": "d0a66b15b5fbdb8f4c9ffffef5244f367d6bd9293329cc005548e2fd0f9b7e78",
+  "assembly_source_sha256": "c4636fcd3457411b83b1b8cc09fe56328d7ee28852d2829e5459be552c1e255b",
+  "train_rows": 66475,
+  "experiments_checked": [
+    {
+      "role": "target",
+      "variant": "duration",
+      "seed": 42,
+      "id": "f1c49d3635b44729b0068e0e02720ff5",
+      "events": 23306,
+      "pairs": 23304,
+      "selected_epochs": 30,
+      "optimizer_triplet_updates": 699120
+    },
+    {
+      "role": "control",
+      "variant": "matched_duration",
+      "seed": 42,
+      "id": "f9a9f02bdb164b828aadefc8d6ce2245",
+      "events": 23310,
+      "pairs": 23304,
+      "selected_epochs": 30,
+      "optimizer_triplet_updates": 699120
+    },
+    {
+      "role": "target",
+      "variant": "duration",
+      "seed": 7,
+      "id": "96de1a39feea4f1c8561b0252f07a6d5",
+      "events": 23306,
+      "pairs": 23304,
+      "selected_epochs": 30,
+      "optimizer_triplet_updates": 699120
+    },
+    {
+      "role": "control",
+      "variant": "matched_duration",
+      "seed": 7,
+      "id": "615db87f644d48ca8a835b8581847946",
+      "events": 23309,
+      "pairs": 23304,
+      "selected_epochs": 30,
+      "optimizer_triplet_updates": 699120
+    },
+    {
+      "role": "target",
+      "variant": "duration",
+      "seed": 2026,
+      "id": "f7fba5ff0c4d4cd9a46f9e329bce184f",
+      "events": 23306,
+      "pairs": 23304,
+      "selected_epochs": 30,
+      "optimizer_triplet_updates": 699120
+    },
+    {
+      "role": "control",
+      "variant": "matched_duration",
+      "seed": 2026,
+      "id": "c27abc40f50f4a05afd18094ae6404a9",
+      "events": 23310,
+      "pairs": 23304,
+      "selected_epochs": 30,
+      "optimizer_triplet_updates": 699120
+    },
+    {
+      "role": "target",
+      "variant": "combined",
+      "seed": 42,
+      "id": "162e127136d6441bb14087879c6912a2",
+      "events": 23497,
+      "pairs": 23494,
+      "selected_epochs": 30,
+      "optimizer_triplet_updates": 704820
+    },
+    {
+      "role": "control",
+      "variant": "matched_combined",
+      "seed": 42,
+      "id": "f1e363150b7248c3b9449e895a287e07",
+      "events": 23505,
+      "pairs": 23494,
+      "selected_epochs": 30,
+      "optimizer_triplet_updates": 704820
+    },
+    {
+      "role": "target",
+      "variant": "combined",
+      "seed": 7,
+      "id": "5762423871474059b7827435f8d21126",
+      "events": 23497,
+      "pairs": 23494,
+      "selected_epochs": 30,
+      "optimizer_triplet_updates": 704820
+    },
+    {
+      "role": "control",
+      "variant": "matched_combined",
+      "seed": 7,
+      "id": "99b1704cf0c34d24a2687362152339de",
+      "events": 23500,
+      "pairs": 23494,
+      "selected_epochs": 30,
+      "optimizer_triplet_updates": 704820
+    },
+    {
+      "role": "target",
+      "variant": "combined",
+      "seed": 2026,
+      "id": "1f24579996334798a2e983d2d85174e1",
+      "events": 23497,
+      "pairs": 23494,
+      "selected_epochs": 30,
+      "optimizer_triplet_updates": 704820
+    },
+    {
+      "role": "control",
+      "variant": "matched_combined",
+      "seed": 2026,
+      "id": "988bd2fb2fac4f05a7c00cf3cfbca41d",
+      "events": 23503,
+      "pairs": 23494,
+      "selected_epochs": 10,
+      "optimizer_triplet_updates": 234940
+    }
+  ],
+  "checks": [
+    "independent chronological split and fixed valid/test target identities",
+    "all per-user quota/mandatory/pool sets and deterministic SHA256 selections",
+    "all train label/pair/count hashes and full selection NPZ",
+    "all training-only calibration distributions",
+    "all model/artifact/source hashes",
+    "all valid/test per-user metrics and user bootstrap intervals",
+    "20 full-catalog factor rankings per model",
+    "validation-only selected config",
+    "all seed means/sample standard deviations and paired differences/intervals"
+  ],
+  "numeric_policy": "calibration reference atol1e-15 for stdlib/pandas decimal decoding; labels, pair sets, counts and hashes exact"
+}

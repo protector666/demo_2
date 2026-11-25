@@ -1,0 +1,95 @@
+{
+  "schema": "root-category-independent-verification-v1",
+  "status": "passed",
+  "checked_at": "2026-11-16T15:07:22.337500+00:00",
+  "verifier_sha256": "845f3171f412c53eb659d8670a2b63063311b132b95a9645cb86f05b7affbcaf",
+  "base_url": "http://127.0.0.1:8011",
+  "version": "v2-94db86a7e0a9738b389eb196",
+  "snapshot_sha256": "b8dd294ee985bbc6e28efc109d401b20a040f13a57bae0655892666e9fe9fb3a",
+  "taxonomy_sha256": "39fcfbf0d42873facd25cbca3996e9e5d44a287d02c5530145bcf0ccd5d7d922",
+  "cases": [
+    {
+      "filters": {},
+      "events": 94386,
+      "membership_count": 95335,
+      "contribution_sum": 94386,
+      "fully_unknown_events": 0,
+      "unresolved_events": 118,
+      "buckets": 37,
+      "exports": {
+        "csv": {
+          "bytes": 54034,
+          "sha256": "c4b7331263aa613fa9dea09859a63476a203bed544dc56f34fa8e6a0525b8abd"
+        },
+        "xlsx": {
+          "bytes": 17214,
+          "sha256": "d576ef1705c25e56b1d88447bf8b74ff155135dc4111b8fc09f23415caab9313"
+        }
+      }
+    },
+    {
+      "filters": {
+        "start": "2022-09-16",
+        "end": "2022-09-16"
+      },
+      "events": 9339,
+      "membership_count": 9441,
+      "contribution_sum": 9339,
+      "fully_unknown_events": 0,
+      "unresolved_events": 17,
+      "buckets": 37,
+      "exports": {
+        "csv": {
+          "bytes": 50869,
+          "sha256": "2282d0988466c91c3e936e86f58275c1d5bb7b944be58af31b19f31d0923430d"
+        },
+        "xlsx": {
+          "bytes": 15242,
+          "sha256": "dde9dcea5f301b02ab80aab91105e460dc469f1da7317358604cbae9aac1c1ad"
+        }
+      }
+    },
+    {
+      "filters": {
+        "category": "情感"
+      },
+      "events": 3396,
+      "membership_count": 3397,
+      "contribution_sum": 3396,
+      "fully_unknown_events": 0,
+      "unresolved_events": 0,
+      "buckets": 2,
+      "exports": {
+        "csv": {
+          "bytes": 5212,
+          "sha256": "f6872dc913c9b6d0f9928348959a8ebadc16d636580214265781fd0fed12bb2a"
+        },
+        "xlsx": {
+          "bytes": 7622,
+          "sha256": "31822f05a9df15610a17b9b9dbb1f2ac836419e3452d01ffc9d1e63c17008829"
+        }
+      }
+    },
+    {
+      "filters": {
+        "start": "2099-01-01"
+      },
+      "events": 0,
+      "membership_count": 0,
+      "contribution_sum": 0,
+      "fully_unknown_events": 0,
+      "unresolved_events": 0,
+      "buckets": 0,
+      "exports": {
+        "csv": {
+          "bytes": 1375,
+          "sha256": "d4d3f1db3a28d22e7a09b6a688fdea7390d5628748988911e9971c1885cf46b1"
+        },
+        "xlsx": {
+          "bytes": 6578,
+          "sha256": "23ed373c2b0341e73861fa824f34258b61847e82b7d8fd53a1ece6820faacc02"
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,700 @@
+{
+  "schema": "workspace-ui-release-verification-v1",
+  "status": "passed",
+  "version": "1.14.0",
+  "checked_at": "2026-11-17T15:46:33.242904+00:00",
+  "baseline": {
+    "sha256": "dc24ab8462bd63b262f3da13067dafa8202c184dea82624503cb08f7a7a61d34",
+    "files": 495,
+    "bytes": 699100251
+  },
+  "previous_release": {
+    "version": "1.13.0",
+    "path": ".runtime/release-baseline-1.13-accepted.json",
+    "sha256": "a456472e6e15ca713c7bed4ecf755b2ba3dd2bb30516c05eb61c713fb956db35"
+  },
+  "ui": {
+    "direction": "combined clear workspace and dark research",
+    "sidebar_px": 196,
+    "themes": [
+      "light",
+      "dark"
+    ],
+    "native_fonts": true,
+    "body_px": 14,
+    "table_px": 13,
+    "minimum_supporting_text_px": 12,
+    "new_dependencies": 0,
+    "source_review": {
+      "status": "passed",
+      "font_floor_replacements": 320,
+      "legacy_sfc_script_template_unchanged": 6,
+      "legacy_css_exact_font_floor_only": 3,
+      "unchanged_backend_application_files": 37,
+      "ui_module": "frontend/src/chart-theme.js"
+    }
+  },
+  "validation": {
+    "backend_passed": 260,
+    "backend_posix_skipped": 1,
+    "frontend_passed": 76,
+    "new_frontend_tests": 4,
+    "scripts_passed": 43,
+    "frontend_build": "passed",
+    "launcher_checks": 17,
+    "stop_checks": 12,
+    "mutation_caught": {
+      "mutation": "disable explicit chart color adaptation",
+      "caught_by": "dark charts adapt explicit series, grids and surface colors without changing data or formatters",
+      "exit_code": 1,
+      "production_unchanged": true,
+      "source_sha256": "80a6e9295ee1d876418901c24439a839f272a9fc77b7b1aa0f77679973a1656d"
+    },
+    "browser": {
+      "status": "passed",
+      "checked_at": "2026-11-17T15:35:21.881Z",
+      "page_checks": [
+        {
+          "documentWidth": 1425,
+          "errors": 0,
+          "fontSizes": [
+            "28px",
+            "13px",
+            "12px",
+            "16px"
+          ],
+          "page": "用户画像",
+          "panels": 2,
+          "theme": "app",
+          "width": 1440
+        },
+        {
+          "documentWidth": 1425,
+          "errors": 0,
+          "fontSizes": [
+            "28px",
+            "13px",
+            "12px",
+            "16px",
+            "14px"
+          ],
+          "page": "推荐实验室",
+          "panels": 4,
+          "theme": "app",
+          "width": 1440
+        },
+        {
+          "documentWidth": 1425,
+          "errors": 0,
+          "fontSizes": [
+            "28px",
+            "13px",
+            "12px",
+            "16px",
+            "21px",
+            "14px",
+            "17px"
+          ],
+          "page": "时长偏差研究",
+          "panels": 7,
+          "theme": "app",
+          "width": 1440
+        },
+        {
+          "documentWidth": 1425,
+          "errors": 0,
+          "fontSizes": [
+            "28px",
+            "13px",
+            "12px",
+            "14px",
+            "16px"
+          ],
+          "page": "报表中心",
+          "panels": 5,
+          "theme": "app",
+          "width": 1440
+        },
+        {
+          "documentWidth": 1425,
+          "errors": 0,
+          "fontSizes": [
+            "28px",
+            "13px",
+            "12px",
+            "30px",
+            "16px",
+            "15px",
+            "14px"
+          ],
+          "page": "分析概览",
+          "panels": 4,
+          "theme": "app",
+          "width": 1440
+        },
+        {
+          "documentWidth": 1425,
+          "errors": 0,
+          "fontSizes": [
+            "28px",
+            "13px",
+            "12px",
+            "16px",
+            "14px",
+            "23px",
+            "25px"
+          ],
+          "page": "数据管理",
+          "panels": 7,
+          "theme": "app",
+          "width": 1440
+        },
+        {
+          "documentWidth": 1440,
+          "errors": 0,
+          "fontSizes": [
+            "28px",
+            "13px",
+            "12px",
+            "16px"
+          ],
+          "page": "行为探索",
+          "panels": 1,
+          "theme": "app",
+          "width": 1440
+        },
+        {
+          "documentWidth": 1425,
+          "errors": 0,
+          "fontSizes": [
+            "28px",
+            "13px",
+            "12px",
+            "30px",
+            "16px",
+            "15px",
+            "14px"
+          ],
+          "page": "分析概览",
+          "panels": 4,
+          "theme": "app dark",
+          "width": 1440
+        },
+        {
+          "documentWidth": 1425,
+          "errors": 0,
+          "fontSizes": [
+            "28px",
+            "13px",
+            "12px",
+            "16px",
+            "14px",
+            "23px",
+            "25px"
+          ],
+          "page": "数据管理",
+          "panels": 7,
+          "theme": "app dark",
+          "width": 1440
+        },
+        {
+          "documentWidth": 1440,
+          "errors": 0,
+          "fontSizes": [
+            "28px",
+            "13px",
+            "12px",
+            "16px"
+          ],
+          "page": "行为探索",
+          "panels": 1,
+          "theme": "app dark",
+          "width": 1440
+        },
+        {
+          "documentWidth": 1425,
+          "errors": 0,
+          "fontSizes": [
+            "28px",
+            "13px",
+            "12px",
+            "16px"
+          ],
+          "page": "用户画像",
+          "panels": 2,
+          "theme": "app dark",
+          "width": 1440
+        },
+        {
+          "documentWidth": 1425,
+          "errors": 0,
+          "fontSizes": [
+            "28px",
+            "13px",
+            "12px",
+            "16px",
+            "14px"
+          ],
+          "page": "推荐实验室",
+          "panels": 5,
+          "theme": "app dark",
+          "width": 1440
+        },
+        {
+          "documentWidth": 1425,
+          "errors": 0,
+          "fontSizes": [
+            "28px",
+            "13px",
+            "12px",
+            "16px",
+            "21px",
+            "14px",
+            "17px"
+          ],
+          "page": "时长偏差研究",
+          "panels": 7,
+          "theme": "app dark",
+          "width": 1440
+        },
+        {
+          "documentWidth": 1425,
+          "errors": 0,
+          "fontSizes": [
+            "28px",
+            "13px",
+            "12px",
+            "14px",
+            "16px"
+          ],
+          "page": "报表中心",
+          "panels": 5,
+          "theme": "app dark",
+          "width": 1440
+        },
+        {
+          "documentWidth": 305,
+          "errors": 0,
+          "fontSizes": [
+            "25px",
+            "12px",
+            "28px",
+            "15px",
+            "14px"
+          ],
+          "page": "分析概览",
+          "panels": 4,
+          "theme": "app",
+          "width": 320
+        },
+        {
+          "documentWidth": 305,
+          "errors": 0,
+          "fontSizes": [
+            "25px",
+            "12px",
+            "16px",
+            "14px",
+            "22px",
+            "13px",
+            "15px"
+          ],
+          "page": "数据管理",
+          "panels": 7,
+          "theme": "app",
+          "width": 320
+        },
+        {
+          "documentWidth": 305,
+          "errors": 0,
+          "fontSizes": [
+            "25px",
+            "12px",
+            "15px"
+          ],
+          "page": "行为探索",
+          "panels": 1,
+          "theme": "app",
+          "width": 320
+        },
+        {
+          "documentWidth": 305,
+          "errors": 0,
+          "fontSizes": [
+            "25px",
+            "12px",
+            "16px",
+            "15px",
+            "13px"
+          ],
+          "page": "用户画像",
+          "panels": 2,
+          "theme": "app",
+          "width": 320
+        },
+        {
+          "documentWidth": 305,
+          "errors": 0,
+          "fontSizes": [
+            "25px",
+            "12px",
+            "16px",
+            "14px",
+            "13px",
+            "15px"
+          ],
+          "page": "推荐实验室",
+          "panels": 5,
+          "theme": "app",
+          "width": 320
+        },
+        {
+          "documentWidth": 305,
+          "errors": 0,
+          "fontSizes": [
+            "25px",
+            "12px",
+            "16px",
+            "21px",
+            "14px",
+            "13px",
+            "15px"
+          ],
+          "page": "时长偏差研究",
+          "panels": 7,
+          "theme": "app",
+          "width": 320
+        },
+        {
+          "documentWidth": 305,
+          "errors": 0,
+          "fontSizes": [
+            "25px",
+            "12px",
+            "14px",
+            "16px",
+            "13px",
+            "15px"
+          ],
+          "page": "报表中心",
+          "panels": 5,
+          "theme": "app",
+          "width": 320
+        },
+        {
+          "documentWidth": 375,
+          "errors": 0,
+          "fontSizes": [
+            "25px",
+            "12px",
+            "16px",
+            "14px",
+            "13px"
+          ],
+          "page": "推荐实验室",
+          "panels": 4,
+          "theme": "app",
+          "width": 390
+        }
+      ],
+      "mobile_dark": {
+        "barColor": "rgb(128, 203, 237)",
+        "documentWidth": 375,
+        "sidebarHidden": "true",
+        "theme": "app dark",
+        "width": 390
+      },
+      "mysql_ui": {
+        "documentWidth": 1425,
+        "heading": "推荐实验室",
+        "sidebarWidth": 196,
+        "theme": "app"
+      },
+      "cohorts": {
+        "warm_users": 488,
+        "warm_targets": 2902,
+        "low_users": 518,
+        "low_targets": 3033
+      },
+      "vk_content_panel_count": 0,
+      "vk_official_week_ui_observed": true,
+      "empty_filter": {
+        "kpis": [
+          "0",
+          "0",
+          "—",
+          "—",
+          "—",
+          "—"
+        ],
+        "reset_events": 94386
+      },
+      "keyboard": {
+        "metric_escape_closed": true,
+        "profile_escape_closed": true,
+        "profile_focus_restored": true,
+        "mobile_focus_trapped": true,
+        "mobile_escape_focus_restored": true,
+        "closed_mobile_sidebar_inert": true,
+        "resize_to_desktop_closed_menu": true
+      },
+      "navigation_scroll_reset": true,
+      "presentation_mode_checked": true,
+      "trend_switch_checked": true,
+      "console_errors": [],
+      "viewport_reset": true,
+      "initial_light_theme_restored": true,
+      "screenshots": [
+        "docs/workspace-light-desktop.jpg",
+        "docs/workspace-dark-desktop.jpg",
+        "docs/workspace-mobile.jpg",
+        "docs/workspace-charts.jpg"
+      ],
+      "notes": [
+        "Waited for fresh UI state after asynchronous page changes; used supported DOM font strings after parseFloat was unavailable in the read-only scope.",
+        "No import, training, reranking, recommendation generation or report-export actions were triggered."
+      ]
+    },
+    "sqlite_live_checks": 19,
+    "sqlite_offline_checks": 3,
+    "mysql_api_checks": 13
+  },
+  "preserved": {
+    "immutable_old_files": 130,
+    "legacy_files": 93,
+    "parquet_files": 24,
+    "content_files": 13,
+    "sqlite_tables": {
+      "dataset_info": {
+        "rows": 2,
+        "sha256": "79eabe7bef23329f25ca14d3034ea7032d97ed86f813e9cb4a202255f6399105"
+      },
+      "behavior_log": {
+        "rows": 137544,
+        "sha256": "078d9e0975c40988c164489cf65904a6ec5074e8bd49b3a0a7a885cbfd84e667"
+      },
+      "model_experiment": {
+        "rows": 25,
+        "sha256": "a779f05fbeffc1c78b09fb2725662e8fbb8062d881f21c1244c1030bf3c55966"
+      },
+      "research_study": {
+        "rows": 5,
+        "sha256": "fa97490235c7eff96bdb2424d3519ce5e79c90ee61fd94edfc9595d04e2874fe"
+      },
+      "dataset_version": {
+        "rows": 3,
+        "sha256": "aa40a01581e753a474ac73aee7c3b36793aa041eb1c9f191df58a8f2efde87d6"
+      },
+      "experiment_job": {
+        "rows": 1,
+        "sha256": "b9845e142e6bdd6f1aec627b8677d9148085ee0d6e7bdabc48968c32cecc8555"
+      },
+      "report_record": {
+        "rows": 9,
+        "sha256": "9e933e52812b03ed234913f62c2a686590d5ffd8a2c82fe0db2107f56e6108c6"
+      }
+    },
+    "mysql_tables": {
+      "dataset_info": {
+        "rows": 2,
+        "sha256": "8188e3a6f66db2b7d552cd9fe23300a8b132164619eae465c005dc1cd379e98f"
+      },
+      "behavior_log": {
+        "rows": 137544,
+        "sha256": "d57e0f626a09f8b0c66421d079aed03368354c1a98ffb651ce4f6d7ee04e1154"
+      },
+      "model_experiment": {
+        "rows": 25,
+        "sha256": "26660259ce3f6147ec05bdbdb882825c14261df1d02022b6d2dc03845e1e3ad4"
+      },
+      "research_study": {
+        "rows": 5,
+        "sha256": "9a0e6b94760e533905e94ef006c907aaa61b66a5f873cc6b14b356b8436acd97"
+      },
+      "dataset_version": {
+        "rows": 3,
+        "sha256": "7fb5e6f6e98b23d4ff4c844490b75278570b5a07eb9a4f143d378c470bce4932"
+      },
+      "experiment_job": {
+        "rows": 1,
+        "sha256": "04cde204fbc99c6a4b501bb3b75ba3b31ef3b5251a337a1f3d0f883ca2d0e918"
+      },
+      "report_record": {
+        "rows": 11,
+        "sha256": "d1827c74c04b5b5734f70bb3b97501fb5e238032f8f56566561571a72ff4b696"
+      }
+    },
+    "all_seven_unchanged_in_both_databases": true,
+    "registered_model_experiments": 25,
+    "registered_studies": 5,
+    "dataset_versions": 3,
+    "jobs": 1,
+    "content_version": "ct1-fde16dc20c0b1e5c0dabc545",
+    "content_manifest_sha256": "1cf154169c1ed9cfd37be0080c3a77a4851c5e478244b5656b280b1613519816",
+    "analysis_version": "pq1-8ebbb4d99aca5eff7ffef7c0",
+    "analysis_manifest_sha256": "2fe2429b9ca8477de224ff59079bfc8cea6e61fbbf85746f725eeb05054a4e70"
+  },
+  "health": {
+    "8000": {
+      "status": "ok",
+      "database": "sqlite",
+      "database_name": "pulselens.db",
+      "version": "1.14.0",
+      "capabilities": [
+        "source_quality",
+        "immutable_versions",
+        "complete_user_cohort",
+        "full_event_schema",
+        "unified_evaluation",
+        "experiment_jobs",
+        "paired_bootstrap",
+        "fixed_target_ablation",
+        "matched_positive_pairs",
+        "diversity_reranking",
+        "subgroup_robustness_report",
+        "mysql_double_precision",
+        "official_vk_cohort",
+        "week_filters",
+        "official_vk_benchmark",
+        "gemini_source_catalog",
+        "root_multicategory_analysis",
+        "full_source_parquet",
+        "content_tfidf_benchmark",
+        "hybrid_workspace_ui"
+      ],
+      "service": "pulselens",
+      "process_id": 33736,
+      "instance_id": "966fcdcdd09f48dc8fad4d34f4e3bf1a"
+    },
+    "8011": {
+      "status": "ok",
+      "database": "mysql",
+      "database_name": "pulselens_verify",
+      "version": "1.14.0",
+      "capabilities": [
+        "source_quality",
+        "immutable_versions",
+        "complete_user_cohort",
+        "full_event_schema",
+        "unified_evaluation",
+        "experiment_jobs",
+        "paired_bootstrap",
+        "fixed_target_ablation",
+        "matched_positive_pairs",
+        "diversity_reranking",
+        "subgroup_robustness_report",
+        "mysql_double_precision",
+        "official_vk_cohort",
+        "week_filters",
+        "official_vk_benchmark",
+        "gemini_source_catalog",
+        "root_multicategory_analysis",
+        "full_source_parquet",
+        "content_tfidf_benchmark",
+        "hybrid_workspace_ui"
+      ],
+      "service": "pulselens",
+      "process_id": 35756,
+      "instance_id": "a2f4dcd0ea3e4014b0b33faff8c79d06"
+    }
+  },
+  "evidence": [
+    {
+      "path": "docs/workspace-ui-design.md",
+      "sha256": "606637010bd9a94aaee16d733e203cb4a739847b89cf8a514bcd6c9f7f717c75"
+    },
+    {
+      "path": "docs/workspace-ui-guide.md",
+      "sha256": "a8887c20d31e84c972f4d2b098b590e352759e7e2046504771b445b67670d005"
+    },
+    {
+      "path": "docs/workspace-ui-review.md",
+      "sha256": "588740c23f11b76fcde6caf7e8be66769011c37ce3779f2cc1087fb52e0c3e64"
+    },
+    {
+      "path": "docs/workspace-ui-verification.md",
+      "sha256": "99df3b7af64461998e19395dd2349b55f7911d4d8626e158c1536e4e09f6f966"
+    },
+    {
+      "path": "docs/FRONTEND_UI_MAP.md",
+      "sha256": "043d9c97f7602c313029a0a243d89f45f76dc7090a8249f980a161dabb6c8b2d"
+    },
+    {
+      "path": "frontend/DESIGN.md",
+      "sha256": "79e4edb0d47d1cd95440edce5508929062d75c45752308d0e402f2573c3dbd93"
+    },
+    {
+      "path": "docs/workspace-light-desktop.jpg",
+      "sha256": "bdcbf99aedf11ada7ee0b5fa67cfcbf4a32d31a62bf865d44c68a040d31f37ee"
+    },
+    {
+      "path": "docs/workspace-dark-desktop.jpg",
+      "sha256": "46bbce2c624edd4acbcf0a6a050dd6230f2d7ac1c2acd2247a772e33fb08c7fe"
+    },
+    {
+      "path": "docs/workspace-mobile.jpg",
+      "sha256": "f0b84dd5f369df517e9c41d9fb5558163472795386e5a1a180b870c15427076f"
+    },
+    {
+      "path": "docs/workspace-charts.jpg",
+      "sha256": "f0cfbffa327a563109747301f34a146b648b895353c35a19ca003dacb99be450"
+    },
+    {
+      "path": ".runtime/workspace-ui-browser.json",
+      "sha256": "40ccf939de3b80b97b5810219a1e782ecc0cb97ed357b83295b437cc27e1249a"
+    },
+    {
+      "path": ".runtime/workspace-ui-before.json",
+      "sha256": "79d9ccecc7d166248bd683ebe77f21d04e437a2d64b712610fa5924d2c4e5f6b"
+    },
+    {
+      "path": ".runtime/workspace-ui-preservation.json",
+      "sha256": "a2603d3128f5920c3f3b8d5961b5a59e73b04119c2bb799e091140523d6b6366"
+    },
+    {
+      "path": ".runtime/workspace-ui-source-review.json",
+      "sha256": "1d5cfc8856eaad05f192a48bedfccf96dd42f725622e900f8acf75f862b7efc4"
+    },
+    {
+      "path": ".runtime/workspace-ui-mutation.json",
+      "sha256": "ce09e41775f788234f9a17379163d23918575b15c98e566d45f27afe0130d369"
+    },
+    {
+      "path": ".runtime/ui-type-normalization.json",
+      "sha256": "b1a7a7d66a89bb85ecf9396817ae3e52aa94c690eba92b0f4426bfbe2f862baa"
+    },
+    {
+      "path": ".runtime/ui-surface-normalization.json",
+      "sha256": "7e9a09ad7ada76c0779839f95bd44a604b54d4701bbd95e8d683087ebdb15aaa"
+    },
+    {
+      "path": ".runtime/workspace-ui-launcher.json",
+      "sha256": "a3b8caf6c838433c65d12de303dd6c4978b730c8e4629143b076568c2beb6f45"
+    },
+    {
+      "path": ".runtime/workspace-ui-stop.json",
+      "sha256": "1fce85d443984d63f2ab4e2372ab49871aaf39673e5fb1338f612eb0e5c0dde8"
+    },
+    {
+      "path": ".runtime/workspace-ui-acceptance-live.json",
+      "sha256": "82d75443617bebf95eea1c5d94863dcb17a658db17bbd6b840ec7106f8638cbd"
+    },
+    {
+      "path": ".runtime/workspace-ui-acceptance-offline.json",
+      "sha256": "04c3034cb3c327a4228a9ddd3ed9c96a75d674fa088922f6459661ca18eb8659"
+    },
+    {
+      "path": ".runtime/mysql-reports/workspace-ui-1.14.json",
+      "sha256": "cbb4a8a8077633ede4d55a22d86d5a532e3d29fb50f48d92a2c62fd8c125d9ef"
+    }
+  ],
+  "new_production_training_runs": 0,
+  "new_ranking_inference_runs": 0,
+  "new_imports": 0,
+  "new_sql_studies": 0,
+  "limits": [
+    "UI and navigation changes only; historical evaluation and source capabilities are unchanged.",
+    "Content/popularity paired accuracy intervals still cross zero; no stable algorithm, CTR or causal gain claimed."
+  ],
+  "self_excluded_from_inventory": true
+}

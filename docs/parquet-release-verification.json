@@ -1,0 +1,380 @@
+{
+  "schema": "parquet-release-verification-v1",
+  "status": "passed",
+  "version": "1.12.0",
+  "checked_at": "2026-11-16T16:21:18.257986+00:00",
+  "baseline": {
+    "sha256": "da6836abc6ae791631eef7c20401259c5776de088d22ddadbc956c1379e7b855",
+    "files": 451,
+    "bytes": 664094225
+  },
+  "previous_release": {
+    "version": "1.11.0",
+    "path": ".runtime/release-baseline-1.11-accepted.json",
+    "sha256": "e96c2a77db310c4abc87713bc83f7c438ea1261eb4c60f36013eae1e99f31c52"
+  },
+  "analysis": {
+    "version": "pq1-8ebbb4d99aca5eff7ffef7c0",
+    "manifest_sha256": "2fe2429b9ca8477de224ff59079bfc8cea6e61fbbf85746f725eeb05054a4e70",
+    "counts": {
+      "expanded_rows": 4083546,
+      "events": 649090,
+      "invalid_rows": 0,
+      "quarantined_rows": 26,
+      "duplicates": 3434430,
+      "rejected_expanded_rows": 26
+    },
+    "source_quarantined_rows": 828,
+    "partitions": {
+      "expanded": {
+        "2022-09-15": 58,
+        "2022-09-16": 408786,
+        "2022-09-17": 615889,
+        "2022-09-18": 789747,
+        "2022-09-19": 641802,
+        "2022-09-20": 669973,
+        "2022-09-21": 565809,
+        "2022-09-22": 391482
+      },
+      "events": {
+        "2022-09-15": 6,
+        "2022-09-16": 64464,
+        "2022-09-17": 99164,
+        "2022-09-18": 123923,
+        "2022-09-19": 103500,
+        "2022-09-20": 106668,
+        "2022-09-21": 89495,
+        "2022-09-22": 61870
+      }
+    },
+    "peak_buffer_rows": 11643,
+    "peak_event_rows": 1872,
+    "files": 23,
+    "bytes": 331070255,
+    "sorting_database_removed": true
+  },
+  "validation": {
+    "backend_passed": 253,
+    "backend_posix_skipped": 1,
+    "new_backend_tests": 7,
+    "frontend_passed": 72,
+    "scripts_passed": 41,
+    "frontend_build": "passed",
+    "launcher_checks": 17,
+    "stop_checks": 12,
+    "mutation_caught": {
+      "condition": "ignore known feedback mask",
+      "caught_by": "test_query_denominators_filters_conservation_and_empty_results",
+      "pytest_exit_code": 1,
+      "production_unchanged": true,
+      "source_sha256": "44753171557325d45192fbec4fd7ca29d3260a708d6aeca772782de6557e4c91"
+    },
+    "independent": {
+      "schema": "parquet-independent-verification-v1",
+      "checked_at": "2026-11-16T16:10:29.210329+00:00",
+      "verifier_sha256": "1ed2a5d42ba4872bb74fa230ce18877f80f363388ef82ef677299f3419cbb327",
+      "status": "passed",
+      "version": "pq1-8ebbb4d99aca5eff7ffef7c0",
+      "manifest_sha256": "2fe2429b9ca8477de224ff59079bfc8cea6e61fbbf85746f725eeb05054a4e70",
+      "expanded_rows_compared_all_fields": 4083546,
+      "full_unique_events_checked": 649090,
+      "cohort_version": "v2-94db86a7e0a9738b389eb196",
+      "cohort_events_compared_all_fields": 94386,
+      "files_hashed": 23,
+      "api_cases": [
+        {
+          "filters": {},
+          "events": 649090,
+          "users": 7054,
+          "videos": 139094,
+          "buckets": 37
+        },
+        {
+          "filters": {
+            "start": "2022-09-16",
+            "end": "2022-09-16"
+          },
+          "events": 64464,
+          "users": 4638,
+          "videos": 33604,
+          "buckets": 37
+        },
+        {
+          "filters": {
+            "category": "生活"
+          },
+          "events": 37948,
+          "users": 5168,
+          "videos": 8133,
+          "buckets": 3
+        },
+        {
+          "filters": {
+            "start": "2099-01-01"
+          },
+          "events": 0,
+          "users": 0,
+          "videos": 0,
+          "buckets": 0
+        }
+      ]
+    },
+    "new_analysis_mysql_parity": {
+      "status": "passed",
+      "checks": [
+        {
+          "filters": {},
+          "events": 649090,
+          "identical": true
+        },
+        {
+          "filters": {
+            "start": "2022-09-16",
+            "end": "2022-09-16"
+          },
+          "events": 64464,
+          "identical": true
+        },
+        {
+          "filters": {
+            "category": "生活"
+          },
+          "events": 37948,
+          "identical": true
+        },
+        {
+          "filters": {
+            "start": "2099-01-01"
+          },
+          "events": 0,
+          "identical": true
+        }
+      ]
+    },
+    "browser": {
+      "status": "passed",
+      "desktop": {
+        "width": 1280,
+        "scrollWidth": 1265
+      },
+      "mobile": {
+        "width": 390,
+        "scrollWidth": 375,
+        "tableClientWidth": 282,
+        "tableScrollWidth": 480
+      },
+      "scenarios": {
+        "full": 649090,
+        "singleDay": 64464,
+        "primaryCategoryLife": 37948,
+        "emptyFuture": 0,
+        "vkPanelCount": 0,
+        "mysqlStatus": "available"
+      },
+      "consoleErrors": [],
+      "viewportReset": true
+    },
+    "sqlite_live_checks": 19,
+    "sqlite_offline_checks": 3,
+    "mysql_api_checks": 13
+  },
+  "preserved": {
+    "immutable_old_files": 93,
+    "sqlite_tables": {
+      "dataset_info": {
+        "rows": 2,
+        "sha256": "79eabe7bef23329f25ca14d3034ea7032d97ed86f813e9cb4a202255f6399105"
+      },
+      "behavior_log": {
+        "rows": 137544,
+        "sha256": "078d9e0975c40988c164489cf65904a6ec5074e8bd49b3a0a7a885cbfd84e667"
+      },
+      "model_experiment": {
+        "rows": 25,
+        "sha256": "a779f05fbeffc1c78b09fb2725662e8fbb8062d881f21c1244c1030bf3c55966"
+      },
+      "research_study": {
+        "rows": 5,
+        "sha256": "fa97490235c7eff96bdb2424d3519ce5e79c90ee61fd94edfc9595d04e2874fe"
+      },
+      "dataset_version": {
+        "rows": 3,
+        "sha256": "aa40a01581e753a474ac73aee7c3b36793aa041eb1c9f191df58a8f2efde87d6"
+      },
+      "experiment_job": {
+        "rows": 1,
+        "sha256": "b9845e142e6bdd6f1aec627b8677d9148085ee0d6e7bdabc48968c32cecc8555"
+      },
+      "report_record": {
+        "rows": 9,
+        "sha256": "9e933e52812b03ed234913f62c2a686590d5ffd8a2c82fe0db2107f56e6108c6"
+      }
+    },
+    "mysql_tables": {
+      "dataset_info": {
+        "rows": 2,
+        "sha256": "8188e3a6f66db2b7d552cd9fe23300a8b132164619eae465c005dc1cd379e98f"
+      },
+      "behavior_log": {
+        "rows": 137544,
+        "sha256": "d57e0f626a09f8b0c66421d079aed03368354c1a98ffb651ce4f6d7ee04e1154"
+      },
+      "model_experiment": {
+        "rows": 25,
+        "sha256": "26660259ce3f6147ec05bdbdb882825c14261df1d02022b6d2dc03845e1e3ad4"
+      },
+      "research_study": {
+        "rows": 5,
+        "sha256": "9a0e6b94760e533905e94ef006c907aaa61b66a5f873cc6b14b356b8436acd97"
+      },
+      "dataset_version": {
+        "rows": 3,
+        "sha256": "7fb5e6f6e98b23d4ff4c844490b75278570b5a07eb9a4f143d378c470bce4932"
+      },
+      "experiment_job": {
+        "rows": 1,
+        "sha256": "04cde204fbc99c6a4b501bb3b75ba3b31ef3b5251a337a1f3d0f883ca2d0e918"
+      },
+      "report_record": {
+        "rows": 11,
+        "sha256": "d1827c74c04b5b5734f70bb3b97501fb5e238032f8f56566561571a72ff4b696"
+      }
+    },
+    "all_seven_unchanged_in_both_databases": true
+  },
+  "health": {
+    "8000": {
+      "status": "ok",
+      "database": "sqlite",
+      "database_name": "pulselens.db",
+      "version": "1.12.0",
+      "capabilities": [
+        "source_quality",
+        "immutable_versions",
+        "complete_user_cohort",
+        "full_event_schema",
+        "unified_evaluation",
+        "experiment_jobs",
+        "paired_bootstrap",
+        "fixed_target_ablation",
+        "matched_positive_pairs",
+        "diversity_reranking",
+        "subgroup_robustness_report",
+        "mysql_double_precision",
+        "official_vk_cohort",
+        "week_filters",
+        "official_vk_benchmark",
+        "gemini_source_catalog",
+        "root_multicategory_analysis",
+        "full_source_parquet"
+      ],
+      "service": "pulselens",
+      "process_id": 42808,
+      "instance_id": "2eebbec86276441291abbf38c7ecf3ce"
+    },
+    "8011": {
+      "status": "ok",
+      "database": "mysql",
+      "database_name": "pulselens_verify",
+      "version": "1.12.0",
+      "capabilities": [
+        "source_quality",
+        "immutable_versions",
+        "complete_user_cohort",
+        "full_event_schema",
+        "unified_evaluation",
+        "experiment_jobs",
+        "paired_bootstrap",
+        "fixed_target_ablation",
+        "matched_positive_pairs",
+        "diversity_reranking",
+        "subgroup_robustness_report",
+        "mysql_double_precision",
+        "official_vk_cohort",
+        "week_filters",
+        "official_vk_benchmark",
+        "gemini_source_catalog",
+        "root_multicategory_analysis",
+        "full_source_parquet"
+      ],
+      "service": "pulselens",
+      "process_id": 48452,
+      "instance_id": "d0f2a7ee5a9f42eb916aff281d0fa8e1"
+    }
+  },
+  "evidence": [
+    {
+      "path": "docs/parquet-layer-design.md",
+      "sha256": "cb8b6b5b10c5a176f47028baff7f7903baba93182e7a26514b06ada0462754a9"
+    },
+    {
+      "path": "docs/parquet-review.md",
+      "sha256": "0cc99a44abb99017bdbcd3c1de64b6f80fd643ea43bfa0e88e563102a23d392d"
+    },
+    {
+      "path": "docs/parquet-guide.md",
+      "sha256": "29ed721bf3bdcb340ffcccbeaa794e3032fb4f28390bf53f4cd32de107ae2944"
+    },
+    {
+      "path": "docs/parquet-verification.md",
+      "sha256": "d990d9d0fa2c82e74a1efbd533ed4422e3b8d78ef8ded47d7def3535fb55128c"
+    },
+    {
+      "path": "docs/parquet-independent-verification.json",
+      "sha256": "c7363b72456b3e5cd41325bb7a5d1b89ee7a73cd18db728f7e5a6f5a6169a9e8"
+    },
+    {
+      "path": "docs/parquet-desktop.jpg",
+      "sha256": "edde721f060dee415b996e2fbb69cf31e8cd2f92393c433f35efe42deb981ab8"
+    },
+    {
+      "path": "docs/parquet-mobile.jpg",
+      "sha256": "58ac09a1971ec09c569f2399389b15931e4d2ae443fe7c4a6f123013eff1d42c"
+    },
+    {
+      "path": ".runtime/parquet-acceptance-live.json",
+      "sha256": "fcfd6db8a692c8870e152849a64a99e424bae1a6a4b92bf027f45ff1ad850b69"
+    },
+    {
+      "path": ".runtime/parquet-acceptance-offline.json",
+      "sha256": "14e034001c191bce12382c38c91f99caf318cc2d7a7e0ab5d9a5aafe25887ab3"
+    },
+    {
+      "path": ".runtime/mysql-reports/parquet-1.12.json",
+      "sha256": "277624dd7b5fb2592ce00f7d5cb22ee1fd47e9756d3b30745f7f2a920bc79de3"
+    },
+    {
+      "path": ".runtime/parquet-preservation.json",
+      "sha256": "760f3840dbe8bfe9f1d70840d6c02c98c98ea33e5c504956ffbf7ed047082132"
+    },
+    {
+      "path": ".runtime/parquet-mutation.json",
+      "sha256": "6632b7f6bbf0dd53a38a949c94f55f331fc19e7bc8ecf43553c632e180ca728b"
+    },
+    {
+      "path": ".runtime/parquet-browser.json",
+      "sha256": "8244fe973e24a74de87f585fd0e9273ef7af8205102b911c77173d1d15699f01"
+    },
+    {
+      "path": ".runtime/parquet-mysql-api.json",
+      "sha256": "7f5817ad97fc0d413323d95945d5a5f963973527f38f12c10ab98ca7f49d0b68"
+    },
+    {
+      "path": ".runtime/parquet-launcher.json",
+      "sha256": "1823a7a98db823e05558b4e9074c13db3d11cd9bf009d4e9e16dec12ea0d226c"
+    },
+    {
+      "path": ".runtime/parquet-stop.json",
+      "sha256": "1fce85d443984d63f2ab4e2372ab49871aaf39673e5fb1338f612eb0e5c0dde8"
+    }
+  ],
+  "new_training_runs": 0,
+  "new_ranking_inference_runs": 0,
+  "online_full_source_import": false,
+  "limits": [
+    "All retained recovered ShortVideo source only, not platform-wide complete exposure or certified business truth.",
+    "Independent full-source queries do not change online cohort or historical experiment denominators.",
+    "VK not included in this layer; no CTR, causal or new algorithm gain claimed."
+  ],
+  "self_excluded_from_inventory": true
+}

@@ -1,0 +1,181 @@
+{
+  "status": "completed",
+  "model": "LightGBM",
+  "protocol": {
+    "split": "global chronological 70/15/15 over distinct timestamps; ties never cross splits",
+    "valid_start": 1663671554.0,
+    "test_start": 1663760765.0,
+    "rows": {
+      "train": 11203,
+      "valid": 2643,
+      "test": 2155
+    },
+    "time_ranges": {
+      "train": [
+        1663264406.0,
+        1663671535.0
+      ],
+      "valid": [
+        1663671554.0,
+        1663760701.0
+      ],
+      "test": [
+        1663760765.0,
+        1663861919.0
+      ]
+    },
+    "features": [
+      "duration",
+      "category_code",
+      "user_past_count",
+      "user_past_effective_rate",
+      "user_past_mean_ratio",
+      "user_past_like_rate",
+      "item_past_count",
+      "item_past_effective_rate",
+      "item_past_mean_ratio",
+      "item_past_like_rate"
+    ],
+    "category_mapping": {
+      "三农": 1,
+      "二次元": 2,
+      "亲子": 3,
+      "健康": 4,
+      "军事": 5,
+      "动物": 6,
+      "历史": 7,
+      "奇人异象": 8,
+      "宗教": 9,
+      "影视和短剧": 10,
+      "情感": 11,
+      "房产家居": 12,
+      "才艺": 13,
+      "搞笑": 14,
+      "摄影": 15,
+      "教育": 16,
+      "旅游": 17,
+      "明星娱乐": 18,
+      "星座命理": 19,
+      "汽车": 20,
+      "法律": 21,
+      "游戏": 22,
+      "生活": 23,
+      "科学": 24,
+      "穿搭": 25,
+      "美妆": 26,
+      "美食": 27,
+      "舞蹈": 28,
+      "读书": 29,
+      "财经": 30,
+      "资讯": 31,
+      "运动": 32,
+      "随手拍": 33,
+      "音乐": 34,
+      "颜值": 35,
+      "高新数码": 36
+    },
+    "history_policy": "train: strictly earlier timestamp; valid/test: frozen training-only aggregates",
+    "label": "watch_time > 3 seconds",
+    "same_timestamp": "all feature rows are computed before any feedback at that timestamp is added",
+    "seed": 2026,
+    "source": {
+      "input": "E:\\codex\\短视频系统2.0\\demo_2\\research\\data\\shortvideo-sample.csv",
+      "sha256": "17fcbb4b007be6124fd5031ac135a5f64962f305e62b14282cbd0a37ee809be8",
+      "unique_interactions": 16001,
+      "duplicate_rows_removed": 0,
+      "dataset_id": "shortvideo",
+      "dataset_version": "sample-100000-9dba3949a677726d",
+      "time_field": "event_time",
+      "timestamp_resolution_warning": false
+    },
+    "target": "effective"
+  },
+  "parameters": {
+    "objective": "binary",
+    "metric": "binary_logloss",
+    "learning_rate": 0.05,
+    "num_leaves": 15,
+    "min_data_in_leaf": 10,
+    "verbosity": -1,
+    "seed": 2026,
+    "deterministic": true,
+    "force_col_wise": true,
+    "num_threads": 2
+  },
+  "best_iteration": 35,
+  "metrics": {
+    "valid": {
+      "auc": 0.6582831587499636,
+      "auc_unavailable_reason": null,
+      "logloss": 0.5508798489900596,
+      "rows": 2643,
+      "positives": 1928
+    },
+    "test": {
+      "auc": 0.6742792515830419,
+      "auc_unavailable_reason": null,
+      "logloss": 0.5515027960265269,
+      "rows": 2155,
+      "positives": 1551
+    }
+  },
+  "feature_importance": [
+    {
+      "feature": "user_past_effective_rate",
+      "gain": 4887.277775287628,
+      "share": 0.4251094654344264
+    },
+    {
+      "feature": "user_past_mean_ratio",
+      "gain": 2230.783396244049,
+      "share": 0.1940399503937528
+    },
+    {
+      "feature": "category_code",
+      "gain": 1726.4263200759888,
+      "share": 0.15016952254084526
+    },
+    {
+      "feature": "user_past_count",
+      "gain": 1315.1862959861755,
+      "share": 0.11439868346760014
+    },
+    {
+      "feature": "user_past_like_rate",
+      "gain": 714.0927414894104,
+      "share": 0.06211383873864252
+    },
+    {
+      "feature": "duration",
+      "gain": 366.06392097473145,
+      "share": 0.03184129180200725
+    },
+    {
+      "feature": "item_past_count",
+      "gain": 172.4653296470642,
+      "share": 0.015001529985252523
+    },
+    {
+      "feature": "item_past_mean_ratio",
+      "gain": 84.22023010253906,
+      "share": 0.007325717637473079
+    },
+    {
+      "feature": "item_past_effective_rate",
+      "gain": 0.0,
+      "share": 0.0
+    },
+    {
+      "feature": "item_past_like_rate",
+      "gain": 0.0,
+      "share": 0.0
+    }
+  ],
+  "importance_method": "training split gain; not SHAP and not causal attribution",
+  "model_path": "E:\\codex\\短视频系统2.0\\demo_2\\research\\outputs\\lightgbm-sample.model.txt",
+  "versions": {
+    "lightgbm": "4.7.0",
+    "numpy": "2.3.4",
+    "scikit-learn": "1.7.2"
+  }
+}

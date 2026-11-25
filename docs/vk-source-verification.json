@@ -1,0 +1,1038 @@
+{
+  "schema": "pulselens-vk-source-verification-v1",
+  "status": "passed",
+  "checked_at": "2026-11-15T13:53:03.297006+00:00",
+  "repository": "deepvk/VK-LSVD",
+  "subset": "ur0.01_ir0.01",
+  "source_root": "E:\\codex\\短视频系统2.0\\数据集\\Gemini_job\\VK-LSVD",
+  "official_bytes_verified": true,
+  "official": {
+    "repository": "deepvk/VK-LSVD",
+    "revision": "084a18386e149a454dd6dbe0123478e75c6b09ce",
+    "hash_kind": "git-lfs content SHA256; not Xet chunk hash",
+    "files": {
+      "subsamples/ur0.01_ir0.01/test/week_26.parquet": {
+        "bytes": 976229,
+        "sha256": "b59dc3594fbbbef1a556bb503ad7eff8f268ca3298e9093ddc18cf01bede3cff"
+      },
+      "subsamples/ur0.01_ir0.01/train/week_00.parquet": {
+        "bytes": 642528,
+        "sha256": "c4a8dae41596b357872ee9dc0297c8abb2b43d3bb936823fc8b7127453ff7741"
+      },
+      "subsamples/ur0.01_ir0.01/train/week_01.parquet": {
+        "bytes": 922739,
+        "sha256": "f19dd3ea9e992c1f10aea85702afd0b328e10888b8a37105d341e27aeda97467"
+      },
+      "subsamples/ur0.01_ir0.01/train/week_02.parquet": {
+        "bytes": 942380,
+        "sha256": "2875cbccc3753b657beeeaccf3e9f08ab13276984cdfa01c046822156cc0cdb5"
+      },
+      "subsamples/ur0.01_ir0.01/train/week_03.parquet": {
+        "bytes": 873211,
+        "sha256": "bcc1e2fc1074f79c581560cbb16e0b55de8772046c98df2b47e39811dbfd58a4"
+      },
+      "subsamples/ur0.01_ir0.01/train/week_04.parquet": {
+        "bytes": 937393,
+        "sha256": "766d617cbc467b8e538a86dfeae6640c1c6ce664202c9114838865582cc23a4c"
+      },
+      "subsamples/ur0.01_ir0.01/train/week_05.parquet": {
+        "bytes": 632565,
+        "sha256": "c00228268b91c94458a19a5c003d84dbdf0c5779690cbf73157ee87d8ab2fb8a"
+      },
+      "subsamples/ur0.01_ir0.01/train/week_06.parquet": {
+        "bytes": 799185,
+        "sha256": "67ac9fefb171f700cc26aebea50ac71b00aef9da8aa938297b7985565578c237"
+      },
+      "subsamples/ur0.01_ir0.01/train/week_07.parquet": {
+        "bytes": 983655,
+        "sha256": "8507384d295c7b284476775662d62d8efa7ab6a4de537174e8ac137d931e9a9f"
+      },
+      "subsamples/ur0.01_ir0.01/train/week_08.parquet": {
+        "bytes": 1026089,
+        "sha256": "2d7f64545ec8cb7b8ebbbe3fcb7f720b47297446031b6a6d74f7a11b700bc26a"
+      },
+      "subsamples/ur0.01_ir0.01/train/week_09.parquet": {
+        "bytes": 994597,
+        "sha256": "6bed90de8472d792ff82bed80c5d7227c06c1e76c781b603c2d18fafed62533c"
+      },
+      "subsamples/ur0.01_ir0.01/train/week_10.parquet": {
+        "bytes": 955811,
+        "sha256": "8ac871a9561686cb0073389b2f006e1a31246040678ea00e229fb368bf72263c"
+      },
+      "subsamples/ur0.01_ir0.01/train/week_11.parquet": {
+        "bytes": 947285,
+        "sha256": "b65b0c1ea3d943bd7d9bb1865f886226159116ede0438d0681df43cdded592ef"
+      },
+      "subsamples/ur0.01_ir0.01/train/week_12.parquet": {
+        "bytes": 976913,
+        "sha256": "274f44b9caf07f8c3b5ebb4f910e77d387021bffc6009fd7b4a064907b0e410a"
+      },
+      "subsamples/ur0.01_ir0.01/train/week_13.parquet": {
+        "bytes": 1082104,
+        "sha256": "751d066a4b85e70676ff4254065cd5deaee903a98198c4eebab12fcd35632949"
+      },
+      "subsamples/ur0.01_ir0.01/train/week_14.parquet": {
+        "bytes": 1025175,
+        "sha256": "47ed124a1ea4ac77391d22ee13ff5d4a00ab6de62b9be4f8ba02af3a2b4597cd"
+      },
+      "subsamples/ur0.01_ir0.01/train/week_15.parquet": {
+        "bytes": 1034010,
+        "sha256": "8a5e82d603e53e39b7c6a98af1091a24b806c961fd1f74d5a733749f8a12b75d"
+      },
+      "subsamples/ur0.01_ir0.01/train/week_16.parquet": {
+        "bytes": 1009990,
+        "sha256": "48bed166e1d9fe2d2467fd1c528cf933a18e5008fe3d3d6a3935b685aec12608"
+      },
+      "subsamples/ur0.01_ir0.01/train/week_17.parquet": {
+        "bytes": 974139,
+        "sha256": "9e63b92aeb3e16b4f8daeefe91bd89a106802e68b086bc74ef0e76a86d8ed415"
+      },
+      "subsamples/ur0.01_ir0.01/train/week_18.parquet": {
+        "bytes": 971015,
+        "sha256": "efd0e5ff6ffc02e4ec603496f4d241937434dbdfb670bf6df42bc7670329620b"
+      },
+      "subsamples/ur0.01_ir0.01/train/week_19.parquet": {
+        "bytes": 977046,
+        "sha256": "a44e9f4cfc69c1662e563b6f9000dbec3a6674af1c641a43bd9b2af523ce60f7"
+      },
+      "subsamples/ur0.01_ir0.01/train/week_20.parquet": {
+        "bytes": 936557,
+        "sha256": "b35b54f7aa35a6ee1a4fa8b5a184a8237836810c52efddaf063d90ae0ef4a6d0"
+      },
+      "subsamples/ur0.01_ir0.01/train/week_21.parquet": {
+        "bytes": 1011466,
+        "sha256": "d50be2f1a7772a34c1046c656524885526507878a43b1ceb4c46c47d9709cdff"
+      },
+      "subsamples/ur0.01_ir0.01/train/week_22.parquet": {
+        "bytes": 998624,
+        "sha256": "479721322e6d497794d7adf43ba71b01815080680b6c1e63edd9289de1a316a5"
+      },
+      "subsamples/ur0.01_ir0.01/train/week_23.parquet": {
+        "bytes": 1104283,
+        "sha256": "8cb680ca0427cdbe30af90b575fb19dae63ecc961e25317583db025e7e86c63c"
+      },
+      "subsamples/ur0.01_ir0.01/train/week_24.parquet": {
+        "bytes": 1032816,
+        "sha256": "b103a275faf89cd90b000501db11b12b97817a334bf83bd473a4b21d477592b6"
+      },
+      "subsamples/ur0.01_ir0.01/validation/week_25.parquet": {
+        "bytes": 1072155,
+        "sha256": "73ebe28c42cbe9c457d77d25a475e3e2b355f200ef877140a9d3918206ac2570"
+      },
+      "metadata/items_metadata.parquet": {
+        "bytes": 155747843,
+        "sha256": "607ffd09d3fb6627f7eec07ed53583d45c47263a2e6538e4deee66cd8a22e51e"
+      },
+      "metadata/users_metadata.parquet": {
+        "bytes": 72526148,
+        "sha256": "51fa9528f71bb0da947311d7baa4727d325285a3e748b54816477b82492aff20"
+      }
+    },
+    "metadata_urls": [
+      "https://huggingface.co/api/datasets/deepvk/VK-LSVD/tree/084a18386e149a454dd6dbe0123478e75c6b09ce/subsamples/ur0.01_ir0.01?recursive=true&expand=false",
+      "https://huggingface.co/api/datasets/deepvk/VK-LSVD/tree/084a18386e149a454dd6dbe0123478e75c6b09ce/metadata?recursive=true&expand=false"
+    ],
+    "retrieved_at": "2026-11-15T13:51:51.137661+00:00"
+  },
+  "files": [
+    {
+      "path": "subsamples/ur0.01_ir0.01/train/week_00.parquet",
+      "bytes": 642528,
+      "sha256": "c4a8dae41596b357872ee9dc0297c8abb2b43d3bb936823fc8b7127453ff7741",
+      "footer_bytes": 2023,
+      "schema": {
+        "user_id": "uint32",
+        "item_id": "uint32",
+        "place": "uint8",
+        "platform": "uint8",
+        "agent": "uint8",
+        "timespent": "uint8",
+        "like": "bool",
+        "dislike": "bool",
+        "share": "bool",
+        "bookmark": "bool",
+        "click_on_author": "bool",
+        "open_comments": "bool"
+      },
+      "rows": 95257,
+      "row_groups": 1,
+      "split": "train",
+      "week": 0,
+      "decoded_rows": 95257
+    },
+    {
+      "path": "subsamples/ur0.01_ir0.01/train/week_01.parquet",
+      "bytes": 922739,
+      "sha256": "f19dd3ea9e992c1f10aea85702afd0b328e10888b8a37105d341e27aeda97467",
+      "footer_bytes": 2024,
+      "schema": {
+        "user_id": "uint32",
+        "item_id": "uint32",
+        "place": "uint8",
+        "platform": "uint8",
+        "agent": "uint8",
+        "timespent": "uint8",
+        "like": "bool",
+        "dislike": "bool",
+        "share": "bool",
+        "bookmark": "bool",
+        "click_on_author": "bool",
+        "open_comments": "bool"
+      },
+      "rows": 143466,
+      "row_groups": 1,
+      "split": "train",
+      "week": 1,
+      "decoded_rows": 143466
+    },
+    {
+      "path": "subsamples/ur0.01_ir0.01/train/week_02.parquet",
+      "bytes": 942380,
+      "sha256": "2875cbccc3753b657beeeaccf3e9f08ab13276984cdfa01c046822156cc0cdb5",
+      "footer_bytes": 2024,
+      "schema": {
+        "user_id": "uint32",
+        "item_id": "uint32",
+        "place": "uint8",
+        "platform": "uint8",
+        "agent": "uint8",
+        "timespent": "uint8",
+        "like": "bool",
+        "dislike": "bool",
+        "share": "bool",
+        "bookmark": "bool",
+        "click_on_author": "bool",
+        "open_comments": "bool"
+      },
+      "rows": 145107,
+      "row_groups": 1,
+      "split": "train",
+      "week": 2,
+      "decoded_rows": 145107
+    },
+    {
+      "path": "subsamples/ur0.01_ir0.01/train/week_03.parquet",
+      "bytes": 873211,
+      "sha256": "bcc1e2fc1074f79c581560cbb16e0b55de8772046c98df2b47e39811dbfd58a4",
+      "footer_bytes": 2024,
+      "schema": {
+        "user_id": "uint32",
+        "item_id": "uint32",
+        "place": "uint8",
+        "platform": "uint8",
+        "agent": "uint8",
+        "timespent": "uint8",
+        "like": "bool",
+        "dislike": "bool",
+        "share": "bool",
+        "bookmark": "bool",
+        "click_on_author": "bool",
+        "open_comments": "bool"
+      },
+      "rows": 134545,
+      "row_groups": 1,
+      "split": "train",
+      "week": 3,
+      "decoded_rows": 134545
+    },
+    {
+      "path": "subsamples/ur0.01_ir0.01/train/week_04.parquet",
+      "bytes": 937393,
+      "sha256": "766d617cbc467b8e538a86dfeae6640c1c6ce664202c9114838865582cc23a4c",
+      "footer_bytes": 2024,
+      "schema": {
+        "user_id": "uint32",
+        "item_id": "uint32",
+        "place": "uint8",
+        "platform": "uint8",
+        "agent": "uint8",
+        "timespent": "uint8",
+        "like": "bool",
+        "dislike": "bool",
+        "share": "bool",
+        "bookmark": "bool",
+        "click_on_author": "bool",
+        "open_comments": "bool"
+      },
+      "rows": 145908,
+      "row_groups": 1,
+      "split": "train",
+      "week": 4,
+      "decoded_rows": 145908
+    },
+    {
+      "path": "subsamples/ur0.01_ir0.01/train/week_05.parquet",
+      "bytes": 632565,
+      "sha256": "c00228268b91c94458a19a5c003d84dbdf0c5779690cbf73157ee87d8ab2fb8a",
+      "footer_bytes": 2023,
+      "schema": {
+        "user_id": "uint32",
+        "item_id": "uint32",
+        "place": "uint8",
+        "platform": "uint8",
+        "agent": "uint8",
+        "timespent": "uint8",
+        "like": "bool",
+        "dislike": "bool",
+        "share": "bool",
+        "bookmark": "bool",
+        "click_on_author": "bool",
+        "open_comments": "bool"
+      },
+      "rows": 93543,
+      "row_groups": 1,
+      "split": "train",
+      "week": 5,
+      "decoded_rows": 93543
+    },
+    {
+      "path": "subsamples/ur0.01_ir0.01/train/week_06.parquet",
+      "bytes": 799185,
+      "sha256": "67ac9fefb171f700cc26aebea50ac71b00aef9da8aa938297b7985565578c237",
+      "footer_bytes": 2024,
+      "schema": {
+        "user_id": "uint32",
+        "item_id": "uint32",
+        "place": "uint8",
+        "platform": "uint8",
+        "agent": "uint8",
+        "timespent": "uint8",
+        "like": "bool",
+        "dislike": "bool",
+        "share": "bool",
+        "bookmark": "bool",
+        "click_on_author": "bool",
+        "open_comments": "bool"
+      },
+      "rows": 122732,
+      "row_groups": 1,
+      "split": "train",
+      "week": 6,
+      "decoded_rows": 122732
+    },
+    {
+      "path": "subsamples/ur0.01_ir0.01/train/week_07.parquet",
+      "bytes": 983655,
+      "sha256": "8507384d295c7b284476775662d62d8efa7ab6a4de537174e8ac137d931e9a9f",
+      "footer_bytes": 2024,
+      "schema": {
+        "user_id": "uint32",
+        "item_id": "uint32",
+        "place": "uint8",
+        "platform": "uint8",
+        "agent": "uint8",
+        "timespent": "uint8",
+        "like": "bool",
+        "dislike": "bool",
+        "share": "bool",
+        "bookmark": "bool",
+        "click_on_author": "bool",
+        "open_comments": "bool"
+      },
+      "rows": 152958,
+      "row_groups": 1,
+      "split": "train",
+      "week": 7,
+      "decoded_rows": 152958
+    },
+    {
+      "path": "subsamples/ur0.01_ir0.01/train/week_08.parquet",
+      "bytes": 1026089,
+      "sha256": "2d7f64545ec8cb7b8ebbbe3fcb7f720b47297446031b6a6d74f7a11b700bc26a",
+      "footer_bytes": 2024,
+      "schema": {
+        "user_id": "uint32",
+        "item_id": "uint32",
+        "place": "uint8",
+        "platform": "uint8",
+        "agent": "uint8",
+        "timespent": "uint8",
+        "like": "bool",
+        "dislike": "bool",
+        "share": "bool",
+        "bookmark": "bool",
+        "click_on_author": "bool",
+        "open_comments": "bool"
+      },
+      "rows": 160833,
+      "row_groups": 1,
+      "split": "train",
+      "week": 8,
+      "decoded_rows": 160833
+    },
+    {
+      "path": "subsamples/ur0.01_ir0.01/train/week_09.parquet",
+      "bytes": 994597,
+      "sha256": "6bed90de8472d792ff82bed80c5d7227c06c1e76c781b603c2d18fafed62533c",
+      "footer_bytes": 2024,
+      "schema": {
+        "user_id": "uint32",
+        "item_id": "uint32",
+        "place": "uint8",
+        "platform": "uint8",
+        "agent": "uint8",
+        "timespent": "uint8",
+        "like": "bool",
+        "dislike": "bool",
+        "share": "bool",
+        "bookmark": "bool",
+        "click_on_author": "bool",
+        "open_comments": "bool"
+      },
+      "rows": 155904,
+      "row_groups": 1,
+      "split": "train",
+      "week": 9,
+      "decoded_rows": 155904
+    },
+    {
+      "path": "subsamples/ur0.01_ir0.01/train/week_10.parquet",
+      "bytes": 955811,
+      "sha256": "8ac871a9561686cb0073389b2f006e1a31246040678ea00e229fb368bf72263c",
+      "footer_bytes": 2024,
+      "schema": {
+        "user_id": "uint32",
+        "item_id": "uint32",
+        "place": "uint8",
+        "platform": "uint8",
+        "agent": "uint8",
+        "timespent": "uint8",
+        "like": "bool",
+        "dislike": "bool",
+        "share": "bool",
+        "bookmark": "bool",
+        "click_on_author": "bool",
+        "open_comments": "bool"
+      },
+      "rows": 148625,
+      "row_groups": 1,
+      "split": "train",
+      "week": 10,
+      "decoded_rows": 148625
+    },
+    {
+      "path": "subsamples/ur0.01_ir0.01/train/week_11.parquet",
+      "bytes": 947285,
+      "sha256": "b65b0c1ea3d943bd7d9bb1865f886226159116ede0438d0681df43cdded592ef",
+      "footer_bytes": 2024,
+      "schema": {
+        "user_id": "uint32",
+        "item_id": "uint32",
+        "place": "uint8",
+        "platform": "uint8",
+        "agent": "uint8",
+        "timespent": "uint8",
+        "like": "bool",
+        "dislike": "bool",
+        "share": "bool",
+        "bookmark": "bool",
+        "click_on_author": "bool",
+        "open_comments": "bool"
+      },
+      "rows": 147661,
+      "row_groups": 1,
+      "split": "train",
+      "week": 11,
+      "decoded_rows": 147661
+    },
+    {
+      "path": "subsamples/ur0.01_ir0.01/train/week_12.parquet",
+      "bytes": 976913,
+      "sha256": "274f44b9caf07f8c3b5ebb4f910e77d387021bffc6009fd7b4a064907b0e410a",
+      "footer_bytes": 2024,
+      "schema": {
+        "user_id": "uint32",
+        "item_id": "uint32",
+        "place": "uint8",
+        "platform": "uint8",
+        "agent": "uint8",
+        "timespent": "uint8",
+        "like": "bool",
+        "dislike": "bool",
+        "share": "bool",
+        "bookmark": "bool",
+        "click_on_author": "bool",
+        "open_comments": "bool"
+      },
+      "rows": 153670,
+      "row_groups": 1,
+      "split": "train",
+      "week": 12,
+      "decoded_rows": 153670
+    },
+    {
+      "path": "subsamples/ur0.01_ir0.01/train/week_13.parquet",
+      "bytes": 1082104,
+      "sha256": "751d066a4b85e70676ff4254065cd5deaee903a98198c4eebab12fcd35632949",
+      "footer_bytes": 2062,
+      "schema": {
+        "user_id": "uint32",
+        "item_id": "uint32",
+        "place": "uint8",
+        "platform": "uint8",
+        "agent": "uint8",
+        "timespent": "uint8",
+        "like": "bool",
+        "dislike": "bool",
+        "share": "bool",
+        "bookmark": "bool",
+        "click_on_author": "bool",
+        "open_comments": "bool"
+      },
+      "rows": 171896,
+      "row_groups": 1,
+      "split": "train",
+      "week": 13,
+      "decoded_rows": 171896
+    },
+    {
+      "path": "subsamples/ur0.01_ir0.01/train/week_14.parquet",
+      "bytes": 1025175,
+      "sha256": "47ed124a1ea4ac77391d22ee13ff5d4a00ab6de62b9be4f8ba02af3a2b4597cd",
+      "footer_bytes": 2024,
+      "schema": {
+        "user_id": "uint32",
+        "item_id": "uint32",
+        "place": "uint8",
+        "platform": "uint8",
+        "agent": "uint8",
+        "timespent": "uint8",
+        "like": "bool",
+        "dislike": "bool",
+        "share": "bool",
+        "bookmark": "bool",
+        "click_on_author": "bool",
+        "open_comments": "bool"
+      },
+      "rows": 162958,
+      "row_groups": 1,
+      "split": "train",
+      "week": 14,
+      "decoded_rows": 162958
+    },
+    {
+      "path": "subsamples/ur0.01_ir0.01/train/week_15.parquet",
+      "bytes": 1034010,
+      "sha256": "8a5e82d603e53e39b7c6a98af1091a24b806c961fd1f74d5a733749f8a12b75d",
+      "footer_bytes": 2024,
+      "schema": {
+        "user_id": "uint32",
+        "item_id": "uint32",
+        "place": "uint8",
+        "platform": "uint8",
+        "agent": "uint8",
+        "timespent": "uint8",
+        "like": "bool",
+        "dislike": "bool",
+        "share": "bool",
+        "bookmark": "bool",
+        "click_on_author": "bool",
+        "open_comments": "bool"
+      },
+      "rows": 164685,
+      "row_groups": 1,
+      "split": "train",
+      "week": 15,
+      "decoded_rows": 164685
+    },
+    {
+      "path": "subsamples/ur0.01_ir0.01/train/week_16.parquet",
+      "bytes": 1009990,
+      "sha256": "48bed166e1d9fe2d2467fd1c528cf933a18e5008fe3d3d6a3935b685aec12608",
+      "footer_bytes": 2024,
+      "schema": {
+        "user_id": "uint32",
+        "item_id": "uint32",
+        "place": "uint8",
+        "platform": "uint8",
+        "agent": "uint8",
+        "timespent": "uint8",
+        "like": "bool",
+        "dislike": "bool",
+        "share": "bool",
+        "bookmark": "bool",
+        "click_on_author": "bool",
+        "open_comments": "bool"
+      },
+      "rows": 159286,
+      "row_groups": 1,
+      "split": "train",
+      "week": 16,
+      "decoded_rows": 159286
+    },
+    {
+      "path": "subsamples/ur0.01_ir0.01/train/week_17.parquet",
+      "bytes": 974139,
+      "sha256": "9e63b92aeb3e16b4f8daeefe91bd89a106802e68b086bc74ef0e76a86d8ed415",
+      "footer_bytes": 2024,
+      "schema": {
+        "user_id": "uint32",
+        "item_id": "uint32",
+        "place": "uint8",
+        "platform": "uint8",
+        "agent": "uint8",
+        "timespent": "uint8",
+        "like": "bool",
+        "dislike": "bool",
+        "share": "bool",
+        "bookmark": "bool",
+        "click_on_author": "bool",
+        "open_comments": "bool"
+      },
+      "rows": 152913,
+      "row_groups": 1,
+      "split": "train",
+      "week": 17,
+      "decoded_rows": 152913
+    },
+    {
+      "path": "subsamples/ur0.01_ir0.01/train/week_18.parquet",
+      "bytes": 971015,
+      "sha256": "efd0e5ff6ffc02e4ec603496f4d241937434dbdfb670bf6df42bc7670329620b",
+      "footer_bytes": 2024,
+      "schema": {
+        "user_id": "uint32",
+        "item_id": "uint32",
+        "place": "uint8",
+        "platform": "uint8",
+        "agent": "uint8",
+        "timespent": "uint8",
+        "like": "bool",
+        "dislike": "bool",
+        "share": "bool",
+        "bookmark": "bool",
+        "click_on_author": "bool",
+        "open_comments": "bool"
+      },
+      "rows": 153907,
+      "row_groups": 1,
+      "split": "train",
+      "week": 18,
+      "decoded_rows": 153907
+    },
+    {
+      "path": "subsamples/ur0.01_ir0.01/train/week_19.parquet",
+      "bytes": 977046,
+      "sha256": "a44e9f4cfc69c1662e563b6f9000dbec3a6674af1c641a43bd9b2af523ce60f7",
+      "footer_bytes": 2024,
+      "schema": {
+        "user_id": "uint32",
+        "item_id": "uint32",
+        "place": "uint8",
+        "platform": "uint8",
+        "agent": "uint8",
+        "timespent": "uint8",
+        "like": "bool",
+        "dislike": "bool",
+        "share": "bool",
+        "bookmark": "bool",
+        "click_on_author": "bool",
+        "open_comments": "bool"
+      },
+      "rows": 152838,
+      "row_groups": 1,
+      "split": "train",
+      "week": 19,
+      "decoded_rows": 152838
+    },
+    {
+      "path": "subsamples/ur0.01_ir0.01/train/week_20.parquet",
+      "bytes": 936557,
+      "sha256": "b35b54f7aa35a6ee1a4fa8b5a184a8237836810c52efddaf063d90ae0ef4a6d0",
+      "footer_bytes": 2024,
+      "schema": {
+        "user_id": "uint32",
+        "item_id": "uint32",
+        "place": "uint8",
+        "platform": "uint8",
+        "agent": "uint8",
+        "timespent": "uint8",
+        "like": "bool",
+        "dislike": "bool",
+        "share": "bool",
+        "bookmark": "bool",
+        "click_on_author": "bool",
+        "open_comments": "bool"
+      },
+      "rows": 144520,
+      "row_groups": 1,
+      "split": "train",
+      "week": 20,
+      "decoded_rows": 144520
+    },
+    {
+      "path": "subsamples/ur0.01_ir0.01/train/week_21.parquet",
+      "bytes": 1011466,
+      "sha256": "d50be2f1a7772a34c1046c656524885526507878a43b1ceb4c46c47d9709cdff",
+      "footer_bytes": 2024,
+      "schema": {
+        "user_id": "uint32",
+        "item_id": "uint32",
+        "place": "uint8",
+        "platform": "uint8",
+        "agent": "uint8",
+        "timespent": "uint8",
+        "like": "bool",
+        "dislike": "bool",
+        "share": "bool",
+        "bookmark": "bool",
+        "click_on_author": "bool",
+        "open_comments": "bool"
+      },
+      "rows": 159564,
+      "row_groups": 1,
+      "split": "train",
+      "week": 21,
+      "decoded_rows": 159564
+    },
+    {
+      "path": "subsamples/ur0.01_ir0.01/train/week_22.parquet",
+      "bytes": 998624,
+      "sha256": "479721322e6d497794d7adf43ba71b01815080680b6c1e63edd9289de1a316a5",
+      "footer_bytes": 2024,
+      "schema": {
+        "user_id": "uint32",
+        "item_id": "uint32",
+        "place": "uint8",
+        "platform": "uint8",
+        "agent": "uint8",
+        "timespent": "uint8",
+        "like": "bool",
+        "dislike": "bool",
+        "share": "bool",
+        "bookmark": "bool",
+        "click_on_author": "bool",
+        "open_comments": "bool"
+      },
+      "rows": 156610,
+      "row_groups": 1,
+      "split": "train",
+      "week": 22,
+      "decoded_rows": 156610
+    },
+    {
+      "path": "subsamples/ur0.01_ir0.01/train/week_23.parquet",
+      "bytes": 1104283,
+      "sha256": "8cb680ca0427cdbe30af90b575fb19dae63ecc961e25317583db025e7e86c63c",
+      "footer_bytes": 2062,
+      "schema": {
+        "user_id": "uint32",
+        "item_id": "uint32",
+        "place": "uint8",
+        "platform": "uint8",
+        "agent": "uint8",
+        "timespent": "uint8",
+        "like": "bool",
+        "dislike": "bool",
+        "share": "bool",
+        "bookmark": "bool",
+        "click_on_author": "bool",
+        "open_comments": "bool"
+      },
+      "rows": 176791,
+      "row_groups": 1,
+      "split": "train",
+      "week": 23,
+      "decoded_rows": 176791
+    },
+    {
+      "path": "subsamples/ur0.01_ir0.01/train/week_24.parquet",
+      "bytes": 1032816,
+      "sha256": "b103a275faf89cd90b000501db11b12b97817a334bf83bd473a4b21d477592b6",
+      "footer_bytes": 2024,
+      "schema": {
+        "user_id": "uint32",
+        "item_id": "uint32",
+        "place": "uint8",
+        "platform": "uint8",
+        "agent": "uint8",
+        "timespent": "uint8",
+        "like": "bool",
+        "dislike": "bool",
+        "share": "bool",
+        "bookmark": "bool",
+        "click_on_author": "bool",
+        "open_comments": "bool"
+      },
+      "rows": 164151,
+      "row_groups": 1,
+      "split": "train",
+      "week": 24,
+      "decoded_rows": 164151
+    },
+    {
+      "path": "subsamples/ur0.01_ir0.01/validation/week_25.parquet",
+      "bytes": 1072155,
+      "sha256": "73ebe28c42cbe9c457d77d25a475e3e2b355f200ef877140a9d3918206ac2570",
+      "footer_bytes": 2062,
+      "schema": {
+        "user_id": "uint32",
+        "item_id": "uint32",
+        "place": "uint8",
+        "platform": "uint8",
+        "agent": "uint8",
+        "timespent": "uint8",
+        "like": "bool",
+        "dislike": "bool",
+        "share": "bool",
+        "bookmark": "bool",
+        "click_on_author": "bool",
+        "open_comments": "bool"
+      },
+      "rows": 170111,
+      "row_groups": 1,
+      "split": "validation",
+      "week": 25,
+      "decoded_rows": 170111
+    },
+    {
+      "path": "subsamples/ur0.01_ir0.01/test/week_26.parquet",
+      "bytes": 976229,
+      "sha256": "b59dc3594fbbbef1a556bb503ad7eff8f268ca3298e9093ddc18cf01bede3cff",
+      "footer_bytes": 2024,
+      "schema": {
+        "user_id": "uint32",
+        "item_id": "uint32",
+        "place": "uint8",
+        "platform": "uint8",
+        "agent": "uint8",
+        "timespent": "uint8",
+        "like": "bool",
+        "dislike": "bool",
+        "share": "bool",
+        "bookmark": "bool",
+        "click_on_author": "bool",
+        "open_comments": "bool"
+      },
+      "rows": 154461,
+      "row_groups": 1,
+      "split": "test",
+      "week": 26,
+      "decoded_rows": 154461
+    },
+    {
+      "path": "metadata/items_metadata.parquet",
+      "bytes": 155747843,
+      "sha256": "607ffd09d3fb6627f7eec07ed53583d45c47263a2e6538e4deee66cd8a22e51e",
+      "footer_bytes": 26342,
+      "schema": {
+        "item_id": "uint32",
+        "author_id": "uint32",
+        "duration": "uint8",
+        "train_interactions_rank": "uint32"
+      },
+      "rows": 19627601,
+      "row_groups": 74
+    },
+    {
+      "path": "metadata/users_metadata.parquet",
+      "bytes": 72526148,
+      "sha256": "51fa9528f71bb0da947311d7baa4727d325285a3e748b54816477b82492aff20",
+      "footer_bytes": 15625,
+      "schema": {
+        "user_id": "uint32",
+        "age": "uint8",
+        "gender": "uint8",
+        "geo": "uint8",
+        "train_interactions_rank": "uint32"
+      },
+      "rows": 10000000,
+      "row_groups": 38
+    }
+  ],
+  "total_bytes": 254113951,
+  "interactions": {
+    "rows": 4044900,
+    "unique_users": 90178,
+    "unique_items": 125018,
+    "train_users": 89371,
+    "train_items": 120415,
+    "unique_user_item_pairs": 4044900,
+    "duplicate_pair_rows": 0,
+    "counts": {
+      "timespent_255": 3454,
+      "effective_gt_3": 2906918,
+      "train_rows": 3720328,
+      "validation_rows": 170111,
+      "test_rows": 154461
+    },
+    "ranges": {
+      "user_id": {
+        "min": 59,
+        "max": 5108100
+      },
+      "item_id": {
+        "min": 62,
+        "max": 6095246
+      },
+      "timespent": {
+        "min": 1,
+        "max": 255
+      },
+      "place": {
+        "min": 0,
+        "max": 23
+      },
+      "platform": {
+        "min": 0,
+        "max": 10
+      },
+      "agent": {
+        "min": 0,
+        "max": 24
+      }
+    },
+    "null_counts": {
+      "user_id": 0,
+      "item_id": 0,
+      "place": 0,
+      "platform": 0,
+      "agent": 0,
+      "timespent": 0,
+      "like": 0,
+      "dislike": 0,
+      "share": 0,
+      "bookmark": 0,
+      "click_on_author": 0,
+      "open_comments": 0
+    },
+    "feedback": {
+      "like": {
+        "positive": 114938,
+        "known": 4044900,
+        "unknown": 0
+      },
+      "dislike": {
+        "positive": 1205,
+        "known": 4044900,
+        "unknown": 0
+      },
+      "share": {
+        "positive": 25524,
+        "known": 4044900,
+        "unknown": 0
+      },
+      "bookmark": {
+        "positive": 4375,
+        "known": 4044900,
+        "unknown": 0
+      },
+      "click_on_author": {
+        "positive": 8284,
+        "known": 4044900,
+        "unknown": 0
+      },
+      "open_comments": {
+        "positive": 48131,
+        "known": 4044900,
+        "unknown": 0
+      }
+    }
+  },
+  "metadata": {
+    "items": {
+      "rows": 19627601,
+      "unique_primary_keys": 19627601,
+      "duplicate_primary_keys": 0,
+      "referenced_ids": 125018,
+      "matched_ids": 125018,
+      "missing_referenced_ids": 0,
+      "null_counts": {
+        "item_id": 0,
+        "author_id": 0,
+        "duration": 0,
+        "train_interactions_rank": 0
+      },
+      "ranges": {
+        "item_id": {
+          "min": 38,
+          "max": 608066952
+        },
+        "author_id": {
+          "min": 558,
+          "max": 1278886
+        },
+        "duration": {
+          "min": 5,
+          "max": 180
+        },
+        "train_interactions_rank": {
+          "min": 0,
+          "max": 19627600
+        }
+      },
+      "counts": {
+        "duration_zero_items": 0,
+        "duration_255_items": 0,
+        "referenced_duration_zero_items": 0,
+        "referenced_duration_255_items": 0
+      }
+    },
+    "users": {
+      "rows": 10000000,
+      "unique_primary_keys": 10000000,
+      "duplicate_primary_keys": 0,
+      "referenced_ids": 90178,
+      "matched_ids": 90178,
+      "missing_referenced_ids": 0,
+      "null_counts": {
+        "user_id": 0,
+        "age": 0,
+        "gender": 0,
+        "geo": 0,
+        "train_interactions_rank": 0
+      },
+      "ranges": {
+        "user_id": {
+          "min": 59,
+          "max": 510119695
+        },
+        "age": {
+          "min": 18,
+          "max": 70
+        },
+        "gender": {
+          "min": 1,
+          "max": 2
+        },
+        "geo": {
+          "min": 0,
+          "max": 79
+        },
+        "train_interactions_rank": {
+          "min": 0,
+          "max": 9999999
+        }
+      },
+      "counts": {
+        "age_outside_declared_18_70": 0
+      }
+    }
+  },
+  "joined_duration": {
+    "rows": 4044900,
+    "missing_duration_rows": 0,
+    "zero_duration_rows": 0,
+    "positive_duration_rows": 4044900,
+    "watch_exceeds_duration_rows": 712035,
+    "duration_255_rows": 0
+  },
+  "source_bytes_unchanged": true,
+  "issues": [],
+  "seconds": 72.054,
+  "runtime": {
+    "python": "3.14.0",
+    "pyarrow": "26.0.1",
+    "batch_rows": 65536,
+    "per_identity_bitmap_max_bytes": 134217728,
+    "pair_index": "temporary SQLite exact primary key"
+  },
+  "verifier_sha256": "7febd38da53c01cd10d204e171bb0f17a69d78bab56f6cd5932eebaec3dbd5f7",
+  "source_content_fingerprint": "7f9f5ebbae6362e72a59f6690fa12b0cb2471e7c54f78fa2b46dcb78820fbbb5",
+  "limitations": [
+    "Official byte equality does not certify unbiased feedback or independently observed platform truth.",
+    "No exact timestamps are provided; only official week/file/row ordering can be preserved.",
+    "255-second uint8 boundary is reported; it is not automatically interpreted as an exact uncensored duration.",
+    "No application database, model fitting, recommendation inference or source file modification was performed."
+  ]
+}

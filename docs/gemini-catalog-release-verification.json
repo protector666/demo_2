@@ -1,0 +1,187 @@
+{
+  "schema": "gemini-catalog-release-verification-v1",
+  "status": "passed",
+  "version": "1.10.0",
+  "checked_at": "2026-11-16T13:17:02.626925+00:00",
+  "baseline": {
+    "sha256": "9fdfffdc2c4cfbcf4871fc299dbfaae7b27acc24e50efb3b47665d3914a40e5c",
+    "files": 399,
+    "bytes": 332588147
+  },
+  "changes": [
+    "source bundle roles and dictionary discrepancies",
+    "full recovered-row taxonomy audit",
+    "read-only metadata freshness and three-hash active-version lineage",
+    "searchable field dictionary",
+    "direct JSON attachment download"
+  ],
+  "counts": {
+    "expanded_rows_audited": 4083546,
+    "taxonomy_rows": 826,
+    "category_ids": 820,
+    "english_translation_conflicts": 6,
+    "active_events": 94386,
+    "active_users": 1000,
+    "active_items": 53809
+  },
+  "validation": {
+    "backend_passed": 234,
+    "backend_posix_skipped": 1,
+    "final_download_targeted_passed": 7,
+    "frontend_passed": 72,
+    "scripts_passed": 41,
+    "launcher_checks": 17,
+    "stop_checks": 12,
+    "frontend_build": "passed",
+    "sqlite_live_checks": 19,
+    "sqlite_offline_checks": 3,
+    "mysql_api_checks": 13,
+    "mysql_read_only": "passed",
+    "desktop_and_mobile": "passed",
+    "actual_download": "passed"
+  },
+  "preserved": {
+    "immutable_files": 93,
+    "experiments": 25,
+    "studies": 5,
+    "dataset_versions": 3,
+    "jobs": 1,
+    "sqlite_tables": {
+      "dataset_info": {
+        "rows": 2,
+        "sha256": "79eabe7bef23329f25ca14d3034ea7032d97ed86f813e9cb4a202255f6399105"
+      },
+      "behavior_log": {
+        "rows": 137544,
+        "sha256": "078d9e0975c40988c164489cf65904a6ec5074e8bd49b3a0a7a885cbfd84e667"
+      },
+      "model_experiment": {
+        "rows": 25,
+        "sha256": "a779f05fbeffc1c78b09fb2725662e8fbb8062d881f21c1244c1030bf3c55966"
+      },
+      "research_study": {
+        "rows": 5,
+        "sha256": "fa97490235c7eff96bdb2424d3519ce5e79c90ee61fd94edfc9595d04e2874fe"
+      },
+      "dataset_version": {
+        "rows": 3,
+        "sha256": "aa40a01581e753a474ac73aee7c3b36793aa041eb1c9f191df58a8f2efde87d6"
+      },
+      "experiment_job": {
+        "rows": 1,
+        "sha256": "b9845e142e6bdd6f1aec627b8677d9148085ee0d6e7bdabc48968c32cecc8555"
+      },
+      "report_record": {
+        "rows": 9,
+        "sha256": "9e933e52812b03ed234913f62c2a686590d5ffd8a2c82fe0db2107f56e6108c6"
+      }
+    },
+    "mysql_tables": {
+      "dataset_info": {
+        "rows": 2,
+        "sha256": "8188e3a6f66db2b7d552cd9fe23300a8b132164619eae465c005dc1cd379e98f"
+      },
+      "behavior_log": {
+        "rows": 137544,
+        "sha256": "d57e0f626a09f8b0c66421d079aed03368354c1a98ffb651ce4f6d7ee04e1154"
+      },
+      "model_experiment": {
+        "rows": 25,
+        "sha256": "26660259ce3f6147ec05bdbdb882825c14261df1d02022b6d2dc03845e1e3ad4"
+      },
+      "research_study": {
+        "rows": 5,
+        "sha256": "9a0e6b94760e533905e94ef006c907aaa61b66a5f873cc6b14b356b8436acd97"
+      },
+      "dataset_version": {
+        "rows": 3,
+        "sha256": "7fb5e6f6e98b23d4ff4c844490b75278570b5a07eb9a4f143d378c470bce4932"
+      },
+      "experiment_job": {
+        "rows": 1,
+        "sha256": "04cde204fbc99c6a4b501bb3b75ba3b31ef3b5251a337a1f3d0f883ca2d0e918"
+      },
+      "report_record": {
+        "rows": 11,
+        "sha256": "d1827c74c04b5b5734f70bb3b97501fb5e238032f8f56566561571a72ff4b696"
+      }
+    },
+    "all_source_sqlite_tables_unchanged": true,
+    "all_mysql_tables_unchanged": true,
+    "mysql_six_business_tables_match_sqlite": true
+  },
+  "new_imports": 0,
+  "new_training_runs": 0,
+  "new_ranking_inference_runs": 0,
+  "services": {
+    "8000": {
+      "status": "ok",
+      "database": "sqlite",
+      "database_name": "pulselens.db",
+      "version": "1.10.0",
+      "capabilities": [
+        "source_quality",
+        "immutable_versions",
+        "complete_user_cohort",
+        "full_event_schema",
+        "unified_evaluation",
+        "experiment_jobs",
+        "paired_bootstrap",
+        "fixed_target_ablation",
+        "matched_positive_pairs",
+        "diversity_reranking",
+        "subgroup_robustness_report",
+        "mysql_double_precision",
+        "official_vk_cohort",
+        "week_filters",
+        "official_vk_benchmark",
+        "gemini_source_catalog"
+      ],
+      "service": "pulselens",
+      "process_id": 40920,
+      "instance_id": "d38357e1843547eaaa24d6e8ebb95a93"
+    },
+    "8011": {
+      "status": "ok",
+      "database": "mysql",
+      "database_name": "pulselens_verify",
+      "version": "1.10.0",
+      "capabilities": [
+        "source_quality",
+        "immutable_versions",
+        "complete_user_cohort",
+        "full_event_schema",
+        "unified_evaluation",
+        "experiment_jobs",
+        "paired_bootstrap",
+        "fixed_target_ablation",
+        "matched_positive_pairs",
+        "diversity_reranking",
+        "subgroup_robustness_report",
+        "mysql_double_precision",
+        "official_vk_cohort",
+        "week_filters",
+        "official_vk_benchmark",
+        "gemini_source_catalog"
+      ],
+      "service": "pulselens",
+      "process_id": 23068,
+      "instance_id": "2927800f7aab4deabcb8715f8a31ba6b"
+    }
+  },
+  "evidence_sha256": {
+    "docs/gemini-source-catalog.json": "ccb77950644c06a282458145122546f5d69d5d750fbcadcb7304a6aef4a8d367",
+    "docs/gemini-catalog-independent-verification.json": "17466729010b74efcff4a71d95787063b3af27c88fc499f1d154427f5bf3d95d",
+    "docs/gemini-catalog-browser-verification.json": "3d6fcf695792b2596fbbfe407157e1c18d3d5becdb36f32f807fe224793bdb73",
+    "docs/gemini-catalog-download-verification.json": "f5741088510184723f0d797c55cf592f9f5b2b673591bc6a20b8e7ad4c5e9ffa",
+    ".runtime/gemini-catalog-acceptance-live.json": "7be05bf8c385129b0c46c57d586a32fa7591e8475185d0cc0c32874d67325e21",
+    ".runtime/gemini-catalog-acceptance-offline.json": "8b45cee77bf4756936d60c40f81c8f8829ffcc62730277758f9380cebdfa0355",
+    ".runtime/mysql-reports/gemini-catalog-1.10.json": "e30e4e4b089dc88236310288df497b7124c0dedce4d2beec16d196c59e00e474"
+  },
+  "limitations": [
+    "Local byte/structure verification does not establish upstream truth.",
+    "Runtime freshness is metadata_only; SHA256 values describe audit-time bytes.",
+    "Taxonomy coverage uses recovered expanded rows, not independent exposures or platform population.",
+    "CTR, automatic translation repair, full online import, Parquet warehouse and new model experiments were not added."
+  ]
+}

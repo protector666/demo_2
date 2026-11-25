@@ -1,0 +1,76 @@
+import { reactive, computed, ref, watch } from 'vue'
+import { request, queryString } from './api'
+import { KUAIRAND_DATASET } from './quality'
+import { readWorkspaceRoute, workspaceHref } from './workspace-route'
+
+export const state = reactive({
+  ...readWorkspaceRoute(location.hash),
+  start: '', end: '', week: '', category: '', exposurePolicy: '', threshold: 0.9,
+  dark: localStorage.getItem('pulselens-dark') === 'true', presentation: false,
+  revision: 0, datasets: [], metadata_loading:false, metadata_error:'', metric: null, toast: '',
+})
+function syncWorkspaceRoute() {
+  const route = readWorkspaceRoute(location.hash)
+  if (route.dataset !== state.dataset) resetFilters()
+  Object.assign(state, route)
+}
+window.addEventListener('hashchange', syncWorkspaceRoute)
+
+export function navigateWorkspace(page, dataset = state.dataset) {
+  if (page === state.page && dataset === state.dataset) return
+  location.hash = workspaceHref(page, dataset)
+  syncWorkspaceRoute()
+}
+watch(() => state.dark, dark => localStorage.setItem('pulselens-dark', String(dark)))
+export const selectedDataset = computed(() => state.datasets.find(x => x.id === state.dataset))
+export function resetFilters() {
+  Object.assign(state, {start:'', end:'', week:'', category:'', exposurePolicy:''})
+}
+export function params(extra = {}) {
+  const weekly=state.dataset==='vk_lsvd'
+  return {
+    dataset_id:state.dataset,
+    start:weekly?'':state.start,
+    end:weekly?'':state.end,
+    week:weekly?state.week:'',
+    category:state.category,
+    exposure_policy:state.dataset===KUAIRAND_DATASET?state.exposurePolicy:'',
+    completion_threshold:state.threshold,
+    ...extra,
+  }
+}
+export async function refreshDatasets() {
+  state.metadata_loading=true;state.metadata_error=''
+  try{state.datasets = await request('/datasets')}
+  catch(error){state.metadata_error=error.message;throw error}
+  finally{state.metadata_loading=false}
+}
+export function notify(text) {state.toast = text; setTimeout(() => {if(state.toast === text) state.toast = ''}, 5000)}
+export async function refreshAll() {await refreshDatasets();state.revision += 1}
+export function useQuery(path, extra = () => ({}), useFilters = true) {
+  const data = ref(null), loading = ref(false), error = ref('')
+  let sequence = 0
+  async function reload() {
+    const current = ++sequence
+    loading.value = true; error.value = ''
+    try {
+      const value = await request(`${typeof path==='function'?path():path}?${queryString(useFilters ? params(extra()) : extra())}`)
+      if(current === sequence) data.value = value
+    } catch(e) {if(current === sequence) {error.value = e.message; data.value = null}}
+    finally {if(current === sequence) loading.value = false}
+  }
+  watch(() => JSON.stringify([typeof path==='function'?path():path,useFilters ? params(extra()) : extra(), state.revision]), reload, {immediate:true})
+  return {data, loading, error, reload}
+}
+export async function download(kind, format = 'xlsx') {
+  const dataset=state.dataset, exportParams=params({kind,format})
+  try {
+    const response = await fetch(`/api/reports/export?${queryString(exportParams)}`)
+    if(!response.ok) {const error = await response.json().catch(() => ({})); throw new Error(error.detail || '导出失败')}
+    const blob = await response.blob()
+    const url = URL.createObjectURL(blob)
+    const a = document.createElement('a'); a.href = url; a.download = `PulseLens_${dataset}_${kind}.${format}`; a.click()
+    setTimeout(() => URL.revokeObjectURL(url),1000)
+    notify('报表已导出，包含导出时的筛选条件'); state.revision += 1
+  } catch(e) {notify(e.message)}
+}

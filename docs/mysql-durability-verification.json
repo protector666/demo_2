@@ -1,0 +1,144 @@
+{
+  "status": "passed",
+  "before": {
+    "status": "running",
+    "host": "127.0.0.1",
+    "port": 3337,
+    "datadir": "E:\\codex\\短视频系统2.0\\demo_2\\.runtime\\mysql-local\\data",
+    "databases": [
+      "pulselens_verify",
+      "pulselens_restored",
+      "pulselens_rollback"
+    ],
+    "server_uuid": "ea2e2bde-e0d5-11f1-98f5-02509f2415fb",
+    "service_registered": false,
+    "installed_mysql84_service_untouched": true,
+    "path_alias": "C:\\Users\\26766\\.codex\\visualizations\\2026\\11\\12\\01a1d028-08a8-7781-96ed-03045afa8c91\\pulselens-mysql-local",
+    "version": "8.4.11",
+    "bind_address": "127.0.0.1",
+    "process_id": 56408,
+    "supervisor_process_id": 58968,
+    "process_started_at": "2026-11-15T09:30:57.0633990Z"
+  },
+  "after": {
+    "status": "running",
+    "host": "127.0.0.1",
+    "port": 3337,
+    "datadir": "E:\\codex\\短视频系统2.0\\demo_2\\.runtime\\mysql-local\\data",
+    "databases": [
+      "pulselens_verify",
+      "pulselens_restored",
+      "pulselens_rollback"
+    ],
+    "server_uuid": "ea2e2bde-e0d5-11f1-98f5-02509f2415fb",
+    "service_registered": false,
+    "installed_mysql84_service_untouched": true,
+    "path_alias": "C:\\Users\\26766\\.codex\\visualizations\\2026\\11\\12\\01a1d028-08a8-7781-96ed-03045afa8c91\\pulselens-mysql-local",
+    "version": "8.4.11",
+    "bind_address": "127.0.0.1",
+    "process_id": 49252,
+    "supervisor_process_id": 73220,
+    "process_started_at": "2026-11-15T12:28:52.9927390Z"
+  },
+  "same_server_uuid": true,
+  "new_worker_pid": true,
+  "verify_snapshot_unchanged": {
+    "schema": "pulselens-semantic-snapshot-v1",
+    "tables": {
+      "dataset_info": {
+        "rows": 2,
+        "sha256": "5503b5355a4b41423cfbb0740d8f33ed3d7b2cf51337b149fda53a3332f45b5f"
+      },
+      "behavior_log": {
+        "rows": 94386,
+        "sha256": "5d6929cb186a8b991eb66eb3baabb52060a633944a673edb58ea8a22e3a8cd46"
+      },
+      "model_experiment": {
+        "rows": 25,
+        "sha256": "26660259ce3f6147ec05bdbdb882825c14261df1d02022b6d2dc03845e1e3ad4"
+      },
+      "research_study": {
+        "rows": 4,
+        "sha256": "f3bd3f5bc8f488d4fb31239f5f7a55694a2172f5c17ed1eeeafa898fa7105ea7"
+      },
+      "dataset_version": {
+        "rows": 2,
+        "sha256": "25fd985a57d97a9945d44833840aa75a1fe42ebf2f3801e015f693416eca9ea6"
+      },
+      "experiment_job": {
+        "rows": 0,
+        "sha256": "adef86cafd2f3c9e0bec0990122723e792ae3350b8dfa2b009cbd8b8d5c9aa68"
+      },
+      "report_record": {
+        "rows": 11,
+        "sha256": "d1827c74c04b5b5734f70bb3b97501fb5e238032f8f56566561571a72ff4b696"
+      }
+    },
+    "sha256": "37fb18208f59f69043aa7764861d106992cfe2fddb05b4304621bf915563f474"
+  },
+  "restored_snapshot_unchanged": {
+    "schema": "pulselens-semantic-snapshot-v1",
+    "tables": {
+      "dataset_info": {
+        "rows": 2,
+        "sha256": "5503b5355a4b41423cfbb0740d8f33ed3d7b2cf51337b149fda53a3332f45b5f"
+      },
+      "behavior_log": {
+        "rows": 94386,
+        "sha256": "5d6929cb186a8b991eb66eb3baabb52060a633944a673edb58ea8a22e3a8cd46"
+      },
+      "model_experiment": {
+        "rows": 25,
+        "sha256": "26660259ce3f6147ec05bdbdb882825c14261df1d02022b6d2dc03845e1e3ad4"
+      },
+      "research_study": {
+        "rows": 4,
+        "sha256": "f3bd3f5bc8f488d4fb31239f5f7a55694a2172f5c17ed1eeeafa898fa7105ea7"
+      },
+      "dataset_version": {
+        "rows": 2,
+        "sha256": "25fd985a57d97a9945d44833840aa75a1fe42ebf2f3801e015f693416eca9ea6"
+      },
+      "experiment_job": {
+        "rows": 0,
+        "sha256": "adef86cafd2f3c9e0bec0990122723e792ae3350b8dfa2b009cbd8b8d5c9aa68"
+      },
+      "report_record": {
+        "rows": 9,
+        "sha256": "043eb31f49551680ddcb7a8d69221c93e7413eb89d6e88d5a4a8dced0adec7ae"
+      }
+    },
+    "sha256": "0fddf65b403fda57ea959c744554410f2dc80a1130a7fd0e232462f7f493aba9"
+  },
+  "sqlite_all_seven_tables_unchanged": true,
+  "mysql_app_after_restart": {
+    "status": "running",
+    "profile": "mysql",
+    "port": 8011,
+    "health": {
+      "status": "ok",
+      "database": "mysql",
+      "database_name": "pulselens_verify",
+      "version": "1.7.0",
+      "capabilities": [
+        "source_quality",
+        "immutable_versions",
+        "complete_user_cohort",
+        "full_event_schema",
+        "unified_evaluation",
+        "experiment_jobs",
+        "paired_bootstrap",
+        "fixed_target_ablation",
+        "matched_positive_pairs",
+        "diversity_reranking",
+        "subgroup_robustness_report",
+        "mysql_double_precision"
+      ],
+      "service": "pulselens",
+      "process_id": 63340,
+      "instance_id": "293f0aa717524b89ba3f878b874ebeaa"
+    }
+  },
+  "new_training_runs": 0,
+  "new_ranking_inference_runs": 0
+}

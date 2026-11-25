@@ -1,0 +1,16 @@
+{
+  "status": "passed",
+  "backup": {
+    "status": "passed",
+    "path": "E:\\codex\\短视频系统2.0\\demo_2\\.runtime\\mysql-command-backup\\snapshot.zip",
+    "sha256": "9523c8437a7083ce1a86721af1ab38950968e4986239fb205cdd84b1854c3afd",
+    "receipt": "E:\\codex\\短视频系统2.0\\demo_2\\.runtime\\mysql-command-backup\\snapshot.zip.receipt.json"
+  },
+  "backup_snapshot_matches_verified_database": true,
+  "nonempty_restore_rejected_without_changes": true,
+  "active_profile_port_change_rejected": true,
+  "active_profile_database_change_rejected": true,
+  "mysql_app_instance_and_record_unchanged": true,
+  "new_training_runs": 0,
+  "new_ranking_inference_runs": 0
+}

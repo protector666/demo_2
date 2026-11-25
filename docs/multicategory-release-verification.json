@@ -1,0 +1,287 @@
+{
+  "schema": "multicategory-release-verification-v1",
+  "status": "passed",
+  "version": "1.11.0",
+  "checked_at": "2026-11-16T15:31:44.170652+00:00",
+  "baseline": {
+    "path": "docs/release-baseline.json",
+    "sha256": "e96c2a77db310c4abc87713bc83f7c438ea1261eb4c60f36013eae1e99f31c52",
+    "files": 412,
+    "bytes": 332812306
+  },
+  "previous_release": {
+    "version": "1.10.0",
+    "path": ".runtime/release-baseline-1.10-accepted.json",
+    "sha256": "9fdfffdc2c4cfbcf4871fc299dbfaae7b27acc24e50efb3b47665d3914a40e5c"
+  },
+  "feature": {
+    "mode": "root_multi_1_over_m",
+    "events": 94386,
+    "membership_count": 95335,
+    "contribution_sum": 94386,
+    "buckets": 37,
+    "unresolved_events": 118,
+    "fully_unknown_events": 0,
+    "unknown_contribution": 59,
+    "nonroot_ids": {
+      "215": 93,
+      "541": 23,
+      "1879": 2
+    },
+    "legacy_primary_statistics_unchanged": true,
+    "read_only_exports": true,
+    "version_bound_downloads": true,
+    "unsupported_dataset": "vk_lsvd"
+  },
+  "validation": {
+    "backend_passed": 246,
+    "backend_posix_skipped": 1,
+    "new_backend_tests": 12,
+    "frontend_passed": 72,
+    "scripts_passed": 41,
+    "launcher_checks": 17,
+    "stop_checks": 12,
+    "frontend_build": "passed",
+    "mutations_caught": 2,
+    "independent_cases_per_database": 4,
+    "sqlite_live_checks": 19,
+    "sqlite_offline_checks": 3,
+    "mysql_api_checks": 13,
+    "mysql_read_only": "passed",
+    "browser": {
+      "status": "passed",
+      "desktop": {
+        "width": 1280,
+        "scrollWidth": 1265
+      },
+      "mobile": {
+        "width": 390,
+        "scrollWidth": 375,
+        "tableClientWidth": 288,
+        "tableScrollWidth": 900
+      },
+      "scenarios": [
+        "full",
+        "primary category life 5358 events",
+        "empty future date",
+        "VK unsupported",
+        "MySQL root panel",
+        "actual CSV/XLSX downloaded"
+      ],
+      "consoleErrors": []
+    },
+    "actual_downloads": {
+      "status": "passed",
+      "events": 94386,
+      "category_rows": 37,
+      "downloads": {
+        "csv": {
+          "path": "C:\\Users\\26766\\Downloads\\pulselens-root-categories.csv",
+          "bytes": 54034,
+          "sha256": "c4b7331263aa613fa9dea09859a63476a203bed544dc56f34fa8e6a0525b8abd"
+        },
+        "xlsx": {
+          "path": "C:\\Users\\26766\\Downloads\\pulselens-root-categories.xlsx",
+          "bytes": 17218,
+          "sha256": "a093722e38761e818e8e4ad6c1b4c2a6bbd89c8f3409793680cbd84f70404921"
+        }
+      }
+    }
+  },
+  "preserved": {
+    "immutable_files": 93,
+    "sqlite_tables": {
+      "dataset_info": {
+        "rows": 2,
+        "sha256": "79eabe7bef23329f25ca14d3034ea7032d97ed86f813e9cb4a202255f6399105"
+      },
+      "behavior_log": {
+        "rows": 137544,
+        "sha256": "078d9e0975c40988c164489cf65904a6ec5074e8bd49b3a0a7a885cbfd84e667"
+      },
+      "model_experiment": {
+        "rows": 25,
+        "sha256": "a779f05fbeffc1c78b09fb2725662e8fbb8062d881f21c1244c1030bf3c55966"
+      },
+      "research_study": {
+        "rows": 5,
+        "sha256": "fa97490235c7eff96bdb2424d3519ce5e79c90ee61fd94edfc9595d04e2874fe"
+      },
+      "dataset_version": {
+        "rows": 3,
+        "sha256": "aa40a01581e753a474ac73aee7c3b36793aa041eb1c9f191df58a8f2efde87d6"
+      },
+      "experiment_job": {
+        "rows": 1,
+        "sha256": "b9845e142e6bdd6f1aec627b8677d9148085ee0d6e7bdabc48968c32cecc8555"
+      },
+      "report_record": {
+        "rows": 9,
+        "sha256": "9e933e52812b03ed234913f62c2a686590d5ffd8a2c82fe0db2107f56e6108c6"
+      }
+    },
+    "mysql_tables": {
+      "dataset_info": {
+        "rows": 2,
+        "sha256": "8188e3a6f66db2b7d552cd9fe23300a8b132164619eae465c005dc1cd379e98f"
+      },
+      "behavior_log": {
+        "rows": 137544,
+        "sha256": "d57e0f626a09f8b0c66421d079aed03368354c1a98ffb651ce4f6d7ee04e1154"
+      },
+      "model_experiment": {
+        "rows": 25,
+        "sha256": "26660259ce3f6147ec05bdbdb882825c14261df1d02022b6d2dc03845e1e3ad4"
+      },
+      "research_study": {
+        "rows": 5,
+        "sha256": "9a0e6b94760e533905e94ef006c907aaa61b66a5f873cc6b14b356b8436acd97"
+      },
+      "dataset_version": {
+        "rows": 3,
+        "sha256": "7fb5e6f6e98b23d4ff4c844490b75278570b5a07eb9a4f143d378c470bce4932"
+      },
+      "experiment_job": {
+        "rows": 1,
+        "sha256": "04cde204fbc99c6a4b501bb3b75ba3b31ef3b5251a337a1f3d0f883ca2d0e918"
+      },
+      "report_record": {
+        "rows": 11,
+        "sha256": "d1827c74c04b5b5734f70bb3b97501fb5e238032f8f56566561571a72ff4b696"
+      }
+    },
+    "all_seven_unchanged_in_both_databases": true
+  },
+  "health": {
+    "8000": {
+      "status": "ok",
+      "database": "sqlite",
+      "database_name": "pulselens.db",
+      "version": "1.11.0",
+      "capabilities": [
+        "source_quality",
+        "immutable_versions",
+        "complete_user_cohort",
+        "full_event_schema",
+        "unified_evaluation",
+        "experiment_jobs",
+        "paired_bootstrap",
+        "fixed_target_ablation",
+        "matched_positive_pairs",
+        "diversity_reranking",
+        "subgroup_robustness_report",
+        "mysql_double_precision",
+        "official_vk_cohort",
+        "week_filters",
+        "official_vk_benchmark",
+        "gemini_source_catalog",
+        "root_multicategory_analysis"
+      ],
+      "service": "pulselens",
+      "process_id": 38756,
+      "instance_id": "1f046f7271d944a29234490f65db6475"
+    },
+    "8011": {
+      "status": "ok",
+      "database": "mysql",
+      "database_name": "pulselens_verify",
+      "version": "1.11.0",
+      "capabilities": [
+        "source_quality",
+        "immutable_versions",
+        "complete_user_cohort",
+        "full_event_schema",
+        "unified_evaluation",
+        "experiment_jobs",
+        "paired_bootstrap",
+        "fixed_target_ablation",
+        "matched_positive_pairs",
+        "diversity_reranking",
+        "subgroup_robustness_report",
+        "mysql_double_precision",
+        "official_vk_cohort",
+        "week_filters",
+        "official_vk_benchmark",
+        "gemini_source_catalog",
+        "root_multicategory_analysis"
+      ],
+      "service": "pulselens",
+      "process_id": 38592,
+      "instance_id": "a40f999da4c34ec48fa599e6a90e6578"
+    }
+  },
+  "evidence": [
+    {
+      "path": "docs/multicategory-guide.md",
+      "sha256": "7d4754ea080e9d0c44a003930548468b8c332599382165a600e87c3ddbebfc93"
+    },
+    {
+      "path": "docs/multicategory-review.md",
+      "sha256": "2866f4c7d105734c2d988a77fbdedcfd335ddcddcad4f9eb1980b8b525086838"
+    },
+    {
+      "path": "docs/multicategory-verification.md",
+      "sha256": "cfbd040d4ddb2993dba4690e55f931bb627e179d7a28861ed024023e4c262c64"
+    },
+    {
+      "path": "docs/multicategory-independent-sqlite.json",
+      "sha256": "9aebc578e7ddf75619f1a2ae64165629e8f3b3bcc5c0e6adde4e8ff536aae691"
+    },
+    {
+      "path": "docs/multicategory-independent-mysql.json",
+      "sha256": "d3856af8786841dd8d8f5592490c8766dda1f6b08cbb18efb175b109af9cb14b"
+    },
+    {
+      "path": "docs/multicategory-desktop.jpg",
+      "sha256": "435f0082389843a91811b7f99720087b9ceeebb3cdc47f57238783c9437f1a59"
+    },
+    {
+      "path": "docs/multicategory-mobile.jpg",
+      "sha256": "9b06ed1fabb73ebbb26b69be1221d0ae0e4529219733097453763c1be4c66356"
+    },
+    {
+      "path": ".runtime/multicategory-acceptance-live.json",
+      "sha256": "979797f96d82b65160bab6b2ee4a72f7306db10a7cf59343fff49b3d3ca0a180"
+    },
+    {
+      "path": ".runtime/multicategory-acceptance-offline.json",
+      "sha256": "dfe61c7f949f93b95aa1c93c2f082e678c4577cd5749ebd3f9c3b4adb99656ce"
+    },
+    {
+      "path": ".runtime/mysql-reports/multicategory-1.11.json",
+      "sha256": "e1fcb24d763d8fe6be8689d8eb458b0aa18006fe2978141a7e74e96274133f6b"
+    },
+    {
+      "path": ".runtime/multicategory-mutations.json",
+      "sha256": "d892f9349ebab3ee6e1077a8d6c1e6f5f718bb752eb9cdfe516426de7e6223ac"
+    },
+    {
+      "path": ".runtime/multicategory-browser.json",
+      "sha256": "4bd1a9afc827c1075bbed8d62437b05d6068dec5814cf9b9ea6d770c5df8fac6"
+    },
+    {
+      "path": ".runtime/multicategory-browser-downloads.json",
+      "sha256": "a84063054a60ede4668b8b79f4660cfa0bb4b9491bd948923f0d2642729f93c6"
+    },
+    {
+      "path": ".runtime/multicategory-preservation.json",
+      "sha256": "cac14b48c0ca77d2570f5c5f03d20e7bfe2482b197c21cd7c790baa597c542b5"
+    },
+    {
+      "path": ".runtime/multicategory-launcher.json",
+      "sha256": "a16c0412188c9ade756bca16c7e18fe7cde732e996f7dd67fc5e907de9e419b0"
+    },
+    {
+      "path": ".runtime/multicategory-stop.json",
+      "sha256": "1fce85d443984d63f2ab4e2372ab49871aaf39673e5fb1338f612eb0e5c0dde8"
+    }
+  ],
+  "new_training_runs": 0,
+  "new_ranking_inference_runs": 0,
+  "limits": [
+    "Root classification and active online cohort only; no selectable child level or full-source Parquet layer.",
+    "Unknown relations retained; source semantics and complete exposure denominator remain unverified.",
+    "No CTR, causal or stable algorithm improvement claimed."
+  ],
+  "self_excluded_from_inventory": true
+}

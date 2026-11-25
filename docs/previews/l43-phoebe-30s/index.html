@@ -1,0 +1,22 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PulseLens · 菲比查一次有效观看率</title><link rel="stylesheet" href="film.css"></head><body>
+<!-- L43 Living Screencast. LemoLab, Lemo-Opuscar, MIT (L43-LICENSE.txt). The product UI is redrawn from PulseLens 1.31.0. The character is animated pixel artwork based on the user's supplied reference. -->
+<main id="film" data-composition-id="phoebe" data-start="0" data-duration="30" data-width="1920" data-height="1080">
+<section id="set"><div id="camera"><div class="wall"></div>
+<div id="window"><div id="chrome"><span class="traffic"><i></i><i></i><i></i></span><span class="address"><span data-icon="lock"></span>127.0.0.1:8000</span><span></span></div>
+<div class="app"><aside><div class="brand"><span class="brandIcon" data-icon="pulse"></span><div><b>PulseLens</b><small>脉镜 · 推荐分析平台</small></div></div>
+<label>研究工作台</label><ul id="nav"></ul><div class="asideFoot"><span data-icon="flask"></span><strong>研究方法与证据</strong><small>统一评价口径<br>保留来源与分母</small></div></aside>
+<div class="work"><div class="topbar"><span>工作台　 ›　 <b>分析概览</b></span><div><i class="status"></i>本地研究环境 <span data-icon="moon"></span><span data-icon="expand"></span><span class="round">研</span></div></div>
+<div class="page"><div class="heading"><div><h1>分析概览</h1><p>查看当前样本的观看、互动与内容分布。</p></div><div class="btns"><span class="button"><i data-icon="refresh"></i>刷新</span><span class="button filled"><i data-icon="download"></i>导出报表</span></div></div>
+<div class="filter panel" id="filters"><span data-icon="database"></span><div id="dataset" class="control">清华 ShortVideo <i data-icon="down"></i></div><span class="dateLabel">时间</span><span class="date">年 / 月 / 日　<i data-icon="calendar"></i></span><span class="to">至</span><span class="date">年 / 月 / 日　<i data-icon="calendar"></i></span><div id="catControl" class="control"><span id="catName">全部内容分类</span><i data-icon="down"></i></div><span id="clear">清除筛选</span><span class="verification">●　重建待源文件核验</span>
+<div id="menu"></div></div>
+<div class="quality panel"><span data-icon="file"></span><div><h4>重建待源文件核验 <small>v2-94db86a7e0a9738b389eb196</small></h4><p>本地结构校验与保守重建不等于上游真值验证。</p><p>用户哈希 cohort · 1000 位用户 · seed=42 · 保留这些用户的完整观察窗口</p></div><span class="link">来源与版本　›</span></div>
+<div class="kpis panel" id="kpis"></div><div class="multi">查看根分类多标签统计</div>
+<div class="charts"><div class="panel chart"><div class="chartHead"><h3>观看表现趋势 <small>按日统计</small></h3><div class="tabs">观看率　　<span>交互量</span></div></div><p>观察有效观看与近似完播的变化</p><div class="legend">●　有效观看率　　 <span>●　近似完播率</span></div><svg id="trend" viewBox="0 0 760 144"></svg></div><div class="panel chart"><h3>用户行为结构</h3><p>从观看到互动，看见行为深度</p><div class="bars" id="bars"></div></div></div>
+</div></div></div>
+<div id="dimmer"></div><div id="drawer"><div class="drawerHead"><div><small>指标透视</small><h2>有效观看率</h2></div><span data-icon="x"></span></div><span class="tag"><i data-icon="book"></i>可追溯的计算口径</span><h4>计算公式</h4><div id="formula">COUNT(<b>watch_time &gt; 3</b>) / 有效事件数</div><h4>指标说明</h4><p>采用 PulseLens 的观看超过 3 秒口径。</p><h4>当前筛选样本</h4><div id="num" class="sample"><span>分子</span><b>2,108</b></div><div id="den" class="sample"><span>分母</span><b>2,860</b></div><h4>依赖字段</h4><code>watch_time</code></div>
+</div>
+<div id="dust"></div><canvas id="sprite" width="80" height="88"></canvas><svg id="cursor" viewBox="0 0 32 42"><path d="M3 2l24 22-12 1 5 11-5 3-5-12-7 6z" fill="#243237" stroke="white" stroke-width="2.4" stroke-linejoin="round"/></svg><div id="click"></div>
+</div><div id="chapter"><span class="chapterDot"></span><b id="index">01 / 03</b><i></i><span id="chName">选择样本</span></div><div id="caption"></div></section>
+<audio id="soundtrack" data-start="0" data-duration="30" data-track-index="2" src="mix.m4a" preload="auto"></audio>
+</main><script src="gsap.min.js"></script><script src="evidence.js"></script><script src="phoebe.js"></script><script src="film.js"></script></body></html>

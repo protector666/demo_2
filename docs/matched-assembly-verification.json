@@ -1,0 +1,11 @@
+{
+  "status": "passed",
+  "study_id": "42c575f51dc34c559f9257babea29e08",
+  "manifest_sha256": "73d05ca8fa49065373a1f028ca5d38b7f3dd90cc364ac2a4d707d633e6efedf9",
+  "excluded_qa_draft": "4d4cf45c0e9f4e07b466e98ca532f959",
+  "reason": "Stricter full summary and selection NPZ reconstruction before publication; training sources unchanged.",
+  "retraining_runs": 0,
+  "new_controls": 6,
+  "reused_targets": 6,
+  "assembly_sha256": "c4636fcd3457411b83b1b8cc09fe56328d7ee28852d2829e5459be552c1e255b"
+}

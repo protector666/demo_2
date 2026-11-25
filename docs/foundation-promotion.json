@@ -1,0 +1,12 @@
+{
+  "status": "passed",
+  "previous_version": "sample-100000-9dba3949a677726d",
+  "current_version": "v2-94db86a7e0a9738b389eb196",
+  "rows": 94386,
+  "users": 1000,
+  "items": 53809,
+  "snapshot_sha256": "b8dd294ee985bbc6e28efc109d401b20a040f13a57bae0655892666e9fe9fb3a",
+  "historical_experiments_preserved": 5,
+  "backup": "E:\\codex\\短视频系统2.0\\demo_2\\.runtime\\pre-foundation.sqlite",
+  "database": "sqlite"
+}

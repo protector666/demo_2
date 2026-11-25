@@ -1,0 +1,16 @@
+{
+  "status": "passed",
+  "study_id": "f7da01c37cdf482ab5475233b2a55ad0",
+  "manifest_sha256": "eb314c4c33ff5a66ec2fce24a619a11774811ac81efd0f618ee6ca2cfe62096f",
+  "recipe_fingerprint": "e91efa8d7180aa592e5d2c2b45fb2fcdbbbb5f479990c4e29fd3933025f671dc",
+  "dataset_version": "v2-94db86a7e0a9738b389eb196",
+  "new_model_training_runs": 0,
+  "new_ranking_inference_runs": 0,
+  "new_reports": 1,
+  "previous_experiments_preserved": 25,
+  "total_experiments": 25,
+  "previous_studies_preserved": 3,
+  "total_studies": 4,
+  "frozen_sources_unchanged": true,
+  "backup": "E:\\codex\\短视频系统2.0\\demo_2\\.runtime\\pre-robustness.sqlite"
+}

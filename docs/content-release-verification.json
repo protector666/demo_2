@@ -1,0 +1,708 @@
+{
+  "schema": "content-release-verification-v1",
+  "status": "passed",
+  "version": "1.13.0",
+  "checked_at": "2026-11-17T04:49:26.795810+00:00",
+  "baseline": {
+    "sha256": "a456472e6e15ca713c7bed4ecf755b2ba3dd2bb30516c05eb61c713fb956db35",
+    "files": 481,
+    "bytes": 698630349
+  },
+  "previous_release": {
+    "version": "1.12.0",
+    "path": ".runtime/release-baseline-1.12-accepted.json",
+    "sha256": "da6836abc6ae791631eef7c20401259c5776de088d22ddadbc956c1379e7b855"
+  },
+  "content": {
+    "version": "ct1-fde16dc20c0b1e5c0dabc545",
+    "manifest_sha256": "1cf154169c1ed9cfd37be0080c3a77a4851c5e478244b5656b280b1613519816",
+    "model": {
+      "catalog": 40624,
+      "empty_documents": 0,
+      "features": 12000,
+      "fits": 1,
+      "item_nnz": 997147,
+      "profile_nnz": 753530,
+      "zero_item_vectors": 68,
+      "zero_train_profiles": 12
+    },
+    "counts": {
+      "low_history": {
+        "candidate_items": 40624,
+        "test": {
+          "cold_item_events": 6255,
+          "duplicate_target_events": 0,
+          "evaluated_users": 518,
+          "positive_events": 9302,
+          "seen_target_events": 14,
+          "target_events": 3033,
+          "total_events": 12877
+        },
+        "train_rows": 66475,
+        "valid": {
+          "cold_item_events": 7269,
+          "duplicate_target_events": 1,
+          "evaluated_users": 541,
+          "positive_events": 10923,
+          "seen_target_events": 7,
+          "target_events": 3646,
+          "total_events": 15034
+        }
+      },
+      "warm": {
+        "candidate_items": 40624,
+        "test": {
+          "cold_item_events": 6102,
+          "cold_items": 6922,
+          "cold_user_events": 284,
+          "cold_users": 44,
+          "duplicate_target_events": 0,
+          "eligible_users": 488,
+          "evaluated_users": 488,
+          "insufficient_history_events": 114,
+          "insufficient_history_users": 23,
+          "new_user_events": 170,
+          "new_users": 21,
+          "positive_events": 9302,
+          "seen_target_events": 14,
+          "target_events": 2902,
+          "target_items": 2417,
+          "total_events": 12877,
+          "total_users": 678
+        },
+        "test_rows": 12877,
+        "train_rows": 66475,
+        "train_users": 964,
+        "valid": {
+          "cold_item_events": 7154,
+          "cold_items": 7515,
+          "cold_user_events": 208,
+          "cold_users": 49,
+          "duplicate_target_events": 1,
+          "eligible_users": 514,
+          "evaluated_users": 514,
+          "insufficient_history_events": 75,
+          "insufficient_history_users": 27,
+          "new_user_events": 133,
+          "new_users": 22,
+          "positive_events": 10923,
+          "seen_target_events": 6,
+          "target_events": 3554,
+          "target_items": 2725,
+          "total_events": 15034,
+          "total_users": 695
+        },
+        "valid_rows": 15034,
+        "warm_users": 921
+      }
+    },
+    "results": {
+      "low_history": {
+        "content": {
+          "ci95": {
+            "ndcg": [
+              0.0009965900771113931,
+              0.006122118639058398
+            ],
+            "recall": [
+              0.0011142414818885405,
+              0.0064260443120737224
+            ]
+          },
+          "coverage": 0.07022942103190233,
+          "ndcg": 0.003204794364735166,
+          "recall": 0.0034989189400954105
+        },
+        "paired": {
+          "bootstrap_samples": 1000,
+          "confidence_level": 0.95,
+          "direction": "right minus left",
+          "method": "paired percentile user bootstrap",
+          "metrics": {
+            "ndcg": {
+              "ci_lower": -0.004388364618266854,
+              "ci_upper": 0.004036937702132769,
+              "difference": -4.399706900431646e-06,
+              "interval_excludes_zero": false
+            },
+            "recall": {
+              "ci_lower": -0.007948224007047536,
+              "ci_upper": 0.004104276255011547,
+              "difference": -0.0011568082156317456,
+              "interval_excludes_zero": false
+            }
+          },
+          "paired_users": 518,
+          "protocol_fingerprint": "7166aa7258013ac17d3fbbe4a4faeed4510e0b66cf98afedbd73dcebc088ba8b",
+          "seed": 1729,
+          "split": "test",
+          "top_k": 10,
+          "warning": "用户bootstrap不涵盖训练种子、源文件缺陷或平台曝光机制的不确定性。"
+        },
+        "popularity": {
+          "ci95": {
+            "ndcg": [
+              0.0005841745434340029,
+              0.006845917794529649
+            ],
+            "recall": [
+              0.00039575289575289577,
+              0.010849662162162162
+            ]
+          },
+          "coverage": 0.00036923985821189445,
+          "ndcg": 0.003209194071635598,
+          "recall": 0.004655727155727155
+        },
+        "protocol_fingerprint": "7166aa7258013ac17d3fbbe4a4faeed4510e0b66cf98afedbd73dcebc088ba8b",
+        "targets": 3033,
+        "users": 518
+      },
+      "warm": {
+        "content": {
+          "ci95": {
+            "ndcg": [
+              0.0010413842679586108,
+              0.006794741588186743
+            ],
+            "recall": [
+              0.0011270103700943865,
+              0.006928900565442272
+            ]
+          },
+          "coverage": 0.06826014178810555,
+          "ndcg": 0.003401810411747574,
+          "recall": 0.0037140164159209484
+        },
+        "paired": {
+          "bootstrap_samples": 1000,
+          "confidence_level": 0.95,
+          "direction": "right minus left",
+          "method": "paired percentile user bootstrap",
+          "metrics": {
+            "ndcg": {
+              "ci_lower": -0.0043200394210284685,
+              "ci_upper": 0.004243780171081485,
+              "difference": -4.6701806852942464e-06,
+              "interval_excludes_zero": false
+            },
+            "recall": {
+              "ci_lower": -0.007949378987092946,
+              "ci_upper": 0.0043140847219318755,
+              "difference": -0.0012279234747894345,
+              "interval_excludes_zero": false
+            }
+          },
+          "paired_users": 488,
+          "protocol_fingerprint": "690793b0b1b3dfb9140023daf3fe8fa5aaa586f53fccf341892d58a6e9ad2005",
+          "seed": 1729,
+          "split": "test",
+          "top_k": 10,
+          "warning": "用户bootstrap不涵盖训练种子、源文件缺陷或平台曝光机制的不确定性。"
+        },
+        "popularity": {
+          "ci95": {
+            "ndcg": [
+              0.0006286428978992507,
+              0.006993835246075531
+            ],
+            "recall": [
+              0.0005020491803278689,
+              0.011183743169398906
+            ]
+          },
+          "coverage": 0.00036923985821189445,
+          "ndcg": 0.0034064805924328683,
+          "recall": 0.004941939890710382
+        },
+        "protocol_fingerprint": "690793b0b1b3dfb9140023daf3fe8fa5aaa586f53fccf341892d58a6e9ad2005",
+        "targets": 2902,
+        "users": 488
+      }
+    },
+    "groups": [
+      {
+        "content": {
+          "ndcg": 0.0,
+          "recall": 0.0
+        },
+        "key": "new_user",
+        "label": "无训练曝光",
+        "paired": {
+          "bootstrap_samples": 1000,
+          "confidence_level": 0.95,
+          "direction": "right minus left",
+          "method": "paired percentile user bootstrap",
+          "metrics": {
+            "ndcg": {
+              "ci_lower": 0.0,
+              "ci_upper": 0.0,
+              "difference": 0.0,
+              "interval_excludes_zero": false
+            },
+            "recall": {
+              "ci_lower": 0.0,
+              "ci_upper": 0.0,
+              "difference": 0.0,
+              "interval_excludes_zero": false
+            }
+          },
+          "paired_users": 16,
+          "protocol_fingerprint": "7166aa7258013ac17d3fbbe4a4faeed4510e0b66cf98afedbd73dcebc088ba8b",
+          "seed": 1729,
+          "split": "test",
+          "top_k": 10,
+          "warning": "用户bootstrap不涵盖训练种子、源文件缺陷或平台曝光机制的不确定性。"
+        },
+        "popularity": {
+          "ndcg": 0.0,
+          "recall": 0.0
+        },
+        "targets": 89,
+        "users": 16,
+        "warning": "样本少于30，仅描述当前样本。",
+        "zero_profiles": 16
+      },
+      {
+        "content": {
+          "ndcg": 0.0,
+          "recall": 0.0
+        },
+        "key": "no_positive",
+        "label": "有曝光、零训练正例",
+        "paired": {
+          "bootstrap_samples": 1000,
+          "confidence_level": 0.95,
+          "direction": "right minus left",
+          "method": "paired percentile user bootstrap",
+          "metrics": {
+            "ndcg": {
+              "ci_lower": 0.0,
+              "ci_upper": 0.0,
+              "difference": 0.0,
+              "interval_excludes_zero": false
+            },
+            "recall": {
+              "ci_lower": 0.0,
+              "ci_upper": 0.0,
+              "difference": 0.0,
+              "interval_excludes_zero": false
+            }
+          },
+          "paired_users": 3,
+          "protocol_fingerprint": "7166aa7258013ac17d3fbbe4a4faeed4510e0b66cf98afedbd73dcebc088ba8b",
+          "seed": 1729,
+          "split": "test",
+          "top_k": 10,
+          "warning": "用户bootstrap不涵盖训练种子、源文件缺陷或平台曝光机制的不确定性。"
+        },
+        "popularity": {
+          "ndcg": 0.0,
+          "recall": 0.0
+        },
+        "targets": 5,
+        "users": 3,
+        "warning": "样本少于30，仅描述当前样本。",
+        "zero_profiles": 3
+      },
+      {
+        "content": {
+          "ndcg": 0.0,
+          "recall": 0.0
+        },
+        "key": "one_positive",
+        "label": "一个训练正例",
+        "paired": {
+          "bootstrap_samples": 1000,
+          "confidence_level": 0.95,
+          "direction": "right minus left",
+          "method": "paired percentile user bootstrap",
+          "metrics": {
+            "ndcg": {
+              "ci_lower": 0.0,
+              "ci_upper": 0.0,
+              "difference": 0.0,
+              "interval_excludes_zero": false
+            },
+            "recall": {
+              "ci_lower": 0.0,
+              "ci_upper": 0.0,
+              "difference": 0.0,
+              "interval_excludes_zero": false
+            }
+          },
+          "paired_users": 11,
+          "protocol_fingerprint": "7166aa7258013ac17d3fbbe4a4faeed4510e0b66cf98afedbd73dcebc088ba8b",
+          "seed": 1729,
+          "split": "test",
+          "top_k": 10,
+          "warning": "用户bootstrap不涵盖训练种子、源文件缺陷或平台曝光机制的不确定性。"
+        },
+        "popularity": {
+          "ndcg": 0.0,
+          "recall": 0.0
+        },
+        "targets": 37,
+        "users": 11,
+        "warning": "样本少于30，仅描述当前样本。",
+        "zero_profiles": 0
+      },
+      {
+        "content": {
+          "ndcg": 0.003401810411747574,
+          "recall": 0.0037140164159209484
+        },
+        "key": "warm",
+        "label": "至少两个训练正例",
+        "paired": {
+          "bootstrap_samples": 1000,
+          "confidence_level": 0.95,
+          "direction": "right minus left",
+          "method": "paired percentile user bootstrap",
+          "metrics": {
+            "ndcg": {
+              "ci_lower": -0.0043200394210284685,
+              "ci_upper": 0.004243780171081485,
+              "difference": -4.6701806852942464e-06,
+              "interval_excludes_zero": false
+            },
+            "recall": {
+              "ci_lower": -0.007949378987092946,
+              "ci_upper": 0.0043140847219318755,
+              "difference": -0.0012279234747894345,
+              "interval_excludes_zero": false
+            }
+          },
+          "paired_users": 488,
+          "protocol_fingerprint": "7166aa7258013ac17d3fbbe4a4faeed4510e0b66cf98afedbd73dcebc088ba8b",
+          "seed": 1729,
+          "split": "test",
+          "top_k": 10,
+          "warning": "用户bootstrap不涵盖训练种子、源文件缺陷或平台曝光机制的不确定性。"
+        },
+        "popularity": {
+          "ndcg": 0.0034064805924328683,
+          "recall": 0.004941939890710382
+        },
+        "targets": 2902,
+        "users": 488,
+        "warning": "探索性分组；未作多重比较校正。",
+        "zero_profiles": 0
+      }
+    ],
+    "files": 12,
+    "bytes": 34309568
+  },
+  "validation": {
+    "backend_passed": 260,
+    "backend_posix_skipped": 1,
+    "new_backend_tests": 7,
+    "frontend_passed": 72,
+    "scripts_passed": 43,
+    "frontend_build": "passed",
+    "launcher_checks": 17,
+    "stop_checks": 12,
+    "mutation_caught": {
+      "mutation": "ignore relevant/known mask in history",
+      "caught_by": "test_training_only_content_and_binary_positive_profile",
+      "pytest_exit_code": 1,
+      "production_unchanged": true,
+      "source_sha256": "02a22c49a2eaf1b68f9a4cce75eb4d7dcf3fb0ae8eeaaef8a206aad9239ac08e"
+    },
+    "independent": {
+      "schema": "content-independent-verification-v1",
+      "checked_at": "2026-11-17T04:25:59.944154+00:00",
+      "verifier_sha256": "026a09e1db501eb7a98286679918b03e604a16ae1e30a36e39a06fedf361b87f",
+      "status": "passed",
+      "version": "ct1-fde16dc20c0b1e5c0dabc545",
+      "manifest_sha256": "1cf154169c1ed9cfd37be0080c3a77a4851c5e478244b5656b280b1613519816",
+      "documents_checked": 40624,
+      "features_checked": 12000,
+      "train_profiles_checked": 964,
+      "unique_full_catalog_users": 698,
+      "ranking_rows_checked": 4122,
+      "max_vector_numeric_error": 1.1102230246251565e-16,
+      "warm_users": 488,
+      "low_history_users": 518,
+      "all_files_sha256_checked": 12,
+      "no_production_refit": true
+    },
+    "sqlite_mysql_content_parity": {
+      "status": "passed",
+      "identical_sqlite_mysql": true,
+      "version": "ct1-fde16dc20c0b1e5c0dabc545",
+      "warm_test_users": 488,
+      "low_history_test_users": 518,
+      "manifest_sha256": "1cf154169c1ed9cfd37be0080c3a77a4851c5e478244b5656b280b1613519816"
+    },
+    "browser": {
+      "status": "passed",
+      "checked_at": "2026-11-17T04:43:44.338Z",
+      "desktop": {
+        "viewport": [
+          1280,
+          800
+        ],
+        "document_width": 1265,
+        "screenshot": "docs/content-desktop.jpg",
+        "warm_users": 488,
+        "warm_targets": 2902
+      },
+      "mobile": {
+        "viewport": [
+          390,
+          844
+        ],
+        "document_width": 375,
+        "screenshot": "docs/content-mobile.jpg",
+        "low_users": 518,
+        "low_targets": 3033,
+        "contained_horizontal_tables": true
+      },
+      "low_groups": [
+        16,
+        3,
+        11,
+        488
+      ],
+      "details_cold_item_events": 6255,
+      "vk_content_panel_count": 0,
+      "mysql_panel_observed": true,
+      "report_html_observed": true,
+      "zip_link_observed": true,
+      "zip_payload_validation": ".runtime/content-download-api.json",
+      "console_errors": [],
+      "viewport_reset": true
+    },
+    "http_zip": {
+      "status": "passed",
+      "version": "ct1-fde16dc20c0b1e5c0dabc545",
+      "members": 13,
+      "bytes": 17884546,
+      "attachment": "attachment; filename=\"content-ct1-fde16dc20c0b1e5c0dabc545.zip\"",
+      "manifest_sha256": "1cf154169c1ed9cfd37be0080c3a77a4851c5e478244b5656b280b1613519816"
+    },
+    "sqlite_live_checks": 19,
+    "sqlite_offline_checks": 3,
+    "mysql_api_checks": 13
+  },
+  "preserved": {
+    "immutable_old_files": 117,
+    "legacy_files": 93,
+    "parquet_files": 24,
+    "sqlite_tables": {
+      "dataset_info": {
+        "rows": 2,
+        "sha256": "79eabe7bef23329f25ca14d3034ea7032d97ed86f813e9cb4a202255f6399105"
+      },
+      "behavior_log": {
+        "rows": 137544,
+        "sha256": "078d9e0975c40988c164489cf65904a6ec5074e8bd49b3a0a7a885cbfd84e667"
+      },
+      "model_experiment": {
+        "rows": 25,
+        "sha256": "a779f05fbeffc1c78b09fb2725662e8fbb8062d881f21c1244c1030bf3c55966"
+      },
+      "research_study": {
+        "rows": 5,
+        "sha256": "fa97490235c7eff96bdb2424d3519ce5e79c90ee61fd94edfc9595d04e2874fe"
+      },
+      "dataset_version": {
+        "rows": 3,
+        "sha256": "aa40a01581e753a474ac73aee7c3b36793aa041eb1c9f191df58a8f2efde87d6"
+      },
+      "experiment_job": {
+        "rows": 1,
+        "sha256": "b9845e142e6bdd6f1aec627b8677d9148085ee0d6e7bdabc48968c32cecc8555"
+      },
+      "report_record": {
+        "rows": 9,
+        "sha256": "9e933e52812b03ed234913f62c2a686590d5ffd8a2c82fe0db2107f56e6108c6"
+      }
+    },
+    "mysql_tables": {
+      "dataset_info": {
+        "rows": 2,
+        "sha256": "8188e3a6f66db2b7d552cd9fe23300a8b132164619eae465c005dc1cd379e98f"
+      },
+      "behavior_log": {
+        "rows": 137544,
+        "sha256": "d57e0f626a09f8b0c66421d079aed03368354c1a98ffb651ce4f6d7ee04e1154"
+      },
+      "model_experiment": {
+        "rows": 25,
+        "sha256": "26660259ce3f6147ec05bdbdb882825c14261df1d02022b6d2dc03845e1e3ad4"
+      },
+      "research_study": {
+        "rows": 5,
+        "sha256": "9a0e6b94760e533905e94ef006c907aaa61b66a5f873cc6b14b356b8436acd97"
+      },
+      "dataset_version": {
+        "rows": 3,
+        "sha256": "7fb5e6f6e98b23d4ff4c844490b75278570b5a07eb9a4f143d378c470bce4932"
+      },
+      "experiment_job": {
+        "rows": 1,
+        "sha256": "04cde204fbc99c6a4b501bb3b75ba3b31ef3b5251a337a1f3d0f883ca2d0e918"
+      },
+      "report_record": {
+        "rows": 11,
+        "sha256": "d1827c74c04b5b5734f70bb3b97501fb5e238032f8f56566561571a72ff4b696"
+      }
+    },
+    "all_seven_unchanged_in_both_databases": true,
+    "registered_model_experiments": 25,
+    "registered_studies": 5,
+    "dataset_versions": 3,
+    "jobs": 1
+  },
+  "health": {
+    "8000": {
+      "status": "ok",
+      "database": "sqlite",
+      "database_name": "pulselens.db",
+      "version": "1.13.0",
+      "capabilities": [
+        "source_quality",
+        "immutable_versions",
+        "complete_user_cohort",
+        "full_event_schema",
+        "unified_evaluation",
+        "experiment_jobs",
+        "paired_bootstrap",
+        "fixed_target_ablation",
+        "matched_positive_pairs",
+        "diversity_reranking",
+        "subgroup_robustness_report",
+        "mysql_double_precision",
+        "official_vk_cohort",
+        "week_filters",
+        "official_vk_benchmark",
+        "gemini_source_catalog",
+        "root_multicategory_analysis",
+        "full_source_parquet",
+        "content_tfidf_benchmark"
+      ],
+      "service": "pulselens",
+      "process_id": 23888,
+      "instance_id": "67e7999c12874e6692caf53273a01889"
+    },
+    "8011": {
+      "status": "ok",
+      "database": "mysql",
+      "database_name": "pulselens_verify",
+      "version": "1.13.0",
+      "capabilities": [
+        "source_quality",
+        "immutable_versions",
+        "complete_user_cohort",
+        "full_event_schema",
+        "unified_evaluation",
+        "experiment_jobs",
+        "paired_bootstrap",
+        "fixed_target_ablation",
+        "matched_positive_pairs",
+        "diversity_reranking",
+        "subgroup_robustness_report",
+        "mysql_double_precision",
+        "official_vk_cohort",
+        "week_filters",
+        "official_vk_benchmark",
+        "gemini_source_catalog",
+        "root_multicategory_analysis",
+        "full_source_parquet",
+        "content_tfidf_benchmark"
+      ],
+      "service": "pulselens",
+      "process_id": 22336,
+      "instance_id": "6d3071f0191f4e609782ebc0c099c1c0"
+    }
+  },
+  "evidence": [
+    {
+      "path": "docs/content-recipe.md",
+      "sha256": "d31f6b96b6cf7940b3da4bc5b4b4061f84e2b65e58e5d153a5a4ca0b13f64188"
+    },
+    {
+      "path": "docs/content-guide.md",
+      "sha256": "ad2fa7c754500628de8eb4a4e84f486db7e83985adf560ab1d7971cb7d3ae79d"
+    },
+    {
+      "path": "docs/content-review.md",
+      "sha256": "acd6ae89386c4cb63c14e89d8dd1aa236219fcb76f18b0d3269000bb0b1d3ed8"
+    },
+    {
+      "path": "docs/content-verification.md",
+      "sha256": "fb157eb8f4264426cfa2f55a1f9119ae70aaa8a7356ec9ff6b5a176339242eea"
+    },
+    {
+      "path": "docs/content-independent-verification.json",
+      "sha256": "6692169034c046ae491e10ef464ba22b5dfc9e34be47716664b63e7d00af4e3e"
+    },
+    {
+      "path": "docs/content-desktop.jpg",
+      "sha256": "8725ec1a7d26d3da0ee03a447de9c3f8d9eced8efa9ea8581503665430d32967"
+    },
+    {
+      "path": "docs/content-mobile.jpg",
+      "sha256": "9e099843cdff6189fa53c9fd2d06b44ead705f055fa5c1de3787fa07e49d6bf0"
+    },
+    {
+      "path": ".runtime/content-acceptance-live.json",
+      "sha256": "004a0c211d8f2aeec748bd3e25b4e9ecba0433d13fa64b574107488d6d885bd9"
+    },
+    {
+      "path": ".runtime/content-acceptance-offline.json",
+      "sha256": "638e53bd8547696efe2ae4352bfe1a5c1e044730d3e3f231c3bb9df770db3354"
+    },
+    {
+      "path": ".runtime/mysql-reports/content-1.13.json",
+      "sha256": "06d63d601d412214a30a52f33d69981c0b415bffe2254eec6797a7c4eca45cd3"
+    },
+    {
+      "path": ".runtime/content-preservation.json",
+      "sha256": "dab92dce6905f12f65e7a364492502fafe0d32f03d1131a096dda3e9576e4f45"
+    },
+    {
+      "path": ".runtime/content-mutation.json",
+      "sha256": "293c0f7c64a7c975e349c30fd681a81cdf0bf3e571fd442c64220634b3b38d1e"
+    },
+    {
+      "path": ".runtime/content-browser.json",
+      "sha256": "ebd5b0e09e403aa38a1db45d74e28885178f7b74b9adf37727b636baa5212f9d"
+    },
+    {
+      "path": ".runtime/content-api-parity.json",
+      "sha256": "f9e0d54b953cd9a0c1a35d0613796e1450727a22c5132d535de4607a039e77cc"
+    },
+    {
+      "path": ".runtime/content-download-api.json",
+      "sha256": "8ab9a375ad85428fab3687ba8d11d725eca9f46abce7f8f8e3a33935d21807b1"
+    },
+    {
+      "path": ".runtime/content-launcher.json",
+      "sha256": "920aad0d33ef968a01df765cf47b10331ad9323284d6d3ec71de38ede9ef77bc"
+    },
+    {
+      "path": ".runtime/content-stop.json",
+      "sha256": "1fce85d443984d63f2ab4e2372ab49871aaf39673e5fb1338f612eb0e5c0dde8"
+    },
+    {
+      "path": ".runtime/content-mysql-stale-record.json",
+      "sha256": "714cade405a510588f3212823512cae8d0b9223feb08b5c64bc7451f6a18a64c"
+    }
+  ],
+  "new_content_feature_fits": 1,
+  "old_model_retraining_runs": 0,
+  "new_content_full_catalog_ranking": true,
+  "new_sql_model_experiments": 0,
+  "new_sql_studies": 0,
+  "online_full_source_import": false,
+  "limits": [
+    "Fixed local 1000-user cohort; no stable content accuracy advantage over popularity observed.",
+    "Separate low-history denominator; cold videos remain excluded; degenerate intervals do not establish population equivalence.",
+    "Train-only observed text is not certified pre-exposure metadata; CTR and causal business gains not claimed.",
+    "Independent artifact directory requires separate backup in addition to the seven-table SQL backup."
+  ],
+  "self_excluded_from_inventory": true
+}

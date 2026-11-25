@@ -1,0 +1,23 @@
+# Supplement to the byte-pinned 1.31.0 .gitignore. Install in .git/info/exclude.
+.idea/
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.log
+*.sqlite
+*.sqlite3
+*.sqlite-*
+*.db
+*.db-*
+*.sql.gz
+*.sql.zip
+*.parquet
+/backups/
+/backup/
+/docs/previews/**/*.mp4
+/docs/previews/**/.hyperframes/
+/docs/showcase/*.zip
+/docs/showcase/*.html

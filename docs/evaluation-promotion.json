@@ -1,0 +1,15 @@
+{
+  "status": "passed",
+  "dataset_version": "v2-94db86a7e0a9738b389eb196",
+  "protocol_fingerprint": "690793b0b1b3dfb9140023daf3fe8fa5aaa586f53fccf341892d58a6e9ad2005",
+  "promoted_experiment_ids": [
+    "fa9f9b53b1c84f6ebcab370581244c08",
+    "2a71baa776c04afc8fb289a2c1911ef5",
+    "55283571fdef401aa394f03e187813a9",
+    "e6e28fa653d84d04ad1a5a05f4263e13",
+    "25ba8d2571ac449d9459d66e41db912a"
+  ],
+  "previous_experiments_preserved": 5,
+  "total_experiments": 10,
+  "backup": "E:\\codex\\短视频系统2.0\\demo_2\\.runtime\\pre-evaluation.sqlite"
+}

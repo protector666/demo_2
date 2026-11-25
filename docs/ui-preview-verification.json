@@ -1,0 +1,142 @@
+{
+  "schema": "ui-design-preview-verification-v1",
+  "status": "passed",
+  "checked_at": "2026-11-17T05:45:28.263475+00:00",
+  "production_version": "1.13.0",
+  "production_inventory_files": 481,
+  "production_inventory_unchanged": true,
+  "baseline_sha256": "a456472e6e15ca713c7bed4ecf755b2ba3dd2bb30516c05eb61c713fb956db35",
+  "variants": [
+    "清透工作台",
+    "深色研究台",
+    "蓝白叙事"
+  ],
+  "fragment": {
+    "path": "C:\\Users\\26766\\.codex\\visualizations\\2026\\11\\16\\01a1e4d8-dbee-7923-b5c4-519e810e867d\\pulselens-ui-directions.html",
+    "sha256": "227cdaff7eed57c3c09e7af46708b943a1d411b41f93e1a4fc90a1db5f6df389",
+    "bytes": 47617,
+    "syntax_check": "passed"
+  },
+  "browser": {
+    "status": "passed",
+    "checked_at": "2026-11-17T05:43:32.291Z",
+    "desktop_viewport": [
+      1100,
+      1050
+    ],
+    "desktop_product_width": 1054,
+    "phone_viewports": [
+      390,
+      320
+    ],
+    "width_checks": [
+      {
+        "variant": "深色研究台",
+        "viewport": 390,
+        "docScroll": 343,
+        "docWidth": 343,
+        "scroll": 343,
+        "width": 343
+      },
+      {
+        "variant": "清透工作台",
+        "viewport": 390,
+        "docScroll": 343,
+        "docWidth": 343,
+        "scroll": 343,
+        "width": 343
+      },
+      {
+        "variant": "清透工作台",
+        "viewport": 320,
+        "docScroll": 274,
+        "docWidth": 274,
+        "scroll": 274,
+        "width": 274
+      },
+      {
+        "variant": "深色研究台",
+        "viewport": 320,
+        "docScroll": 274,
+        "docWidth": 274,
+        "scroll": 274,
+        "width": 274
+      },
+      {
+        "variant": "蓝白叙事",
+        "viewport": 320,
+        "docScroll": 274,
+        "docWidth": 274,
+        "scroll": 274,
+        "width": 274
+      }
+    ],
+    "blue_390": {
+      "document_width": 343,
+      "scroll_width": 343
+    },
+    "all_protocol_switches": {
+      "warm_users": 488,
+      "warm_targets": 2902,
+      "low_users": 518,
+      "low_targets": 3033
+    },
+    "trend_switch_correct": true,
+    "summary_expansion_correct": true,
+    "carousel_three_variants": true,
+    "screenshots": [
+      "docs/ui-quiet-desktop.jpg",
+      "docs/ui-night-desktop.jpg",
+      "docs/ui-story-desktop.jpg",
+      "docs/ui-story-mobile.jpg"
+    ],
+    "console_errors": [],
+    "viewport_reset": true,
+    "temporary_tab_closed": true
+  },
+  "production_offline_checks": 3,
+  "temporary_server_stopped": true,
+  "references": [
+    "https://linear.app/now/behind-the-latest-design-refresh",
+    "https://linear.app/docs/insights",
+    "https://grafana.com/docs/grafana/latest/visualizations/dashboards/build-dashboards/best-practices/",
+    "https://www.carbondesignsystem.com/building-blocks/data-visualization/overview"
+  ],
+  "evidence": [
+    {
+      "path": "docs/ui-design-options.md",
+      "sha256": "4acab01c0631f77bcf19a0dfddec9bf29c125ae7a28346749c36a822f9aed0af"
+    },
+    {
+      "path": "docs/ui-quiet-desktop.jpg",
+      "sha256": "6e2e40f72c4440c6a7261c972a8aa4b628282bd797ebda9a111b73dc74e83716"
+    },
+    {
+      "path": "docs/ui-night-desktop.jpg",
+      "sha256": "e74d25440ef0d1ef1fc304e1d12f03d8cde8b85b03a7e6000bcdec4a09ddbdad"
+    },
+    {
+      "path": "docs/ui-story-desktop.jpg",
+      "sha256": "5c9a65810e178760bd157f83dcb6f816eac63c0b9d3d4bb8a86790657e4b410b"
+    },
+    {
+      "path": "docs/ui-story-mobile.jpg",
+      "sha256": "d6b197e93c75ba21f39d67d1508ee4f2ca0ff0d08efbf85b88653bf9f6047b9e"
+    },
+    {
+      "path": ".runtime/ui-preview/browser.json",
+      "sha256": "6a02648a9ea69fb328590e10c7cda11a5a8c1d1dc112b0076c936bc3bf47c350"
+    },
+    {
+      "path": ".runtime/ui-preview/production-integrity.json",
+      "sha256": "6690c5d31a217396b0d455345e42358b1688a7f24910458836a9aa8f734a38d3"
+    }
+  ],
+  "user_choice": "pending; no production theme selected or implemented",
+  "tool_notes": [
+    "Firecrawl unavailable; used built-in web search.",
+    "CUA full-page screenshot unsupported; normal viewport screenshots captured.",
+    "Non-focusable outer body press unsupported; used visible page margin and native Home key.",
+    "Bundled renderer --check unavailable on Windows: GBK stdout, incompatible export options, then missing python3 child; Node syntax checks and actual browser tests passed."
+  ]
+}

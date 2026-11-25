@@ -1,0 +1,741 @@
+{
+  "schema": "pulselens-mysql-verification-v1",
+  "status": "passed",
+  "version": "1.9.0",
+  "checked_at": "2026-11-16T10:08:32.535393+00:00",
+  "mode": "read_only",
+  "source_sqlite_before": {
+    "dataset_info": {
+      "rows": 2,
+      "sha256": "79eabe7bef23329f25ca14d3034ea7032d97ed86f813e9cb4a202255f6399105"
+    },
+    "behavior_log": {
+      "rows": 137544,
+      "sha256": "078d9e0975c40988c164489cf65904a6ec5074e8bd49b3a0a7a885cbfd84e667"
+    },
+    "model_experiment": {
+      "rows": 25,
+      "sha256": "a779f05fbeffc1c78b09fb2725662e8fbb8062d881f21c1244c1030bf3c55966"
+    },
+    "research_study": {
+      "rows": 5,
+      "sha256": "fa97490235c7eff96bdb2424d3519ce5e79c90ee61fd94edfc9595d04e2874fe"
+    },
+    "dataset_version": {
+      "rows": 3,
+      "sha256": "aa40a01581e753a474ac73aee7c3b36793aa041eb1c9f191df58a8f2efde87d6"
+    },
+    "experiment_job": {
+      "rows": 1,
+      "sha256": "b9845e142e6bdd6f1aec627b8677d9148085ee0d6e7bdabc48968c32cecc8555"
+    },
+    "report_record": {
+      "rows": 9,
+      "sha256": "9e933e52812b03ed234913f62c2a686590d5ffd8a2c82fe0db2107f56e6108c6"
+    }
+  },
+  "new_training_runs": 0,
+  "new_ranking_inference_runs": 0,
+  "mysql_schema": {
+    "status": "passed",
+    "dialect": "mysql",
+    "tables": {
+      "behavior_log": {
+        "engine": "innodb",
+        "charset": "utf8mb4",
+        "collation": "utf8mb4_bin",
+        "double_columns": [
+          "watch_time",
+          "duration",
+          "watch_ratio",
+          "event_time",
+          "author_fans_count",
+          "age",
+          "raw_p_hour",
+          "mod_price"
+        ],
+        "json_columns": [
+          "category_ids",
+          "category_paths",
+          "root_ids",
+          "known_fields",
+          "quality_flags",
+          "source_row_ids"
+        ]
+      },
+      "dataset_info": {
+        "engine": "innodb",
+        "charset": "utf8mb4",
+        "collation": "utf8mb4_bin",
+        "double_columns": [],
+        "json_columns": [
+          "capabilities",
+          "quality"
+        ]
+      },
+      "dataset_version": {
+        "engine": "innodb",
+        "charset": "utf8mb4",
+        "collation": "utf8mb4_bin",
+        "double_columns": [],
+        "json_columns": [
+          "manifest"
+        ]
+      },
+      "experiment_job": {
+        "engine": "innodb",
+        "charset": "utf8mb4",
+        "collation": "utf8mb4_bin",
+        "double_columns": [],
+        "json_columns": [
+          "config",
+          "logs"
+        ]
+      },
+      "model_experiment": {
+        "engine": "innodb",
+        "charset": "utf8mb4",
+        "collation": "utf8mb4_bin",
+        "double_columns": [
+          "duration_seconds"
+        ],
+        "json_columns": [
+          "config",
+          "metrics",
+          "logs"
+        ]
+      },
+      "report_record": {
+        "engine": "innodb",
+        "charset": "utf8mb4",
+        "collation": "utf8mb4_bin",
+        "double_columns": [],
+        "json_columns": []
+      },
+      "research_study": {
+        "engine": "innodb",
+        "charset": "utf8mb4",
+        "collation": "utf8mb4_bin",
+        "double_columns": [],
+        "json_columns": [
+          "summary"
+        ]
+      }
+    },
+    "extra_tables": []
+  },
+  "numeric_fidelity": {
+    "status": "passed",
+    "tables": {
+      "behavior_log": {
+        "rows": 137544,
+        "columns": [
+          "watch_time",
+          "duration",
+          "watch_ratio",
+          "event_time",
+          "author_fans_count",
+          "age",
+          "raw_p_hour",
+          "mod_price"
+        ],
+        "exact_binary64_cells": 927720,
+        "null_cells": 172632
+      },
+      "model_experiment": {
+        "rows": 25,
+        "columns": [
+          "duration_seconds"
+        ],
+        "exact_binary64_cells": 25,
+        "null_cells": 0
+      }
+    },
+    "single_precision_counterexample": {
+      "changed_event_times": 93653,
+      "max_shift_seconds": 64.0,
+      "distinct_original_times": 54883,
+      "distinct_float32_times": 4267
+    }
+  },
+  "protocol_fidelity": {
+    "status": "passed",
+    "fingerprint": "690793b0b1b3dfb9140023daf3fe8fa5aaa586f53fccf341892d58a6e9ad2005",
+    "counts": {
+      "train_rows": 66475,
+      "valid_rows": 15034,
+      "test_rows": 12877,
+      "train_users": 964,
+      "warm_users": 921,
+      "candidate_items": 40624,
+      "valid": {
+        "cold_user_events": 208,
+        "new_user_events": 133,
+        "insufficient_history_events": 75,
+        "cold_item_events": 7154,
+        "seen_target_events": 6,
+        "duplicate_target_events": 1,
+        "target_events": 3554,
+        "total_events": 15034,
+        "total_users": 695,
+        "positive_events": 10923,
+        "eligible_users": 514,
+        "evaluated_users": 514,
+        "target_items": 2725,
+        "cold_users": 49,
+        "new_users": 22,
+        "insufficient_history_users": 27,
+        "cold_items": 7515
+      },
+      "test": {
+        "cold_user_events": 284,
+        "new_user_events": 170,
+        "insufficient_history_events": 114,
+        "cold_item_events": 6102,
+        "seen_target_events": 14,
+        "duplicate_target_events": 0,
+        "target_events": 2902,
+        "total_events": 12877,
+        "total_users": 678,
+        "positive_events": 9302,
+        "eligible_users": 488,
+        "evaluated_users": 488,
+        "target_items": 2417,
+        "cold_users": 44,
+        "new_users": 21,
+        "insufficient_history_users": 23,
+        "cold_items": 6922
+      }
+    },
+    "scope": "Protocol construction only; no model fitting, ranking or bootstrap rerun."
+  },
+  "mysql_before_read_only_checks": {
+    "schema": "pulselens-semantic-snapshot-v1",
+    "tables": {
+      "dataset_info": {
+        "rows": 2,
+        "sha256": "8188e3a6f66db2b7d552cd9fe23300a8b132164619eae465c005dc1cd379e98f"
+      },
+      "behavior_log": {
+        "rows": 137544,
+        "sha256": "d57e0f626a09f8b0c66421d079aed03368354c1a98ffb651ce4f6d7ee04e1154"
+      },
+      "model_experiment": {
+        "rows": 25,
+        "sha256": "26660259ce3f6147ec05bdbdb882825c14261df1d02022b6d2dc03845e1e3ad4"
+      },
+      "research_study": {
+        "rows": 5,
+        "sha256": "9a0e6b94760e533905e94ef006c907aaa61b66a5f873cc6b14b356b8436acd97"
+      },
+      "dataset_version": {
+        "rows": 3,
+        "sha256": "7fb5e6f6e98b23d4ff4c844490b75278570b5a07eb9a4f143d378c470bce4932"
+      },
+      "experiment_job": {
+        "rows": 1,
+        "sha256": "04cde204fbc99c6a4b501bb3b75ba3b31ef3b5251a337a1f3d0f883ca2d0e918"
+      },
+      "report_record": {
+        "rows": 11,
+        "sha256": "d1827c74c04b5b5734f70bb3b97501fb5e238032f8f56566561571a72ff4b696"
+      }
+    },
+    "sha256": "e51f5245da90870af02b4d2c6e2d88bfd9fad0aba25dd4507185fc84b06e232d"
+  },
+  "source_semantic_snapshot": {
+    "schema": "pulselens-semantic-snapshot-v1",
+    "tables": {
+      "dataset_info": {
+        "rows": 2,
+        "sha256": "8188e3a6f66db2b7d552cd9fe23300a8b132164619eae465c005dc1cd379e98f"
+      },
+      "behavior_log": {
+        "rows": 137544,
+        "sha256": "d57e0f626a09f8b0c66421d079aed03368354c1a98ffb651ce4f6d7ee04e1154"
+      },
+      "model_experiment": {
+        "rows": 25,
+        "sha256": "26660259ce3f6147ec05bdbdb882825c14261df1d02022b6d2dc03845e1e3ad4"
+      },
+      "research_study": {
+        "rows": 5,
+        "sha256": "9a0e6b94760e533905e94ef006c907aaa61b66a5f873cc6b14b356b8436acd97"
+      },
+      "dataset_version": {
+        "rows": 3,
+        "sha256": "7fb5e6f6e98b23d4ff4c844490b75278570b5a07eb9a4f143d378c470bce4932"
+      },
+      "experiment_job": {
+        "rows": 1,
+        "sha256": "04cde204fbc99c6a4b501bb3b75ba3b31ef3b5251a337a1f3d0f883ca2d0e918"
+      },
+      "report_record": {
+        "rows": 9,
+        "sha256": "043eb31f49551680ddcb7a8d69221c93e7413eb89d6e88d5a4a8dced0adec7ae"
+      }
+    },
+    "sha256": "8f03c002124caab14a0c170a85b580e28557ccf141ca22d8d5665079c12e0217"
+  },
+  "api": {
+    "status": "passed",
+    "checks": [
+      {
+        "name": "dataset metadata matches SQLite",
+        "status": "passed",
+        "detail": null,
+        "seconds": 0.009
+      },
+      {
+        "name": "25 saved experiments match SQLite",
+        "status": "passed",
+        "detail": null,
+        "seconds": 0.024
+      },
+      {
+        "name": "SQL aggregates and metric availability",
+        "status": "passed",
+        "detail": {
+          "events": 94386,
+          "users": 1000,
+          "videos": 53809
+        },
+        "seconds": 3.874
+      },
+      {
+        "name": "six feedback denominators",
+        "status": "passed",
+        "detail": {
+          "actions": 6
+        },
+        "seconds": 3.612
+      },
+      {
+        "name": "pagination, category and user history",
+        "status": "passed",
+        "detail": {
+          "page_size": 2,
+          "category_filter": "passed",
+          "user_detail": "passed"
+        },
+        "seconds": 10.995
+      },
+      {
+        "name": "validation and VK availability",
+        "status": "passed",
+        "detail": {
+          "explicit_error_cases": 10,
+          "empty_rates": null,
+          "vk": {
+            "status": "ready",
+            "rows": 43158,
+            "week25_rows": 1867,
+            "non_null_precise_times": 0,
+            "categories": [],
+            "ctr_supported": false,
+            "current_experiment_protocol_supported": false
+          }
+        },
+        "seconds": 5.152
+      },
+      {
+        "name": "typed research matched-support-v1",
+        "status": "passed",
+        "detail": {
+          "id": "42c575f51dc34c559f9257babea29e08",
+          "sha256": "73d05ca8fa49065373a1f028ca5d38b7f3dd90cc364ac2a4d707d633e6efedf9"
+        },
+        "seconds": 0.449
+      },
+      {
+        "name": "typed research vk-official-benchmark-v1",
+        "status": "passed",
+        "detail": {
+          "id": "6e773d08642649328d7fd00321b93129",
+          "sha256": "8f9ea6ab6861151098ee39495ededf2436534479a00bd87ce4f95f909b37df63"
+        },
+        "seconds": 1.856
+      },
+      {
+        "name": "typed research fixed-target-ablation-v2",
+        "status": "passed",
+        "detail": {
+          "id": "e9b6ad524d3f497cad01bab1ef5253f1",
+          "sha256": "3c3f0e5d96006d2d60d5bd4624a5bd9493a23627a85e3cfbc43acf27a48406e3"
+        },
+        "seconds": 0.25
+      },
+      {
+        "name": "typed research subgroup-robustness-v1",
+        "status": "passed",
+        "detail": {
+          "id": "f7da01c37cdf482ab5475233b2a55ad0",
+          "sha256": "eb314c4c33ff5a66ec2fce24a619a11774811ac81efd0f618ee6ca2cfe62096f"
+        },
+        "seconds": 0.112
+      },
+      {
+        "name": "typed research diversity-reranking-v1",
+        "status": "passed",
+        "detail": {
+          "id": "f8cf213fb0b9480dabaf6fa2c343c79e",
+          "sha256": "866b0023b779ff8999aedcfab26c32f45ae6bb2a0245ae0f32467566b9d217ef"
+        },
+        "seconds": 0.081
+      },
+      {
+        "name": "HTML and source-bound report ZIP",
+        "status": "passed",
+        "detail": {
+          "bytes": 2423041,
+          "members": 13,
+          "checksums": 12
+        },
+        "seconds": 0.447
+      },
+      {
+        "name": "frontend served from current build",
+        "status": "passed",
+        "detail": {
+          "assets": 4
+        },
+        "seconds": 0.188
+      }
+    ],
+    "health": {
+      "status": "ok",
+      "database": "mysql",
+      "database_name": "pulselens_verify",
+      "version": "1.9.0",
+      "capabilities": [
+        "source_quality",
+        "immutable_versions",
+        "complete_user_cohort",
+        "full_event_schema",
+        "unified_evaluation",
+        "experiment_jobs",
+        "paired_bootstrap",
+        "fixed_target_ablation",
+        "matched_positive_pairs",
+        "diversity_reranking",
+        "subgroup_robustness_report",
+        "mysql_double_precision",
+        "official_vk_cohort",
+        "week_filters",
+        "official_vk_benchmark"
+      ],
+      "service": "pulselens",
+      "process_id": 36552,
+      "instance_id": "1b56b6cfb9b34273a2c692e0c0830035"
+    },
+    "requests": [
+      {
+        "path": "/api/health",
+        "status": 200,
+        "seconds": 0.031
+      },
+      {
+        "path": "/api/datasets",
+        "status": 200,
+        "seconds": 0.009
+      },
+      {
+        "path": "/api/experiments",
+        "status": 200,
+        "seconds": 0.021
+      },
+      {
+        "path": "/api/overview",
+        "status": 200,
+        "seconds": 3.859
+      },
+      {
+        "path": "/api/metrics",
+        "status": 200,
+        "seconds": 0.015
+      },
+      {
+        "path": "/api/actions",
+        "status": 200,
+        "seconds": 3.611
+      },
+      {
+        "path": "/api/behaviors?page_size=2&page=2",
+        "status": 200,
+        "seconds": 3.74
+      },
+      {
+        "path": "/api/behaviors?page_size=2&page=1",
+        "status": 200,
+        "seconds": 3.609
+      },
+      {
+        "path": "/api/users/9933",
+        "status": 200,
+        "seconds": 3.463
+      },
+      {
+        "path": "/api/behaviors?page_size=2&category=%E8%B5%84%E8%AE%AF",
+        "status": 200,
+        "seconds": 0.182
+      },
+      {
+        "path": "/api/overview?dataset_id=unknown",
+        "status": 422,
+        "seconds": 0.02
+      },
+      {
+        "path": "/api/overview?start=2022-09-22&end=2022-09-15",
+        "status": 422,
+        "seconds": 0.015
+      },
+      {
+        "path": "/api/overview?completion_threshold=2",
+        "status": 422,
+        "seconds": 0.001
+      },
+      {
+        "path": "/api/behaviors?page_size=1000",
+        "status": 422,
+        "seconds": 0.013
+      },
+      {
+        "path": "/api/users/__acceptance_missing_user__",
+        "status": 404,
+        "seconds": 3.205
+      },
+      {
+        "path": "/api/overview?category=__acceptance_missing_category__",
+        "status": 200,
+        "seconds": 0.197
+      },
+      {
+        "path": "/api/overview?dataset_id=vk_lsvd",
+        "status": 200,
+        "seconds": 1.379
+      },
+      {
+        "path": "/api/overview?dataset_id=vk_lsvd&week=25",
+        "status": 200,
+        "seconds": 0.14
+      },
+      {
+        "path": "/api/behaviors?dataset_id=vk_lsvd&week=25&page_size=2",
+        "status": 200,
+        "seconds": 0.094
+      },
+      {
+        "path": "/api/metrics?dataset_id=vk_lsvd",
+        "status": 200,
+        "seconds": 0.004
+      },
+      {
+        "path": "/api/overview?dataset_id=vk_lsvd&start=2022-09-16",
+        "status": 422,
+        "seconds": 0.022
+      },
+      {
+        "path": "/api/overview?dataset_id=vk_lsvd&start=not-a-date",
+        "status": 422,
+        "seconds": 0.014
+      },
+      {
+        "path": "/api/overview?dataset_id=vk_lsvd&week=-1",
+        "status": 422,
+        "seconds": 0.016
+      },
+      {
+        "path": "/api/overview?dataset_id=vk_lsvd&week=27",
+        "status": 422,
+        "seconds": 0.015
+      },
+      {
+        "path": "/api/overview?dataset_id=vk_lsvd&category=anything",
+        "status": 422,
+        "seconds": 0.017
+      },
+      {
+        "path": "/api/matched-studies",
+        "status": 200,
+        "seconds": 0.018
+      },
+      {
+        "path": "/api/matched-studies/42c575f51dc34c559f9257babea29e08",
+        "status": 200,
+        "seconds": 0.405
+      },
+      {
+        "path": "/api/matched-studies/6e773d08642649328d7fd00321b93129",
+        "status": 409,
+        "seconds": 0.024
+      },
+      {
+        "path": "/api/vk-benchmarks",
+        "status": 200,
+        "seconds": 0.02
+      },
+      {
+        "path": "/api/vk-benchmarks/6e773d08642649328d7fd00321b93129",
+        "status": 200,
+        "seconds": 1.811
+      },
+      {
+        "path": "/api/vk-benchmarks/42c575f51dc34c559f9257babea29e08",
+        "status": 409,
+        "seconds": 0.023
+      },
+      {
+        "path": "/api/studies",
+        "status": 200,
+        "seconds": 0.016
+      },
+      {
+        "path": "/api/studies/e9b6ad524d3f497cad01bab1ef5253f1",
+        "status": 200,
+        "seconds": 0.204
+      },
+      {
+        "path": "/api/studies/42c575f51dc34c559f9257babea29e08",
+        "status": 409,
+        "seconds": 0.027
+      },
+      {
+        "path": "/api/robustness-studies",
+        "status": 200,
+        "seconds": 0.017
+      },
+      {
+        "path": "/api/robustness-studies/f7da01c37cdf482ab5475233b2a55ad0",
+        "status": 200,
+        "seconds": 0.087
+      },
+      {
+        "path": "/api/robustness-studies/42c575f51dc34c559f9257babea29e08",
+        "status": 409,
+        "seconds": 0.003
+      },
+      {
+        "path": "/api/diversity-studies",
+        "status": 200,
+        "seconds": 0.013
+      },
+      {
+        "path": "/api/diversity-studies/f8cf213fb0b9480dabaf6fa2c343c79e",
+        "status": 200,
+        "seconds": 0.062
+      },
+      {
+        "path": "/api/diversity-studies/42c575f51dc34c559f9257babea29e08",
+        "status": 409,
+        "seconds": 0.003
+      },
+      {
+        "path": "/api/robustness-studies/f7da01c37cdf482ab5475233b2a55ad0/report",
+        "status": 200,
+        "seconds": 0.093
+      },
+      {
+        "path": "/api/robustness-studies/f7da01c37cdf482ab5475233b2a55ad0/bundle",
+        "status": 200,
+        "seconds": 0.324
+      },
+      {
+        "path": "/",
+        "status": 200,
+        "seconds": 0.107
+      },
+      {
+        "path": "/assets/index-AykAJNDH.js",
+        "status": 200,
+        "seconds": 0.019
+      },
+      {
+        "path": "/assets/vue-Vcm86PpA.js",
+        "status": 200,
+        "seconds": 0.003
+      },
+      {
+        "path": "/assets/charts-2nKZW6by.js",
+        "status": 200,
+        "seconds": 0.027
+      },
+      {
+        "path": "/assets/index-CFZQeQds.css",
+        "status": 200,
+        "seconds": 0.027
+      },
+      {
+        "path": "/api/health",
+        "status": 200,
+        "seconds": 0.014
+      }
+    ],
+    "exports": null
+  },
+  "mysql_after_checks": {
+    "schema": "pulselens-semantic-snapshot-v1",
+    "tables": {
+      "dataset_info": {
+        "rows": 2,
+        "sha256": "8188e3a6f66db2b7d552cd9fe23300a8b132164619eae465c005dc1cd379e98f"
+      },
+      "behavior_log": {
+        "rows": 137544,
+        "sha256": "d57e0f626a09f8b0c66421d079aed03368354c1a98ffb651ce4f6d7ee04e1154"
+      },
+      "model_experiment": {
+        "rows": 25,
+        "sha256": "26660259ce3f6147ec05bdbdb882825c14261df1d02022b6d2dc03845e1e3ad4"
+      },
+      "research_study": {
+        "rows": 5,
+        "sha256": "9a0e6b94760e533905e94ef006c907aaa61b66a5f873cc6b14b356b8436acd97"
+      },
+      "dataset_version": {
+        "rows": 3,
+        "sha256": "7fb5e6f6e98b23d4ff4c844490b75278570b5a07eb9a4f143d378c470bce4932"
+      },
+      "experiment_job": {
+        "rows": 1,
+        "sha256": "04cde204fbc99c6a4b501bb3b75ba3b31ef3b5251a337a1f3d0f883ca2d0e918"
+      },
+      "report_record": {
+        "rows": 11,
+        "sha256": "d1827c74c04b5b5734f70bb3b97501fb5e238032f8f56566561571a72ff4b696"
+      }
+    },
+    "sha256": "e51f5245da90870af02b4d2c6e2d88bfd9fad0aba25dd4507185fc84b06e232d"
+  },
+  "source_sqlite_after": {
+    "dataset_info": {
+      "rows": 2,
+      "sha256": "79eabe7bef23329f25ca14d3034ea7032d97ed86f813e9cb4a202255f6399105"
+    },
+    "behavior_log": {
+      "rows": 137544,
+      "sha256": "078d9e0975c40988c164489cf65904a6ec5074e8bd49b3a0a7a885cbfd84e667"
+    },
+    "model_experiment": {
+      "rows": 25,
+      "sha256": "a779f05fbeffc1c78b09fb2725662e8fbb8062d881f21c1244c1030bf3c55966"
+    },
+    "research_study": {
+      "rows": 5,
+      "sha256": "fa97490235c7eff96bdb2424d3519ce5e79c90ee61fd94edfc9595d04e2874fe"
+    },
+    "dataset_version": {
+      "rows": 3,
+      "sha256": "aa40a01581e753a474ac73aee7c3b36793aa041eb1c9f191df58a8f2efde87d6"
+    },
+    "experiment_job": {
+      "rows": 1,
+      "sha256": "b9845e142e6bdd6f1aec627b8677d9148085ee0d6e7bdabc48968c32cecc8555"
+    },
+    "report_record": {
+      "rows": 9,
+      "sha256": "9e933e52812b03ed234913f62c2a686590d5ffd8a2c82fe0db2107f56e6108c6"
+    }
+  },
+  "seconds": 67.252,
+  "verifier_sha256": "4cc91892e38e9de5bdc043076b2b41eab5d3a2568967913e18fe4adce450b7c3"
+}

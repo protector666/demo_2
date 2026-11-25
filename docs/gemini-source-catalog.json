@@ -1,0 +1,484 @@
+{
+  "schema": "gemini-source-catalog-v1",
+  "dataset_id": "shortvideo",
+  "created_at": "2026-11-16T12:53:18.519033+00:00",
+  "upstream_verified": false,
+  "inputs": {
+    "interactions": {
+      "bytes": 834754018,
+      "mtime_ns": 1724204704000000000,
+      "sha256": "eb0ff7e8c3cf3991dc6337aa7a4bef7d92ecb7fea0afa44fb1a8435708abf674"
+    },
+    "categories": {
+      "bytes": 31506,
+      "mtime_ns": 1732444482000000000,
+      "sha256": "39fcfbf0d42873facd25cbca3996e9e5d44a287d02c5530145bcf0ccd5d7d922"
+    },
+    "dictionary": {
+      "bytes": 13378,
+      "mtime_ns": 1791721627293617900,
+      "sha256": "8a266e2bb7cc2595ae62e49f36ea9250f7ddb514f6520f0763b6cdc3711caa3f"
+    },
+    "recovered": {
+      "bytes": 1422662039,
+      "mtime_ns": 1794538886209177200,
+      "sha256": "3f1b717bcd085d4fbfe53cac1772cffc0c6fd5ee01d377bad0712602bfd8efe8"
+    },
+    "recovery_manifest": {
+      "bytes": 2799,
+      "mtime_ns": 1794539024570500100,
+      "sha256": "f9f8e6eeb3feff2317bf4dbe712774e370ae2d7b88a675affabb6334d449abaa"
+    }
+  },
+  "files": [
+    {
+      "key": "interactions",
+      "name": "interaction_filtered.csv",
+      "role": "ShortVideo 行为日志",
+      "processing": "恢复、隔离后按完整用户 cohort 导入",
+      "bytes": 834754018,
+      "mtime_ns": 1724204704000000000,
+      "sha256": "eb0ff7e8c3cf3991dc6337aa7a4bef7d92ecb7fea0afa44fb1a8435708abf674"
+    },
+    {
+      "key": "categories",
+      "name": "categories_cn_en.csv",
+      "role": "分类字典",
+      "processing": "补充分类中文名称与层级，不能作为行为日志导入",
+      "bytes": 31506,
+      "mtime_ns": 1732444482000000000,
+      "sha256": "39fcfbf0d42873facd25cbca3996e9e5d44a287d02c5530145bcf0ccd5d7d922"
+    },
+    {
+      "key": "dictionary",
+      "name": "字段描述.xlsx",
+      "role": "字段说明",
+      "processing": "核对字段含义与缺失说明，不能作为行为日志导入",
+      "bytes": 13378,
+      "mtime_ns": 1791721627293617900,
+      "sha256": "8a266e2bb7cc2595ae62e49f36ea9250f7ddb514f6520f0763b6cdc3711caa3f"
+    }
+  ],
+  "recovery": {
+    "retained_expanded_rows": 4083546,
+    "provisional_event_keys": 649093,
+    "quarantined_rows": 828,
+    "users": 7054,
+    "items": 139094
+  },
+  "dictionary": {
+    "source_columns": 28,
+    "described_fields": 28,
+    "undocumented_columns": [
+      "click"
+    ],
+    "dictionary_only_fields": [
+      "effective_view"
+    ],
+    "fields": [
+      {
+        "name": "user_id",
+        "in_source": true,
+        "in_dictionary": true,
+        "description": "平台上的每一个真实用户 ID",
+        "source_type": "numeric",
+        "note": ""
+      },
+      {
+        "name": "pid",
+        "in_source": true,
+        "in_dictionary": true,
+        "description": "平台上收集的每一个视频 ID",
+        "source_type": "numeric",
+        "note": ""
+      },
+      {
+        "name": "author_id",
+        "in_source": true,
+        "in_dictionary": true,
+        "description": "视频作者的 ID",
+        "source_type": "numeric",
+        "note": ""
+      },
+      {
+        "name": "category_id",
+        "in_source": true,
+        "in_dictionary": true,
+        "description": "视频的第三层分类 ID (最细粒度分类)",
+        "source_type": "numeric",
+        "note": "说明称第三层 ID，但日志另有 category_level；实际层级以逐行核对为准。"
+      },
+      {
+        "name": "category_level",
+        "in_source": true,
+        "in_dictionary": true,
+        "description": "视频分类 ID 的层级",
+        "source_type": "numeric",
+        "note": ""
+      },
+      {
+        "name": "parent_id",
+        "in_source": true,
+        "in_dictionary": true,
+        "description": "视频的第二层分类 ID",
+        "source_type": "numeric",
+        "note": ""
+      },
+      {
+        "name": "root_id",
+        "in_source": true,
+        "in_dictionary": true,
+        "description": "视频的第一层分类 ID (最粗粒度分类)",
+        "source_type": "numeric",
+        "note": ""
+      },
+      {
+        "name": "exposed_time",
+        "in_source": true,
+        "in_dictionary": true,
+        "description": "交互发生的 Unix 时间戳",
+        "source_type": "numeric",
+        "note": ""
+      },
+      {
+        "name": "author_fans_count",
+        "in_source": true,
+        "in_dictionary": true,
+        "description": "视频作者当前的粉丝数量",
+        "source_type": "numeric",
+        "note": ""
+      },
+      {
+        "name": "watch_time",
+        "in_source": true,
+        "in_dictionary": true,
+        "description": "用户对该视频的观看时长（秒）",
+        "source_type": "numeric",
+        "note": ""
+      },
+      {
+        "name": "duration",
+        "in_source": true,
+        "in_dictionary": true,
+        "description": "该视频的总时长（秒）",
+        "source_type": "numeric",
+        "note": ""
+      },
+      {
+        "name": "cvm_like",
+        "in_source": true,
+        "in_dictionary": true,
+        "description": "用户是否对该视频进行了点赞操作",
+        "source_type": "bool",
+        "note": ""
+      },
+      {
+        "name": "click",
+        "in_source": true,
+        "in_dictionary": false,
+        "description": "字段说明未提供定义。",
+        "source_type": "未说明",
+        "note": "原始字段保留；字段说明未定义其业务含义，不能计算真实视频 CTR。"
+      },
+      {
+        "name": "comment",
+        "in_source": true,
+        "in_dictionary": true,
+        "description": "用户是否对该视频进行了评论操作",
+        "source_type": "bool",
+        "note": ""
+      },
+      {
+        "name": "follow",
+        "in_source": true,
+        "in_dictionary": true,
+        "description": "用户是否关注了该视频的作者",
+        "source_type": "bool",
+        "note": ""
+      },
+      {
+        "name": "collect",
+        "in_source": true,
+        "in_dictionary": true,
+        "description": "用户是否收藏了该视频",
+        "source_type": "bool",
+        "note": ""
+      },
+      {
+        "name": "forward",
+        "in_source": true,
+        "in_dictionary": true,
+        "description": "用户是否转发了该视频",
+        "source_type": "bool",
+        "note": ""
+      },
+      {
+        "name": "hate",
+        "in_source": true,
+        "in_dictionary": true,
+        "description": "用户是否对该视频进行了“不喜欢”操作",
+        "source_type": "bool",
+        "note": ""
+      },
+      {
+        "name": "tag_name",
+        "in_source": true,
+        "in_dictionary": true,
+        "description": "视频所包含的内容标签/关键词",
+        "source_type": "text",
+        "note": ""
+      },
+      {
+        "name": "title",
+        "in_source": true,
+        "in_dictionary": true,
+        "description": "视频的标题",
+        "source_type": "text",
+        "note": ""
+      },
+      {
+        "name": "p_hour",
+        "in_source": true,
+        "in_dictionary": true,
+        "description": "交互发生的具体小时",
+        "source_type": "numeric",
+        "note": ""
+      },
+      {
+        "name": "p_date",
+        "in_source": true,
+        "in_dictionary": true,
+        "description": "交互发生的具体日期",
+        "source_type": "numeric",
+        "note": ""
+      },
+      {
+        "name": "gender",
+        "in_source": true,
+        "in_dictionary": true,
+        "description": "用户的性别信息",
+        "source_type": "text",
+        "note": ""
+      },
+      {
+        "name": "age",
+        "in_source": true,
+        "in_dictionary": true,
+        "description": "用户的年龄信息",
+        "source_type": "numeric",
+        "note": ""
+      },
+      {
+        "name": "mod_price",
+        "in_source": true,
+        "in_dictionary": true,
+        "description": "用户使用的手机的市场价格/档位",
+        "source_type": "numeric",
+        "note": ""
+      },
+      {
+        "name": "fre_city",
+        "in_source": true,
+        "in_dictionary": true,
+        "description": "用户当前所在的城市",
+        "source_type": "text",
+        "note": ""
+      },
+      {
+        "name": "fre_community_type",
+        "in_source": true,
+        "in_dictionary": true,
+        "description": "用户居住区域的类型（如城市、郊区、乡村）",
+        "source_type": "text",
+        "note": ""
+      },
+      {
+        "name": "fre_city_level",
+        "in_source": true,
+        "in_dictionary": true,
+        "description": "用户所在城市的等级（如一线、二线、三线城市）",
+        "source_type": "text",
+        "note": ""
+      },
+      {
+        "name": "effective_view",
+        "in_source": false,
+        "in_dictionary": true,
+        "description": "用户的观看时长是否超过3秒（通常作为有效交互的判断依据）",
+        "source_type": "bool",
+        "note": "原件没有此列；项目以 watch_time > 3 秒派生有效观看，不代表点击。"
+      }
+    ]
+  },
+  "taxonomy": {
+    "rows": 826,
+    "unique_ids": 820,
+    "duplicate_ids": 6,
+    "conflicts": [
+      {
+        "category_id": "233",
+        "fields": [
+          "category_name_en"
+        ],
+        "entries": [
+          {
+            "category_level": "2",
+            "category_id": "233",
+            "category_name_cn": "宠物",
+            "parent_id": "17",
+            "root_id": "17",
+            "category_name_en": "pets"
+          },
+          {
+            "category_level": "2",
+            "category_id": "233",
+            "category_name_cn": "宠物",
+            "parent_id": "17",
+            "root_id": "17",
+            "category_name_en": "under one person"
+          }
+        ]
+      },
+      {
+        "category_id": "239",
+        "fields": [
+          "category_name_en"
+        ],
+        "entries": [
+          {
+            "category_level": "2",
+            "category_id": "239",
+            "category_name_cn": "舞蹈教学",
+            "parent_id": "1",
+            "root_id": "1",
+            "category_name_en": "Ace warrior"
+          },
+          {
+            "category_level": "2",
+            "category_id": "239",
+            "category_name_cn": "舞蹈教学",
+            "parent_id": "1",
+            "root_id": "1",
+            "category_name_en": "Dance Teaching"
+          }
+        ]
+      },
+      {
+        "category_id": "338",
+        "fields": [
+          "category_name_en"
+        ],
+        "entries": [
+          {
+            "category_level": "2",
+            "category_id": "338",
+            "category_name_cn": "实验发明",
+            "parent_id": "29",
+            "root_id": "29",
+            "category_name_en": "Experimental inventions"
+          },
+          {
+            "category_level": "2",
+            "category_id": "338",
+            "category_name_cn": "实验发明",
+            "parent_id": "29",
+            "root_id": "29",
+            "category_name_en": "Peace Elite"
+          }
+        ]
+      },
+      {
+        "category_id": "350",
+        "fields": [
+          "category_name_en"
+        ],
+        "entries": [
+          {
+            "category_level": "2",
+            "category_id": "350",
+            "category_name_cn": "鸡汤励志",
+            "parent_id": "19",
+            "root_id": "19",
+            "category_name_en": "Chicken Soup inspirational"
+          },
+          {
+            "category_level": "2",
+            "category_id": "350",
+            "category_name_cn": "鸡汤励志",
+            "parent_id": "19",
+            "root_id": "19",
+            "category_name_en": "romance"
+          }
+        ]
+      },
+      {
+        "category_id": "354",
+        "fields": [
+          "category_name_en"
+        ],
+        "entries": [
+          {
+            "category_level": "2",
+            "category_id": "354",
+            "category_name_cn": "仿妆",
+            "parent_id": "4",
+            "root_id": "4",
+            "category_name_en": "action movies"
+          },
+          {
+            "category_level": "2",
+            "category_id": "354",
+            "category_name_cn": "仿妆",
+            "parent_id": "4",
+            "root_id": "4",
+            "category_name_en": "imitation makeup"
+          }
+        ]
+      },
+      {
+        "category_id": "368",
+        "fields": [
+          "category_name_en"
+        ],
+        "entries": [
+          {
+            "category_level": "2",
+            "category_id": "368",
+            "category_name_cn": "动画",
+            "parent_id": "20",
+            "root_id": "20",
+            "category_name_en": "animation"
+          },
+          {
+            "category_level": "2",
+            "category_id": "368",
+            "category_name_cn": "动画",
+            "parent_id": "20",
+            "root_id": "20",
+            "category_name_en": "horror films"
+          }
+        ]
+      }
+    ],
+    "counts": {
+      "total_rows": 4083546,
+      "known_category_rows": 4083546,
+      "unknown_category_rows": 0,
+      "hierarchy_matching_rows": 4083546,
+      "hierarchy_mismatch_rows": 0
+    },
+    "observed_levels": {
+      "1": 1795677,
+      "2": 1291450,
+      "3": 996419
+    },
+    "unknown_ids": []
+  },
+  "limitations": [
+    "文件 SHA256 描述本次审计读取的字节，不证明上游业务真值。",
+    "分类覆盖率的分母是全量保留的展开记录，不能解释为独立曝光或用户覆盖率。",
+    "英文译名冲突保留原件，未自动选择译名或改写历史分类。",
+    "ShortVideo 与 VK-LSVD 独立处理，用户和视频 ID 不跨平台关联。",
+    "click 含义与完整曝光分母未核验，CTR 继续禁用。"
+  ]
+}

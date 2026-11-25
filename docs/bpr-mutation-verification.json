@@ -1,0 +1,7 @@
+{
+  "status": "passed",
+  "mutation": "skip training-exposure rejection in temporary copied BPR module",
+  "caught_by": "test_negative_draws_exclude_all_train_exposures_including_nonpositive",
+  "failures": 1,
+  "production_file_unchanged": true
+}

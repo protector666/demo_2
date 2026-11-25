@@ -1,0 +1,17 @@
+{
+  "pairs": 31,
+  "strategies": {
+    "object_cast_double": {
+      "text_mismatches": 0,
+      "internal_mismatches": 0
+    },
+    "object_bind_float": {
+      "text_mismatches": 0,
+      "internal_mismatches": 0
+    },
+    "object_bind_text_cast": {
+      "text_mismatches": 0,
+      "internal_mismatches": 0
+    }
+  }
+}

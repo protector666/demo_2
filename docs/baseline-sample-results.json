@@ -1,0 +1,82 @@
+[
+  {
+    "id": "66a10627a5784fe39a983b4041596b30",
+    "name": "热门推荐 · Top 10",
+    "dataset_id": "shortvideo",
+    "algorithm": "popularity",
+    "status": "completed",
+    "config": {
+      "top_k": 10,
+      "seed": 42,
+      "dataset_version": "sample-100000-9dba3949a677726d",
+      "time_cutoff": 1663730567.0,
+      "train_rows": 12801,
+      "test_rows": 3200,
+      "train_positive_rows": 9468,
+      "test_positive_rows": 2323,
+      "relevance": "watch_time > 3 seconds OR liked",
+      "exclude_seen": "all train exposures",
+      "evaluated_users": 80,
+      "eligible_users": 80,
+      "candidate_items": 10912,
+      "cold_item_events_excluded": 323,
+      "max_history_items": 50,
+      "neighbors": 50
+    },
+    "metrics": {
+      "recall": 0.025,
+      "ndcg": 0.008448970419405368,
+      "coverage": 0.0015579178885630498
+    },
+    "created_at": "2026-11-12T14:54:07.243904+00:00",
+    "duration_seconds": 0.509,
+    "protocol": "全局时间 80/20 划分；相关行为定义为 watch_time > 3 秒或 liked；训练段全部物品作为候选；排除用户训练期全部已曝光物品；每用户取测试段第一个相关且未见、训练中已出现的物品；每用户一个正例；观看结果仅用于历史相关性与标签，不作当前预测特征。",
+    "logs": [
+      "数据版本 sample-100000-9dba3949a677726d",
+      "训练 12,801 / 测试 3,200 条事件，严格时间截断 1663730567.0",
+      "评估 80 位用户；全候选 10,912 个物品；单正例 Recall 等于命中率。",
+      "最多评估 500 位用户，超限时按固定种子抽样；冷物品被排除，应与覆盖率一起解读。",
+      "指标为真实计算结果，不代表线上 CTR 提升。"
+    ]
+  },
+  {
+    "id": "94f9962342ea438fb0625796f6a65caa",
+    "name": "ItemKNN · Top 10",
+    "dataset_id": "shortvideo",
+    "algorithm": "itemknn",
+    "status": "completed",
+    "config": {
+      "top_k": 10,
+      "seed": 42,
+      "dataset_version": "sample-100000-9dba3949a677726d",
+      "time_cutoff": 1663730567.0,
+      "train_rows": 12801,
+      "test_rows": 3200,
+      "train_positive_rows": 9468,
+      "test_positive_rows": 2323,
+      "relevance": "watch_time > 3 seconds OR liked",
+      "exclude_seen": "all train exposures",
+      "evaluated_users": 80,
+      "eligible_users": 80,
+      "candidate_items": 10912,
+      "cold_item_events_excluded": 323,
+      "max_history_items": 50,
+      "neighbors": 50
+    },
+    "metrics": {
+      "recall": 0.0,
+      "ndcg": 0.0,
+      "coverage": 0.03555718475073314
+    },
+    "created_at": "2026-11-12T14:54:07.958729+00:00",
+    "duration_seconds": 0.705,
+    "protocol": "全局时间 80/20 划分；相关行为定义为 watch_time > 3 秒或 liked；训练段全部物品作为候选；排除用户训练期全部已曝光物品；每用户取测试段第一个相关且未见、训练中已出现的物品；每用户一个正例；观看结果仅用于历史相关性与标签，不作当前预测特征。",
+    "logs": [
+      "数据版本 sample-100000-9dba3949a677726d",
+      "训练 12,801 / 测试 3,200 条事件，严格时间截断 1663730567.0",
+      "评估 80 位用户；全候选 10,912 个物品；单正例 Recall 等于命中率。",
+      "最多评估 500 位用户，超限时按固定种子抽样；冷物品被排除，应与覆盖率一起解读。",
+      "指标为真实计算结果，不代表线上 CTR 提升。"
+    ]
+  }
+]

@@ -1,0 +1,12 @@
+{
+  "status": "passed",
+  "study_id": "e9b6ad524d3f497cad01bab1ef5253f1",
+  "study_sha256": "3c3f0e5d96006d2d60d5bd4624a5bd9493a23627a85e3cfbc43acf27a48406e3",
+  "dataset_version": "v2-94db86a7e0a9738b389eb196",
+  "new_experiments": 9,
+  "previous_experiments_preserved": 10,
+  "total_experiments": 19,
+  "reused_controls": 3,
+  "excluded_qa_study": "56a3c62cecad40b9829e3831bcd2f9ba",
+  "backup": "E:\\codex\\短视频系统2.0\\demo_2\\.runtime\\pre-ablation.sqlite"
+}

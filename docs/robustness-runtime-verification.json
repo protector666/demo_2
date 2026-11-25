@@ -1,0 +1,92 @@
+{
+  "status": "passed",
+  "version": "1.6.0",
+  "study_id": "f7da01c37cdf482ab5475233b2a55ad0",
+  "manifest_sha256": "eb314c4c33ff5a66ec2fce24a619a11774811ac81efd0f618ee6ca2cfe62096f",
+  "source_freeze_unchanged": true,
+  "production_experiments": 25,
+  "production_studies_by_type": {
+    "ablation": 1,
+    "matched": 1,
+    "diversity": 1,
+    "robustness": 1
+  },
+  "new_model_training_runs": 0,
+  "new_ranking_inference_runs": 0,
+  "tests": {
+    "backend_pytest": 101,
+    "research_unittest": 54,
+    "frontend_node": 53
+  },
+  "production_dependency_audit_vulnerabilities": 0,
+  "browser": {
+    "actual_zip_download_and_12_checksums": true,
+    "read_report_opened_from_actual_link": true,
+    "report_numeric_table_rows": 96,
+    "target_subset_denominator_and_user_overlap_visible": true,
+    "unknown_empty_group_null_visible": true,
+    "zero_hit_and_degenerate_interval_warnings_visible": true,
+    "keyboard_dimension_navigation": true,
+    "global_category_filter_did_not_change_saved_analysis": true,
+    "vk_empty_run_disabled": true,
+    "desktop_breakpoint": 1280,
+    "desktop_document_scroll_width": 1265,
+    "mobile_breakpoint": 390,
+    "mobile_document_scroll_width": 375,
+    "temporary_viewport_reset": true,
+    "console_errors": [],
+    "default_database_report_verified": true
+  },
+  "screenshots": {
+    "robustness-desktop.jpg": {
+      "width": 1265,
+      "height": 712,
+      "sha256": "da6f9e1164efb3c1f2f4e1e6c218a202e79e4b50203c29fd01212addaa71f93e"
+    },
+    "robustness-mobile.jpg": {
+      "width": 375,
+      "height": 811,
+      "sha256": "4f12bf071eb86a983ea9d5eef308cc31a0a0c564c5669052182f360b328a8612"
+    },
+    "robustness-report.jpg": {
+      "width": 1265,
+      "height": 791,
+      "sha256": "24dce303cea556fc3c8216f67d63839148f88df09cfcc9009630a545c675101b"
+    }
+  },
+  "managed_start_cmd": "passed",
+  "service_identity_at_check": {
+    "status": "ok",
+    "database": "sqlite",
+    "version": "1.6.0",
+    "capabilities": [
+      "source_quality",
+      "immutable_versions",
+      "complete_user_cohort",
+      "full_event_schema",
+      "unified_evaluation",
+      "experiment_jobs",
+      "paired_bootstrap",
+      "fixed_target_ablation",
+      "matched_positive_pairs",
+      "diversity_reranking",
+      "subgroup_robustness_report"
+    ],
+    "service": "pulselens",
+    "process_id": 18376,
+    "instance_id": "446cee7c6f3440df84ebf8f540ba1577"
+  },
+  "managed_stop_cmd": "passed",
+  "final_ports": [
+    {
+      "port": 8000,
+      "listening": false,
+      "method": "netstat -ano -p tcp; no matching LISTENING rows"
+    },
+    {
+      "port": 8011,
+      "listening": false,
+      "method": "netstat -ano -p tcp; no matching LISTENING rows"
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "status": "passed",
+  "members": [
+    "artifact.json",
+    "model.npz",
+    "checksums.json"
+  ],
+  "all_checksums_match": true,
+  "bytes": 5626455
+}

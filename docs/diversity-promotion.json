@@ -1,0 +1,16 @@
+{
+  "status": "passed",
+  "study_id": "f8cf213fb0b9480dabaf6fa2c343c79e",
+  "manifest_sha256": "866b0023b779ff8999aedcfab26c32f45ae6bb2a0245ae0f32467566b9d217ef",
+  "recipe_fingerprint": "8cdad0c9efe7c4a02dd2e2ca6b621af5ff2ed3e6387f193cdf3a655f1998430b",
+  "dataset_version": "v2-94db86a7e0a9738b389eb196",
+  "new_model_training_runs": 0,
+  "reused_baseline_models": 3,
+  "reranking_seed_runs": 3,
+  "previous_experiments_preserved": 25,
+  "total_experiments": 25,
+  "previous_studies_preserved": 2,
+  "total_studies": 3,
+  "training_and_reranking_sources_unchanged_since_freeze": true,
+  "backup": "E:\\codex\\短视频系统2.0\\demo_2\\.runtime\\pre-diversity.sqlite"
+}

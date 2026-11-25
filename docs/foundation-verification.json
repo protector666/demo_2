@@ -1,0 +1,49 @@
+{
+  "status": "passed",
+  "version": "v2-94db86a7e0a9738b389eb196",
+  "snapshot_sha256": "b8dd294ee985bbc6e28efc109d401b20a040f13a57bae0655892666e9fe9fb3a",
+  "rows": 94386,
+  "users": 1000,
+  "items": 53809,
+  "events_with_category_paths": 94386,
+  "source_quality": {
+    "status": "reconstructed",
+    "label": "重建待源文件核验",
+    "upstream_verified": false,
+    "detail": "本地结构校验与保守重建不等于上游真值验证。",
+    "source_sha256": "eb0ff7e8c3cf3991dc6337aa7a4bef7d92ecb7fea0afa44fb1a8435708abf674",
+    "recovery_id": "recover-physical-log-v1",
+    "quarantine_rows": 0,
+    "quarantine_events": 0,
+    "unknown_fields": [],
+    "warnings": [
+      "重建结果仍待官方源文件与生成流程核验，不能宣称已恢复上游真实日志。",
+      "仅保留经过固定前后字段验证的物理行；含分隔歧义或非法字段的行已隔离。",
+      "p_date/p_hour与曝光时间不一致仅标记并保留，字段业务语义待确认；分析日期应显式从曝光epoch派生。",
+      "恢复时保留无法证明为CSV包裹符的标题引号字面值，不按猜测删改标题。",
+      "同一复合键的不同反馈原样保留并计数；下游须执行明确的冲突隔离规则。"
+    ],
+    "reconstruction_recipe": "recover-physical-log-v1",
+    "recovery_quarantined_rows": 828,
+    "recovered_sha256": "3f1b717bcd085d4fbfe53cac1772cffc0c6fd5ee01d377bad0712602bfd8efe8",
+    "recovery_manifest_sha256": "f9f8e6eeb3feff2317bf4dbe712774e370ae2d7b88a675affabb6334d449abaa",
+    "quarantine_sha256": "15ae31640fcd732bf9d5711c2e5c09e7125c8d854618aeab9e4a9b2f08e087a6"
+  },
+  "independent_csv_kpis": {
+    "views": 94386,
+    "users": 1000,
+    "effective_rate": 0.7394952641281546,
+    "completion_rate": 0.33389485728815715,
+    "avg_watch_time": 36.92335727756235,
+    "like_rate": 0.017195346767529082
+  },
+  "checks": [
+    "immutable snapshot SHA256",
+    "independent CSV-to-API KPI agreement",
+    "known feedback denominator",
+    "full fields and JSON roundtrip",
+    "version listing",
+    "pagination",
+    "source truth remains explicitly unverified"
+  ]
+}

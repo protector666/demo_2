@@ -1,0 +1,60 @@
+{
+  "status": "passed",
+  "study_id": "f8cf213fb0b9480dabaf6fa2c343c79e",
+  "manifest_sha256": "866b0023b779ff8999aedcfab26c32f45ae6bb2a0245ae0f32467566b9d217ef",
+  "protocol_fingerprint": "690793b0b1b3dfb9140023daf3fe8fa5aaa586f53fccf341892d58a6e9ad2005",
+  "recipe_fingerprint": "8cdad0c9efe7c4a02dd2e2ca6b621af5ff2ed3e6387f193cdf3a655f1998430b",
+  "snapshot_sha256": "b8dd294ee985bbc6e28efc109d401b20a040f13a57bae0655892666e9fe9fb3a",
+  "verifier_sha256": "22d3e246cc343cff73b953d39f6756242c453eabafb2ab6ab1102cda67ca4555",
+  "assembly_source_sha256": "c7747d44aa0b2bf9f4dd5573dad65eca83d2596b3b4600232f884a8bca031c80",
+  "train_rows": 66475,
+  "saved_source_files_different_from_current_release": [
+    "backend/app/experiment_artifacts.py"
+  ],
+  "historical_source_policy": "Archived source text/SHA remains exact; current-release revisions are informational. Model, file, target, metadata, pool and metric checks are unchanged.",
+  "catalog_items": 40624,
+  "metadata_items_reconstructed": 40624,
+  "full_catalog_top100_rankings_checked": 1941,
+  "runs": [
+    {
+      "seed": 42,
+      "base_experiment_id": "55283571fdef401aa394f03e187813a9",
+      "selected_lambda": 0.2,
+      "full_catalog_users_checked": 647,
+      "validation_candidates_replayed": 5,
+      "validation_users": 514,
+      "test_users": 488
+    },
+    {
+      "seed": 7,
+      "base_experiment_id": "2a71baa776c04afc8fb289a2c1911ef5",
+      "selected_lambda": 0.5,
+      "full_catalog_users_checked": 647,
+      "validation_candidates_replayed": 5,
+      "validation_users": 514,
+      "test_users": 488
+    },
+    {
+      "seed": 2026,
+      "base_experiment_id": "fa9f9b53b1c84f6ebcab370581244c08",
+      "selected_lambda": 0.5,
+      "full_catalog_users_checked": 647,
+      "validation_candidates_replayed": 5,
+      "validation_users": 514,
+      "test_users": 488
+    }
+  ],
+  "checks": [
+    "all_file_model_source_hashes",
+    "train_only_metadata_full_archive",
+    "all_union_user_full_catalog_top100_scores",
+    "all_validation_grid_greedy_replays",
+    "baseline_valid_test_original_identity",
+    "all_per_user_accuracy_diversity_and_confidence_intervals",
+    "validation_only_constrained_selection",
+    "selected_test_only_no_test_grid",
+    "paired_intervals_seed_identity",
+    "all_aggregate_means_and_sample_standard_deviations",
+    "fixed_first_three_examples"
+  ]
+}

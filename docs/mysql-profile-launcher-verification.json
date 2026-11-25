@@ -1,0 +1,111 @@
+﻿{
+    "scope":  "isolated ownership regression",
+    "start_script_sha256":  "23b147be476114ef73e00891ab3360a79116968b0eb1df6577b1c75238049360",
+    "running_services_untouched":  true,
+    "new_processes":  0,
+    "status":  "passed",
+    "cases":  [
+                  {
+                      "outcome":  "reused",
+                      "status":  "passed",
+                      "case":  "owned_same_version",
+                      "records_unchanged":  true
+                  },
+                  {
+                      "outcome":  "rejected",
+                      "status":  "passed",
+                      "case":  "foreign_checkout",
+                      "records_unchanged":  true
+                  },
+                  {
+                      "outcome":  "rejected",
+                      "status":  "passed",
+                      "case":  "wrong_port",
+                      "records_unchanged":  true
+                  },
+                  {
+                      "outcome":  "rejected",
+                      "status":  "passed",
+                      "case":  "wrong_instance",
+                      "records_unchanged":  true
+                  },
+                  {
+                      "outcome":  "rejected",
+                      "status":  "passed",
+                      "case":  "missing_record",
+                      "records_unchanged":  true
+                  },
+                  {
+                      "outcome":  "rejected",
+                      "status":  "passed",
+                      "case":  "other_service",
+                      "records_unchanged":  true
+                  },
+                  {
+                      "outcome":  "rejected",
+                      "status":  "passed",
+                      "case":  "older_foreign_checkout",
+                      "records_unchanged":  true
+                  },
+                  {
+                      "outcome":  "rejected",
+                      "status":  "passed",
+                      "case":  "wrong_database_backend",
+                      "records_unchanged":  true
+                  },
+                  {
+                      "outcome":  "reused",
+                      "status":  "passed",
+                      "case":  "owned_mysql_profile",
+                      "records_unchanged":  true
+                  },
+                  {
+                      "outcome":  "rejected",
+                      "status":  "passed",
+                      "case":  "mysql_missing_profile_record",
+                      "records_unchanged":  true
+                  },
+                  {
+                      "outcome":  "rejected",
+                      "status":  "passed",
+                      "case":  "active_mysql_other_port",
+                      "records_unchanged":  true
+                  },
+                  {
+                      "outcome":  "rejected",
+                      "status":  "passed",
+                      "case":  "unhealthy_mysql_other_port",
+                      "records_unchanged":  true
+                  },
+                  {
+                      "outcome":  "rejected",
+                      "status":  "passed",
+                      "case":  "unhealthy_same_port",
+                      "records_unchanged":  true
+                  },
+                  {
+                      "outcome":  "rejected",
+                      "status":  "passed",
+                      "case":  "reused_pid_executable",
+                      "records_unchanged":  true
+                  },
+                  {
+                      "outcome":  "rejected",
+                      "status":  "passed",
+                      "case":  "reused_pid_started",
+                      "records_unchanged":  true
+                  },
+                  {
+                      "outcome":  "rejected",
+                      "status":  "passed",
+                      "case":  "reused_pid_other_port",
+                      "records_unchanged":  true
+                  },
+                  {
+                      "outcome":  "rejected",
+                      "status":  "passed",
+                      "case":  "wrong_profile_record",
+                      "records_unchanged":  true
+                  }
+              ]
+}

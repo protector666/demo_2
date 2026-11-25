@@ -1,0 +1,139 @@
+{
+  "status": "passed",
+  "study_id": "f7da01c37cdf482ab5475233b2a55ad0",
+  "manifest_sha256": "eb314c4c33ff5a66ec2fce24a619a11774811ac81efd0f618ee6ca2cfe62096f",
+  "source_study": {
+    "id": "f8cf213fb0b9480dabaf6fa2c343c79e",
+    "manifest_sha256": "866b0023b779ff8999aedcfab26c32f45ae6bb2a0245ae0f32467566b9d217ef",
+    "recipe_fingerprint": "8cdad0c9efe7c4a02dd2e2ca6b621af5ff2ed3e6387f193cdf3a655f1998430b"
+  },
+  "protocol_fingerprint": "690793b0b1b3dfb9140023daf3fe8fa5aaa586f53fccf341892d58a6e9ad2005",
+  "recipe_fingerprint": "e91efa8d7180aa592e5d2c2b45fb2fcdbbbb5f479990c4e29fd3933025f671dc",
+  "snapshot_sha256": "b8dd294ee985bbc6e28efc109d401b20a040f13a57bae0655892666e9fe9fb3a",
+  "verifier_sha256": "e0256e8f0aea15c838d5686a43d51b8b2800109a51a5c943c5aef86157fc5554",
+  "assembly_source_sha256": "324e58283e24e09748ebbd368dec55b9f319a637b369ff5191dd96292db047eb",
+  "saved_source_files_different_from_current_release": [
+    "backend/app/experiment_artifacts.py"
+  ],
+  "historical_source_policy": "Archived source and all data/model/file hashes remain exact; current-release changes are informational.",
+  "grouping": {
+    "metadata_sha256": "b2c4b12f84fbdf89270476f79963641982216e64bebfdd1f5a9beeaec53b69f9",
+    "train_users": 964,
+    "catalog_items": 40624,
+    "max_source_median_float_difference": 1.1368683772161603e-13,
+    "file_hash_policy": "exact; float tolerance applies only to independent decimal-parser median comparisons"
+  },
+  "groups_checked": [
+    {
+      "id": "activity_q1",
+      "users": 55,
+      "targets": 185,
+      "intervals_checked": 6,
+      "zero_hit_seed_runs": 0
+    },
+    {
+      "id": "activity_q2",
+      "users": 107,
+      "targets": 324,
+      "intervals_checked": 6,
+      "zero_hit_seed_runs": 1
+    },
+    {
+      "id": "activity_q3",
+      "users": 141,
+      "targets": 737,
+      "intervals_checked": 6,
+      "zero_hit_seed_runs": 1
+    },
+    {
+      "id": "activity_q4",
+      "users": 185,
+      "targets": 1656,
+      "intervals_checked": 6,
+      "zero_hit_seed_runs": 0
+    },
+    {
+      "id": "target_1",
+      "users": 103,
+      "targets": 103,
+      "intervals_checked": 6,
+      "zero_hit_seed_runs": 0
+    },
+    {
+      "id": "target_2_5",
+      "users": 206,
+      "targets": 662,
+      "intervals_checked": 6,
+      "zero_hit_seed_runs": 1
+    },
+    {
+      "id": "target_6_plus",
+      "users": 179,
+      "targets": 2137,
+      "intervals_checked": 6,
+      "zero_hit_seed_runs": 0
+    },
+    {
+      "id": "duration_q1",
+      "users": 223,
+      "targets": 564,
+      "intervals_checked": 6,
+      "zero_hit_seed_runs": 0
+    },
+    {
+      "id": "duration_q2",
+      "users": 276,
+      "targets": 665,
+      "intervals_checked": 6,
+      "zero_hit_seed_runs": 0
+    },
+    {
+      "id": "duration_q3",
+      "users": 316,
+      "targets": 762,
+      "intervals_checked": 6,
+      "zero_hit_seed_runs": 0
+    },
+    {
+      "id": "duration_q4",
+      "users": 358,
+      "targets": 911,
+      "intervals_checked": 6,
+      "zero_hit_seed_runs": 0
+    },
+    {
+      "id": "duration_unknown",
+      "users": 0,
+      "targets": 0,
+      "intervals_checked": 0,
+      "zero_hit_seed_runs": 0
+    }
+  ],
+  "overall_checked": {
+    "id": "all",
+    "users": 488,
+    "targets": 2902,
+    "intervals_checked": 6,
+    "zero_hit_seed_runs": 0
+  },
+  "reports_checked": {
+    "groups.csv": 12,
+    "group-summary.csv": 24,
+    "group-runs.csv": 72,
+    "markdown_numeric_rows": 96,
+    "html_numeric_rows": 96,
+    "summary_rows": 24,
+    "paired_interval_rows": 72,
+    "defined_group_intervals": 66,
+    "group_intervals_excluding_zero": 0,
+    "formula_active_cells": 0
+  },
+  "user_group_seed_rows_checked": 7911,
+  "new_model_training_or_ranking_inference_runs": 0,
+  "limitations": [
+    "Exploratory post-hoc groups and multiple comparisons are unadjusted.",
+    "Duration groups overlap in users and subset target denominators differ.",
+    "Three seeds repeat the same users; no artificial sample pooling.",
+    "No observed hits or degenerate intervals do not prove equal population effects."
+  ]
+}

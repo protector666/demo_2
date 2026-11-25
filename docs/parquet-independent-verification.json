@@ -1,0 +1,50 @@
+{
+  "schema": "parquet-independent-verification-v1",
+  "checked_at": "2026-11-16T16:10:29.210329+00:00",
+  "verifier_sha256": "1ed2a5d42ba4872bb74fa230ce18877f80f363388ef82ef677299f3419cbb327",
+  "status": "passed",
+  "version": "pq1-8ebbb4d99aca5eff7ffef7c0",
+  "manifest_sha256": "2fe2429b9ca8477de224ff59079bfc8cea6e61fbbf85746f725eeb05054a4e70",
+  "expanded_rows_compared_all_fields": 4083546,
+  "full_unique_events_checked": 649090,
+  "cohort_version": "v2-94db86a7e0a9738b389eb196",
+  "cohort_events_compared_all_fields": 94386,
+  "files_hashed": 23,
+  "api_cases": [
+    {
+      "filters": {},
+      "events": 649090,
+      "users": 7054,
+      "videos": 139094,
+      "buckets": 37
+    },
+    {
+      "filters": {
+        "start": "2022-09-16",
+        "end": "2022-09-16"
+      },
+      "events": 64464,
+      "users": 4638,
+      "videos": 33604,
+      "buckets": 37
+    },
+    {
+      "filters": {
+        "category": "生活"
+      },
+      "events": 37948,
+      "users": 5168,
+      "videos": 8133,
+      "buckets": 3
+    },
+    {
+      "filters": {
+        "start": "2099-01-01"
+      },
+      "events": 0,
+      "users": 0,
+      "videos": 0,
+      "buckets": 0
+    }
+  ]
+}

@@ -1,0 +1,58 @@
+{
+  "schema_version": 1,
+  "status": "completed",
+  "recipe": "recover-physical-log-v1",
+  "source_status": "reconstructed_pending_validation",
+  "upstream_truth_verified": false,
+  "created_at": "2026-11-13T03:01:28.038823+00:00",
+  "source_sha256": "eb0ff7e8c3cf3991dc6337aa7a4bef7d92ecb7fea0afa44fb1a8435708abf674",
+  "recovered_sha256": "3f1b717bcd085d4fbfe53cac1772cffc0c6fd5ee01d377bad0712602bfd8efe8",
+  "row_count": 4083546,
+  "unique_events": 649093,
+  "users": 7054,
+  "items": 139094,
+  "source_unmodified": true,
+  "counts": {
+    "physical_data_lines": 4084374,
+    "retained_rows": 4083546,
+    "quarantined_rows": 828,
+    "methods": {
+      "strict_csv_physical": 4082877,
+      "anchored_literal_title_quote": 669
+    },
+    "quarantine_reasons": {
+      "ambiguous_delimiters_or_quoted_multiline": 828
+    },
+    "quality_flags": {
+      "hour_epoch_mismatch": 733657,
+      "literal_title_quote_preserved": 669,
+      "date_epoch_mismatch": 291
+    },
+    "same_key_feedback_conflicts": 3
+  },
+  "time_window": {
+    "min_epoch": 1663256880,
+    "max_epoch": 1663861931,
+    "min_date": "2022-09-15",
+    "max_date": "2022-09-22"
+  },
+  "warnings": [
+    "重建结果仍待官方源文件与生成流程核验，不能宣称已恢复上游真实日志。",
+    "仅保留经过固定前后字段验证的物理行；含分隔歧义或非法字段的行已隔离。",
+    "p_date/p_hour与曝光时间不一致仅标记并保留，字段业务语义待确认；分析日期应显式从曝光epoch派生。",
+    "恢复时保留无法证明为CSV包裹符的标题引号字面值，不按猜测删改标题。",
+    "同一复合键的不同反馈原样保留并计数；下游须执行明确的冲突隔离规则。"
+  ],
+  "validation": {
+    "header_exact_28_fields": true,
+    "numeric_boolean_calendar_validation": true,
+    "date_hour_disagreement": "preserved_and_flagged_not_assumed_invalid",
+    "no_invented_values": true,
+    "original_sha256_unchanged": true,
+    "date_hour_consistency_required": false,
+    "residual_title_linebreak_or_embedded_log_flags": 0,
+    "regression_tests_passed": 16,
+    "literal_title_preservation_mutation_detected": true
+  },
+  "note": "Aggregate-only result; quarantined source bytes remain local in the fixed artifact directory. Independent artifact verification is performed separately."
+}

@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PulseLens · 同一条视频的两个名次</title>
+<!-- Original PulseLens artwork and motion. Visual references: code-animation-prompts
+     L43 活体实机录屏 (Lemo-Opuscar, LemoLab, MIT) and F3 分屏对比 (俯仰观照).
+     Frozen source: kr1-36dd0489ae0552c165f9e482/rankings.json, user 10024.
+     Standalone playback: Space pauses/replays; ?t=6.2 holds one frame; renderAt(t) seeks in seconds. -->
+<style>
+@font-face{font-family:"Segoe UI";src:local("Segoe UI");font-weight:400}
+@font-face{font-family:"Segoe UI";src:local("Segoe UI Semibold");font-weight:590 800}
+@font-face{font-family:"Microsoft YaHei UI";src:local("Microsoft YaHei UI");font-weight:400}
+@font-face{font-family:"Microsoft YaHei UI";src:local("Microsoft YaHei UI Bold");font-weight:590 800}
+@font-face{font-family:"Microsoft YaHei";src:local("Microsoft YaHei")}
+@font-face{font-family:Consolas;src:local("Consolas")}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#102e2c}
+body{font-family:"Segoe UI","Microsoft YaHei UI","Microsoft YaHei",sans-serif;color:#203640}
+#film{position:absolute;left:0;top:0;width:1920px;height:1080px;overflow:hidden;transform-origin:0 0}
+#stage{position:absolute;inset:0;background:radial-gradient(ellipse at 11% 22%,#305d54 0,transparent 52%),linear-gradient(118deg,#1b3f3b,#183833 58%,#102c2b)}
+.wordmark,.topmeta,.bottom,.navbrand,.menuline,.split-head,.smallmeta,.bar,.statset,.controls,.rankrow,.rankhead,.capline{display:flex;align-items:center}
+.wordmark{position:absolute;left:99px;top:38px;gap:16px;color:#f4faf5;font-weight:650;font-size:40px;letter-spacing:-1.4px}
+.mark{width:51px;height:51px;border-radius:13px;background:#ccf0a4;display:grid;place-items:center;color:#193d35}
+.wordmark small{font-size:24px;color:#c8d9cf;font-weight:450;letter-spacing:1px;border-left:1px solid #7d9c8e;padding-left:19px;margin-left:7px}
+.topmeta{position:absolute;right:100px;top:57px;gap:14px;color:#d2e2d8;font:23px Consolas,"Microsoft YaHei UI",sans-serif}.topmeta i{width:9px;height:9px;border-radius:50%;background:#beeaa1}
+#window{position:absolute;left:96px;top:125px;width:1728px;height:775px;background:#f5f8fa;border:1px solid #d2e0df;border-radius:21px;overflow:hidden;box-shadow:0 25px 65px #061f2038;transform-origin:50% 54%}
+.bar{position:absolute;inset:0 0 auto;height:52px;background:#ecf1ef;border-bottom:1px solid #ccd9d6;padding:0 23px;gap:9px;color:#506864}
+.dot{width:10px;height:10px;border-radius:50%;background:#a7bcb2}.dot:nth-child(2){background:#b7c8c0}.dot:nth-child(3){background:#c6d2ca}.address{margin-left:26px;font:18px Consolas,monospace;letter-spacing:.5px}
+.bar-meta{margin-left:auto;font-size:19px}.view{position:absolute;top:52px;left:0;width:100%;height:723px;overflow:hidden}
+#work{background:#f5f8fa}
+aside{position:absolute;inset:0 auto 0 0;width:286px;background:#eaf0f1;border-right:1px solid #d9e3e4;padding:30px 18px}
+.navbrand{gap:12px;margin:0 8px 38px}.navbrand .mark{background:#16776b;color:white;width:45px;height:45px;border-radius:11px}.navbrand strong{font-size:29px;letter-spacing:-1px;display:block}.navbrand small{font-size:15px;color:#587069}
+.menuline{height:58px;gap:15px;padding:0 17px;margin-bottom:4px;font-size:22px;color:#4c626a;border-radius:9px}
+.menuline svg{width:25px;height:25px}.menuline.active{background:#d3e7de;color:#12594f;font-weight:700}
+.main{position:absolute;inset:0 0 0 286px;padding:33px 46px}.main h1,.focus-title{margin:0;font-weight:680;letter-spacing:-2px}
+.main h1{font-size:45px}.lead{color:#586f76;font-size:21px;margin:4px 0 22px}
+.box{background:white;border:1px solid #d6e2e2;border-radius:15px;padding:24px 29px;margin-bottom:18px}
+.box h2{font-size:28px;margin:0 0 9px;letter-spacing:-.7px}.box p{font-size:21px;color:#536b72;margin:0}
+.statset{margin-top:22px;gap:14px}.stat{flex:1;background:#eff5f3;border-radius:9px;padding:15px 18px}.stat span{font-size:18px;color:#506965}.stat b{display:block;color:#203d36;font:600 39px/1.18 "Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
+.controls{margin-top:19px;gap:11px}.tab,.select{font-size:20px;padding:7px 13px;border-radius:6px;background:#f2f5f5;color:#49615d}.tab.on{background:#dceee4;color:#125a50}
+.controls label{font-size:21px;margin-left:auto;color:#49605c}.select{background:white;border:2px solid #a2bcb0;min-width:150px;font:600 24px Consolas,monospace;color:#214c42}.select span{float:right}
+#overview-choice{position:relative}.smallmeta{margin-top:16px;gap:12px;color:#526967;font-size:20px}.smallmeta i{width:5px;height:5px;background:#8ca39a;border-radius:50%}
+#focus{background:#f5f8f5;opacity:0}.split-head{position:absolute;left:52px;right:52px;top:24px;justify-content:space-between;height:69px}
+.focus-title{font-size:40px}.split-head .subject{font:22px Consolas,"Microsoft YaHei UI",sans-serif;color:#4d635c}.subject b{font-size:26px;color:#223f37}
+.deck{position:absolute;top:111px;width:764px;height:497px;border:1px solid #d4dfd8;border-radius:14px;background:#fff;overflow:hidden}
+#leftDeck{left:52px}#rightDeck{right:52px}
+.decktop{padding:20px 26px 19px;background:#e9f0ed;border-top:5px solid #53766d}
+#rightDeck .decktop{background:#e9f0ef;border-color:#4e7977}.decktop h2{margin:0 0 6px;font-size:31px;letter-spacing:-.7px}
+.decktop p{margin:0;color:#526c61;font-size:20px}
+.rankhead,.rankrow{margin:0 20px;padding:0 14px;position:relative}
+.rankhead{height:41px;color:#667a72;font-size:16px;letter-spacing:1px}.rankhead span:first-child,.rankrow .rank{width:107px}
+.rankhead span:last-child,.rankrow .hit{margin-left:auto}.rankrow{height:65px;border-bottom:1px solid #e3e9e5}
+.rankrow .rank{font:26px Consolas,monospace;color:#5c7067}.rankrow .videoid{font:600 32px Consolas,monospace;letter-spacing:.5px}.rankrow .hit{font-size:19px;color:#60736a}
+.rankrow.tracked{border-radius:8px;border-bottom-color:transparent;background:rgba(190,230,144,var(--lit,0))}.rankrow.tracked .rank,.rankrow.tracked .videoid{color:#173c2b}
+#wire{position:absolute;inset:0;width:1728px;height:723px;pointer-events:none}
+.case-note{position:absolute;left:54px;bottom:38px;color:#577067;font-size:23px}
+.case-note strong{color:#25463d;font-weight:650}.case-note .sep{padding:0 15px;color:#b7c8bf}
+#cursor,#mascot{position:absolute;left:0;top:0;pointer-events:none;transform-origin:0 0}
+#mascot{width:64px;height:62px;image-rendering:pixelated;filter:drop-shadow(1px 4px 0 #1d3b301b)}
+#cursor{width:38px;height:48px;filter:drop-shadow(1px 3px 2px #183d3950)}
+#click{position:absolute;left:0;top:0;width:46px;height:46px;border:3px solid #16776b;border-radius:50%;opacity:0}
+.bottom{position:absolute;left:100px;right:100px;bottom:57px;justify-content:space-between;border-top:1px solid #688278;padding-top:24px;height:101px;color:#f0f6ee}
+.capline{position:absolute;left:0;top:22px;height:64px;gap:22px}.capline .k{color:#c5eca6;font:18px/1.4 Consolas,monospace;letter-spacing:1.5px}
+.capline .text{font-size:36px;letter-spacing:.3px;font-weight:590}.capline .text b{color:#cdf4a5;font-weight:700}
+.bottom .detail{position:absolute;right:0;top:43px;font:21px Consolas,"Microsoft YaHei UI",sans-serif;color:#c0d2c8}
+</style></head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="pulse" viewBox="0 0 32 32"><path d="M2 17h7l4-11 6 21 4-13 2 3h5" fill="none" stroke="currentColor" stroke-width="2.7" stroke-linejoin="round" stroke-linecap="round"/></symbol>
+</defs></svg>
+<main id="film" data-composition-id="pulselens" data-start="0" data-duration="10" data-width="1920" data-height="1080">
+<section id="stage" class="clip" data-start="0" data-duration="10" data-track-index="0">
+<div class="wordmark"><span class="mark"><svg width="36" height="36"><use href="#pulse"/></svg></span>PulseLens<small>脉镜</small></div>
+<div class="topmeta"><i></i>KuaiRand-Pure</div>
+<div id="window">
+ <div class="bar"><i class="dot"></i><i class="dot"></i><i class="dot"></i><span class="address">127.0.0.1:8000</span><span class="bar-meta">PulseLens · 推荐分析工作台</span></div>
+ <div id="work" class="view">
+ <aside><div class="navbrand"><span class="mark"><svg width="31" height="31"><use href="#pulse"/></svg></span><div><strong>PulseLens</strong><small>脉镜 · 推荐分析平台</small></div></div><div id="nav"></div></aside>
+ <div class="main"><h1>推荐实验室</h1><p class="lead">在同一评估协议下，检验推荐算法的表现。</p>
+ <section class="box"><h2>快手随机曝光候选基线</h2><p>用早期常规推荐训练，在用户后来随机曝光的候选中比较 Top 10 排序。</p>
+ <div class="statset"><div class="stat"><span>训练观测</span><b>41,668</b></div><div class="stat"><span>参与评估的用户</span><b>844</b></div><div class="stat"><span>用户–视频候选</span><b>40,798</b></div><div class="stat"><span>有效观看目标</span><b>15,046</b></div></div></section>
+ <section class="box" id="overview-choice"><h2>逐用户 Top 10 对照</h2><p>按分类偏好加权相对视频基线的 NDCG@10 变化选择用户。</p>
+ <div class="controls"><span class="tab on">提高 364 人</span><span class="tab">下降 307 人</span><span class="tab">持平 173 人</span><label>匿名用户</label><span class="select">10024 <span>⌄</span></span></div>
+ <div class="smallmeta">92 个候选<i></i>69 个有效观看目标</div></section></div>
+ </div>
+ <div id="focus" class="view">
+  <div class="split-head"><h1 class="focus-title">逐用户 Top 10 对照</h1><div class="subject">匿名用户 <b>10024</b>　·　榜单节选</div></div>
+  <div id="leftDeck" class="deck"></div><div id="rightDeck" class="deck"></div>
+  <svg id="wire" viewBox="0 0 1728 723" aria-hidden="true"><path id="trace" d="" fill="none" stroke="#378665" stroke-width="4" stroke-linecap="round"/><circle id="dotA" r="6" fill="#326d53"/><circle id="dotB" r="6" fill="#326d53"/></svg>
+  <div class="case-note"><strong>视频 4748</strong><span class="sep">/</span>首次测试随机曝光，观看超过 3 秒</div>
+ </div>
+</div>
+<svg id="mascot" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true">
+<path fill="#173b35" d="M6 1h4v1h1v2h2v1h2v7h-2v1h-2v2H9v-2H6v2H4v-2H3v-1H1V5h2V4h4V3H6z"/>
+<path fill="#b8ed92" d="M7 1h2v1H7zM3 5h10v1h1v5h-2v1H4v-1H2V6h1z"/>
+<path fill="#73bd89" d="M3 10h2v1h7v1H4v-1H3z"/><path fill="#173b35" d="M4 6h7v1h1v3H4z"/>
+<path fill="#fbffdd" d="M5 7h2v2H5zM9 7h1v2H9z"/><path fill="#e9b970" d="M12 6h1v2h-1z"/>
+</svg>
+<svg id="cursor" viewBox="0 0 36 45" aria-hidden="true"><path d="M4 2l28 24-13 1 6 12-6 3-6-13-8 8z" fill="#153a30" stroke="#fff" stroke-width="2.8" stroke-linejoin="round"/></svg><div id="click"></div>
+<div class="bottom">
+ <div class="capline" id="captionA"><span class="k">01 / 02</span><span class="text">同一条视频，在两份榜单里排第几？</span></div>
+ <div class="capline" id="captionB"><span class="k">02 / 02</span><span class="text">跟踪命中视频 <b>4748</b></span></div>
+ <div class="capline" id="captionC"><span class="k">02 / 02</span><span class="text">同一条命中视频，从<b>第 9 名</b>升至<b>第 1 名</b>。</span></div>
+ <span class="detail">快手随机曝光研究　/　单用户示例</span></div>
+</section></main>
+<script src="./gsap.min.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const byUser={user:'10024',focus:'4748',left:['5667','2322','3248','1261','1788','1108','4666','6857','4748','1730'],right:['4748','5667','1788','1108','1261','2322','3248','6538','6857','5634'],hits:new Set(['5667','2322','1261','1788','1108','4666','4748','1730','6538','5634'])};
+const navItems=[
+ ['分析概览','M3 3h7v8H3z M14 3h7v5h-7z M3 15h7v6H3z M14 12h7v9h-7z'],
+ ['数据管理','M3 6q9-7 18 0-9 7-18 0v11q9 7 18 0V6 M3 11q9 7 18 0'],
+ ['行为探索','M4 3l15 10-7 1-4 6z'],['用户画像','M5 21v-2q0-5 7-5t7 5v2 M16 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0'],
+ ['推荐实验室','M9 3h6 M10 3v7l-6 9q-1 2 2 2h12q3 0 2-2l-6-9V3 M8 15h8'],
+ ['时长偏差研究','M3 20h18 M5 16l5-6 4 3 6-8'],['报表中心','M6 2h9l4 4v16H6z M14 2v6h5 M9 12h7 M9 16h7']];
+$('nav').innerHTML=navItems.map(([label,path])=>'<div class="menuline '+(label==='推荐实验室'?'active':'')+'"><svg viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" d="'+path+'"/></svg>'+label+'</div>').join('');
+function fillDeck(side,start,model,score){
+ const list=byUser[side].slice(start,start+5);
+ $(side+'Deck').innerHTML='<div class="decktop"><h2>'+model+'</h2><p>整榜 NDCG@10　'+score+'%</p></div><div class="rankhead"><span>名次</span><span>视频 ID</span><span>有效观看</span></div>'+list.map((id,i)=>'<div class="rankrow '+(id===byUser.focus?'tracked':'')+'"><span class="rank">'+String(start+i+1).padStart(2,'0')+'</span><span class="videoid">'+id+'</span><span class="hit">'+(byUser.hits.has(id)?'命中':'未命中')+'</span></div>').join('');
+}
+fillDeck('left',5,'平滑视频有效观看率','82.052');fillDeck('right',0,'分类偏好加权','86.038');
+const clamp=n=>Math.max(0,Math.min(1,n));
+function step(a,b,t){const u=clamp((t-a)/(b-a));return u*u*(3-2*u)}
+function mix(a,b,p){return a+(b-a)*p}
+function place(el,x,y,k=1,angle=0){el.style.transform='translate('+x+'px,'+y+'px) scale('+k+') rotate('+angle+'deg)'}
+function centreOf(el){let x=0,y=0,w=el.offsetWidth,h=el.offsetHeight;while(el && el!==$('focus')){x+=el.offsetLeft;y+=el.offsetTop;el=el.offsetParent}return {x:x+w/2,y:y+h/2}}
+const leftRow=$('leftDeck').querySelector('.tracked'),rightRow=$('rightDeck').querySelector('.tracked');
+function geometry(){
+ const a=centreOf(leftRow),b=centreOf(rightRow),x1=802,x2=924,mid=(x1+x2)/2;
+ $('trace').setAttribute('d','M'+x1+' '+a.y+' C'+(mid+25)+' '+a.y+' '+(mid-25)+' '+b.y+' '+x2+' '+b.y);
+ for(const [id,x,y] of [['dotA',x1,a.y],['dotB',x2,b.y]]){$(id).setAttribute('cx',x);$(id).setAttribute('cy',y)}
+ return {a,b,length:$('trace').getTotalLength()};
+}
+let geo=geometry();
+function frame(t){
+ const open=step(2.65,3.43,t),left=step(3.72,4.45,t),flow=step(4.64,6.69,t),right=step(6.27,7.04,t);
+ const scale=1+.013*step(0,2.58,t)+.012*step(2.65,3.43,t);
+ $('window').style.transform='scale('+scale+')';
+ $('work').style.transform='translateX('+(-46*open)+'px)';$('work').style.opacity=open===1?0:1;
+ $('focus').style.opacity=open===0?0:1;$('focus').style.clipPath='inset(0 '+(100-100*open)+'% 0 0)';
+ $('leftDeck').style.transform='translateX('+(-24*(1-open))+'px)';$('rightDeck').style.transform='translateX('+(24*(1-open))+'px)';
+ leftRow.style.setProperty('--lit',left*.77);rightRow.style.setProperty('--lit',right*.77);
+ $('trace').style.strokeDasharray=geo.length+' '+geo.length;
+ $('trace').style.strokeDashoffset=(1-flow)*geo.length;$('trace').style.opacity=+!!flow;
+ $('dotA').style.opacity=left;$('dotB').style.opacity=right;
+ const chosen=document.querySelector('.select');
+ const button=chosen.getBoundingClientRect(), rect=$('film').getBoundingClientRect(), ratio=rect.width/1920;
+ const tx=(button.left+button.width*.73-rect.left)/ratio,ty=(button.top+button.height*.5-rect.top)/ratio;
+ const travel=step(.35,2.05,t),press=Math.sin(Math.PI*step(2.13,2.48,t));
+ place($('cursor'),mix(1098,tx,travel),mix(762,ty,travel)-45*Math.sin(Math.PI*travel),1-.18*press);
+ $('cursor').style.opacity=1-step(2.49,2.8,t);
+ const ring=step(2.22,2.8,t);$('click').style.opacity=ring===0?0:1-ring;place($('click'),tx-23,ty-23,.3+ring*1.75);
+ chosen.style.borderColor=travel>.97?'#247b59':'#a2bcb0';
+ const hop=step(.35,1.72,t);
+ if(t<3.2){
+  const panel=$('overview-choice').getBoundingClientRect();
+  const edge=(panel.top-rect.top)/ratio;
+  place($('mascot'),mix(1178,tx-36,hop),edge-57-48*Math.abs(Math.sin(2*Math.PI*hop)),1,3*Math.sin(4*Math.PI*hop));
+  $('mascot').style.opacity=1-step(2.65,3.1,t);
+ }else{
+  const f=$('focus').getBoundingClientRect(),s=f.width/1728/ratio;
+  const pos=$('trace').getPointAtLength(geo.length*flow);
+  const bob=-8*Math.sin(4*Math.PI*flow);
+  place($('mascot'),(f.left-rect.left)/ratio+pos.x*s-40,(f.top-rect.top)/ratio+pos.y*s-61+bob,.88,4*Math.sin(2*Math.PI*flow));
+  $('mascot').style.opacity=step(3.23,3.8,t);
+ }
+ $('captionA').style.opacity=1-step(2.63,2.91,t);$('captionB').style.opacity=step(2.92,3.23,t)*(1-step(6.71,6.99,t));$('captionC').style.opacity=step(7.0,7.36,t);
+}
+function resize(){const k=Math.min(innerWidth/1920,innerHeight/1080);$('film').style.transform='translate('+((innerWidth-1920*k)/2)+'px,'+((innerHeight-1080*k)/2)+'px) scale('+k+')'}
+let time=0;
+function drawAt(t){time=Math.max(0,Math.min(10,Number(t)||0));frame(time)}
+const playhead={get seconds(){return time},set seconds(t){drawAt(t)}};
+const timeline=gsap.timeline({paused:true}).fromTo(playhead,{seconds:0},{seconds:10,duration:10,ease:'none'},0);
+window.__timelines=window.__timelines||{};window.__timelines.pulselens=timeline;
+window.renderAt=async(t)=>{timeline.pause().time(t);drawAt(t)};
+window.addEventListener('hf-seek',e=>drawAt(e.detail.time));
+function toggle(){if(time>=9.999){timeline.restart()}else if(timeline.paused()){timeline.play()}else{timeline.pause()}}
+const q=new URLSearchParams(location.search);resize();window.renderAt(Number(q.get('t')||0));
+if(!q.has('export')&&!q.has('t')&&self===top&&location.protocol==='file:')timeline.play();
+window.addEventListener('resize',()=>{resize();geo=geometry();drawAt(time)});
+window.addEventListener('keydown',e=>{if(e.code==='Space'){e.preventDefault();toggle()}});
+window.addEventListener('click',toggle);
+</script></body></html>

@@ -1,0 +1,133 @@
+{
+  "status": "passed",
+  "study_id": "e9b6ad524d3f497cad01bab1ef5253f1",
+  "manifest_sha256": "3c3f0e5d96006d2d60d5bd4624a5bd9493a23627a85e3cfbc43acf27a48406e3",
+  "protocol_fingerprint": "690793b0b1b3dfb9140023daf3fe8fa5aaa586f53fccf341892d58a6e9ad2005",
+  "verifier_sha256": "f6501bbab75a78e4b4ed40b9279fc4f01ba6f402a5960c915e535c545ea0a870",
+  "assembly_source_sha256": "32b35416db06d5fda6790dd7c2a1283d518b7e1a3486c94889d5eb5f254a0204",
+  "train_rows": 66475,
+  "gold_labels": {
+    "raw": {
+      "events": 49768,
+      "pairs": 49757,
+      "label_sha256": "3397b226a3d851c639a786f705b49385f2043fbaea96617f1f8e0aeb32bb598c",
+      "pair_sha256": "c7f8fcaff480e07891ec4dd1091894af1cad8173a934680194fa7afee64f5a87"
+    },
+    "duration": {
+      "events": 23306,
+      "pairs": 23304,
+      "label_sha256": "3a701b152de7999a7164e2a5d63ba746767be627aa94c476befa46faeb66c2c0",
+      "pair_sha256": "10fddd2f6c2760e4daa08ea323f1ce1af73740f1a25f4d1211fed77330ae56fe"
+    },
+    "multi": {
+      "events": 49807,
+      "pairs": 49795,
+      "label_sha256": "f9a76f737351838776ddb85d934a6c9b0e369679bc3f21e557e70b4e6d83198f",
+      "pair_sha256": "cf93f8b867aeb466b865911bc5e35d85bf72626236cd2d297a63f7e8d8d7b9c1"
+    },
+    "combined": {
+      "events": 23497,
+      "pairs": 23494,
+      "label_sha256": "c48024a18037c87ed6bea2397cd6e55abf599f5b09954ec2789faf2358ca4353",
+      "pair_sha256": "4132b31e90bcd0bbda37120c73a8a58cd10930365fce5cb314c881efe654813b"
+    }
+  },
+  "experiments_checked": [
+    {
+      "variant": "raw",
+      "seed": 42,
+      "id": "55283571fdef401aa394f03e187813a9",
+      "events": 49768,
+      "pairs": 49757
+    },
+    {
+      "variant": "raw",
+      "seed": 7,
+      "id": "2a71baa776c04afc8fb289a2c1911ef5",
+      "events": 49768,
+      "pairs": 49757
+    },
+    {
+      "variant": "raw",
+      "seed": 2026,
+      "id": "fa9f9b53b1c84f6ebcab370581244c08",
+      "events": 49768,
+      "pairs": 49757
+    },
+    {
+      "variant": "duration",
+      "seed": 42,
+      "id": "f1c49d3635b44729b0068e0e02720ff5",
+      "events": 23306,
+      "pairs": 23304
+    },
+    {
+      "variant": "duration",
+      "seed": 7,
+      "id": "96de1a39feea4f1c8561b0252f07a6d5",
+      "events": 23306,
+      "pairs": 23304
+    },
+    {
+      "variant": "duration",
+      "seed": 2026,
+      "id": "f7fba5ff0c4d4cd9a46f9e329bce184f",
+      "events": 23306,
+      "pairs": 23304
+    },
+    {
+      "variant": "multi",
+      "seed": 42,
+      "id": "87ffe39e43ba47219edde9c6af07a714",
+      "events": 49807,
+      "pairs": 49795
+    },
+    {
+      "variant": "multi",
+      "seed": 7,
+      "id": "03a7339649b14890ac4e7e1ac525ee29",
+      "events": 49807,
+      "pairs": 49795
+    },
+    {
+      "variant": "multi",
+      "seed": 2026,
+      "id": "551adbc0ee37451481acb6f193da5e74",
+      "events": 49807,
+      "pairs": 49795
+    },
+    {
+      "variant": "combined",
+      "seed": 42,
+      "id": "162e127136d6441bb14087879c6912a2",
+      "events": 23497,
+      "pairs": 23494
+    },
+    {
+      "variant": "combined",
+      "seed": 7,
+      "id": "5762423871474059b7827435f8d21126",
+      "events": 23497,
+      "pairs": 23494
+    },
+    {
+      "variant": "combined",
+      "seed": 2026,
+      "id": "1f24579996334798a2e983d2d85174e1",
+      "events": 23497,
+      "pairs": 23494
+    }
+  ],
+  "maximum_calibration_reference_absolute_error": 2.220446049250313e-16,
+  "calibration_numeric_policy": "expanded full sorted reference multiset; exact support; atol1e-15 due stdlib/pandas decimal conversion; training label/pair hashes remain exact",
+  "checks": [
+    "all variant train label/pair hashes",
+    "train-only calibration NPZ distribution",
+    "all experiment/model hashes",
+    "unchanged user/target/time identities",
+    "all per-user metrics/CI",
+    "20 independent full-catalog factor rankings per model",
+    "all seed means/sample standard deviations",
+    "all per-seed paired/factorial user bootstrap"
+  ]
+}

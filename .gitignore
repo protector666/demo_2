@@ -1,0 +1,14 @@
+.venv/
+.venv-recbole/
+.cache/
+.runtime/
+frontend/node_modules/
+frontend/dist/
+backend/data/
+__pycache__/
+.pytest_cache/
+*.pyc
+.env
+research/outputs/
+research/data/
+.firecrawl/

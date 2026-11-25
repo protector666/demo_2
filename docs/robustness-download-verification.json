@@ -1,0 +1,18 @@
+{
+  "status": "passed",
+  "method": "actual browser export button and downloaded ZIP",
+  "study_id": "f7da01c37cdf482ab5475233b2a55ad0",
+  "bytes": 2423041,
+  "sha256": "7e95641da7e496646facff798325006f4d57a8b9831bab18a632cbb16d1eab61",
+  "members": 13,
+  "checksums_verified": 12,
+  "csv_rows": {
+    "groups.csv": 12,
+    "group-summary.csv": 24,
+    "group-runs.csv": 72
+  },
+  "markdown_report_sha256": "d7f4f18a466bb564fdc8cb203e7648a82c2e6b2d39462c8091c8d2518c16017b",
+  "html_report_sha256": "d6406cd8e41581b59dd7e8dae5bc640ee59eda87fc4abf904feb95fd57a247e8",
+  "manifest_sha256": "eb314c4c33ff5a66ec2fce24a619a11774811ac81efd0f618ee6ca2cfe62096f",
+  "source_study_sha256": "866b0023b779ff8999aedcfab26c32f45ae6bb2a0245ae0f32467566b9d217ef"
+}

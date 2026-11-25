@@ -1,0 +1,16 @@
+{
+  "status": "passed",
+  "recipe": "recover-physical-log-v1",
+  "source_status": "reconstructed_pending_validation",
+  "upstream_truth_verified": false,
+  "retained_rows": 4083546,
+  "quarantined_rows": 828,
+  "methods": {
+    "strict_csv_physical": 4082877,
+    "anchored_literal_title_quote": 669
+  },
+  "byte_provenance_checked_rows": 1078,
+  "all_quarantined_bytes_checked": true,
+  "original_sha256_unchanged": true,
+  "canonical_csv_all_rows_shape_checked": true
+}

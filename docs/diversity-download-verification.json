@@ -1,0 +1,16 @@
+{
+  "status": "passed",
+  "method": "actual browser export button and downloaded ZIP",
+  "study_id": "f8cf213fb0b9480dabaf6fa2c343c79e",
+  "bytes": 31839942,
+  "sha256": "16230698c6686f1acc0befa5d76f4875814a24dc81a2c13af4a7fa0cf62c8ab1",
+  "members": 17,
+  "checksums_verified": 16,
+  "original_models": 3,
+  "pool_npz": 3,
+  "train_metadata_npz": 3,
+  "complete_evaluation_json": 3,
+  "validation_grid_points_per_seed": 5,
+  "test_configurations_per_seed": 1,
+  "manifest_sha256": "866b0023b779ff8999aedcfab26c32f45ae6bb2a0245ae0f32467566b9d217ef"
+}

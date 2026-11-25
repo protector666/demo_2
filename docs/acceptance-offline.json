@@ -1,0 +1,83 @@
+{
+  "schema": "pulselens-acceptance-result-v1",
+  "status": "passed",
+  "checked_at": "2026-11-16T10:08:22.250895+00:00",
+  "version": "1.9.0",
+  "mode": "local_integrity_only",
+  "baseline_sha256": "77a827db7c08fefd6f128c2c6db859271a71b1c6142e68747e4904e060918e2b",
+  "verifier_sha256": "b5033d980e6d116350c07b91eb1ebe194e3b9c208fe085f90482d142e4406964",
+  "checks": [
+    {
+      "name": "pinned release files",
+      "status": "passed",
+      "detail": {
+        "files": 383,
+        "bytes": 332384725
+      },
+      "seconds": 0.663
+    },
+    {
+      "name": "SQLite release state and integrity",
+      "status": "passed",
+      "detail": {
+        "dataset_info": {
+          "rows": 2,
+          "sha256": "79eabe7bef23329f25ca14d3034ea7032d97ed86f813e9cb4a202255f6399105"
+        },
+        "behavior_log": {
+          "rows": 137544,
+          "sha256": "078d9e0975c40988c164489cf65904a6ec5074e8bd49b3a0a7a885cbfd84e667"
+        },
+        "model_experiment": {
+          "rows": 25,
+          "sha256": "a779f05fbeffc1c78b09fb2725662e8fbb8062d881f21c1244c1030bf3c55966"
+        },
+        "research_study": {
+          "rows": 5,
+          "sha256": "fa97490235c7eff96bdb2424d3519ce5e79c90ee61fd94edfc9595d04e2874fe"
+        },
+        "dataset_version": {
+          "rows": 3,
+          "sha256": "aa40a01581e753a474ac73aee7c3b36793aa041eb1c9f191df58a8f2efde87d6"
+        },
+        "experiment_job": {
+          "rows": 1,
+          "sha256": "b9845e142e6bdd6f1aec627b8677d9148085ee0d6e7bdabc48968c32cecc8555"
+        },
+        "report_record": {
+          "rows": 9,
+          "sha256": "9e933e52812b03ed234913f62c2a686590d5ffd8a2c82fe0db2107f56e6108c6"
+        }
+      },
+      "seconds": 2.91
+    },
+    {
+      "name": "all seven logical tables unchanged",
+      "status": "passed",
+      "detail": {
+        "tables": 7,
+        "unchanged": true
+      },
+      "seconds": 1.759
+    }
+  ],
+  "failed_checks": [],
+  "seconds": 5.333,
+  "new_training_runs": 0,
+  "new_ranking_inference_runs": 0,
+  "scope": "Pinned local release integrity and selected read-only API behavior; not full external validation.",
+  "not_rerun": [
+    "browser/mobile visual QA",
+    "general CSV/XLSX export (writes report history)",
+    "model fitting and independent metric reconstruction"
+  ],
+  "not_validated": [
+    "VK content/deep recommenders and cross-source replication",
+    "upstream truth of reconstructed logs",
+    "MySQL is verified separately by check-mysql.cmd",
+    "SASRec/LightGCN training",
+    "online CTR or causal/A-B improvement",
+    "multi-user/public deployment",
+    "fresh-machine dependency installation"
+  ]
+}
