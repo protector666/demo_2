@@ -137,13 +137,27 @@ def behavior_records(frame):
 
 
 def user_rows(frame, threshold=0.9):
+    if frame.empty:
+        return []
+    measures = pd.DataFrame({
+        "user_id": frame.user_id,
+        "watch": frame.watch_time,
+        "complete": frame.watch_ratio.ge(threshold).astype(float).where(frame.watch_ratio.notna()),
+        "like": frame.liked.astype(float).where(known_mask(frame, "liked")),
+    })
+    grouped = measures.groupby("user_id", sort=False).agg(
+        views=("watch", "size"), avg_watch_time=("watch", "mean"),
+        completion_rate=("complete", "mean"), like_rate=("like", "mean"))
+    # In a tie, keep the first category encountered, as in Series.value_counts().
+    counts = frame.groupby(["user_id", "category"], sort=False).size().reset_index(name="count")
+    winners = counts.groupby("user_id", sort=False)["count"].idxmax()
+    categories = counts.loc[winners].set_index("user_id").category.to_dict()
     rows = []
-    for user_id, group in frame.groupby("user_id", sort=False):
-        m = metrics(group, threshold)
-        top = group.category.value_counts()
-        rows.append({"user_id": str(user_id), **{k: m[k] for k in ["views", "avg_watch_time", "completion_rate", "like_rate"]},
-            "top_category": str(top.index[0]) if len(top) else "未分类",
-            "segment": "深度观看" if m["completion_rate"] is not None and m["completion_rate"] >= 0.6 else "高频探索" if len(group) >= 50 else "轻度浏览"})
+    for uid, views, avg, completion, likes in grouped.itertuples(name=None):
+        segment = "深度观看" if completion >= 0.6 else "高频探索" if views >= 50 else "轻度浏览"
+        rows.append({"user_id": str(uid), "views": views, "avg_watch_time": finite(avg),
+                     "completion_rate": finite(completion), "like_rate": finite(likes),
+                     "top_category": str(categories.get(uid, "未分类")), "segment": segment})
     return sorted(rows, key=lambda row: (-row["views"], row["user_id"]))
 
 

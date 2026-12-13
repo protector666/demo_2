@@ -4,7 +4,7 @@ from pathlib import Path
 
 import pandas as pd
 from sqlalchemy import (Boolean, Column, Float, Index, Integer, JSON, MetaData,
-                        String, Table, Text, create_engine, inspect, select, text, update)
+                        String, Table, Text, create_engine, event, inspect, select, text, update)
 from sqlalchemy.dialects.mysql import DOUBLE
 from . import mysql_json
 
@@ -135,6 +135,11 @@ def make_engine(url=None):
     url = url or os.getenv("DATABASE_URL", f"sqlite:///{DATA / 'pulselens.db'}")
     args = {"check_same_thread": False, "timeout": 30} if url.startswith("sqlite") else {}
     engine = create_engine(url, connect_args=args, pool_pre_ping=True, hide_parameters=True)
+    if engine.dialect.name == "sqlite":
+        @event.listens_for(engine, "connect")
+        def enable_mapped_reads(connection, _):
+            # Connection-local upper bound. SQLite can ignore it on unsupported builds.
+            connection.execute("PRAGMA mmap_size=268435456").close()
     mysql_json.configure(engine)
     metadata.create_all(engine)
     migrate_behavior_columns(engine)
@@ -179,9 +184,11 @@ def saved_experiments(dataset_id):
     return select(experiments).where(c.dataset_id == dataset_id).order_by(c.created_at.desc(), c.id.desc())
 
 
-def read_behaviors(engine, dataset_id, start=None, end=None, category=None, week=None, exposure_policy=None, *, page=None, **options):
+def read_behaviors(engine, dataset_id, start=None, end=None, category=None, week=None, exposure_policy=None, *, page=None, projection=None, **options):
     from . import behavior_query
     stmt = behavior_query.statement(engine, dataset_id, start, end, category, week, exposure_policy, **options)
+    if projection:
+        return behavior_query.summary(engine, stmt, projection)
     if page is not None:
         return behavior_query.page(engine, stmt, *page)
     with engine.connect() as conn:

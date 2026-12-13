@@ -383,3 +383,7 @@
 @media(prefers-reduced-motion:reduce) {
   .app .sidebar,.app .btn {transition:none}
 }
+
+.toast.export-status {width:max-content;font-variant-numeric:tabular-nums}
+.export-status progress {width:clamp(56px,22vw,104px);height:6px;accent-color:var(--teal)}
+.export-status span {color:var(--muted);white-space:nowrap}

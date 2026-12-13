@@ -1,9 +1,10 @@
 """One SQL scope for pages, exports, profiles and analytical reads."""
+from functools import lru_cache
 from typing import Literal
 
 import pandas as pd
 from fastapi import HTTPException
-from sqlalchemy import LargeBinary, cast, func, literal, or_, select
+from sqlalchemy import LargeBinary, Text, cast, func, literal, or_, select, type_coerce
 
 from . import analytics, event_schema, storage
 
@@ -65,6 +66,35 @@ def statement(engine, dataset_id, start, end, category, week, exposure_policy, *
         # Portable nulls-last ordering on both SQLite and MySQL.
         stmt = stmt.order_by(column.is_(None), column.asc() if direction == "asc" else column.desc(), c.id.desc())
     return stmt
+
+
+def summary(engine, stmt, projection):
+    """Skip titles and nested source metadata. Keep the original WHERE predicates."""
+    c = storage.behaviors.c
+    columns = [c.user_id, c.watch_time, c.watch_ratio, c.liked,
+               type_coerce(c.known_fields, Text).label("known_fields")]
+    actions = ["liked"]
+    if projection == "overview":
+        actions = list(event_schema.ACTIONS)
+        columns.extend([c.category, c.period, *(c[key] for key in actions if key != "liked")])
+        if "exposure_policy" in stmt.selected_columns:
+            columns.append(stmt.selected_columns.exposure_policy)
+    elif projection == "users":
+        columns.append(c.category)
+    elif projection == "bias":
+        columns.append(c.duration)
+    else:
+        raise ValueError(f"Unknown projection: {projection}")
+    with engine.connect() as conn:
+        frame = pd.read_sql(stmt.with_only_columns(*columns), conn)
+
+    # Flags repeat across most rows. Share read-only masks only within this request.
+    @lru_cache(maxsize=256)
+    def decode_flags(value):
+        return event_schema.parse_json(value, {})
+
+    frame["known_fields"] = frame.known_fields.map(decode_flags)
+    return event_schema.fill_known_fields(frame, actions)
 
 
 def page(engine, stmt, number, size):

@@ -5,7 +5,7 @@ import json
 import pandas as pd
 from sqlalchemy import select
 
-from app import event_schema, pipeline, storage
+from app import event_schema, pipeline, report_writer, storage
 
 
 def activate_vk(client):
@@ -86,3 +86,18 @@ def test_vk_csv_restores_raw_locator_and_week_scope_without_touching_shortvideo(
     with client.app.state.engine.connect() as conn:
         after = [tuple(row) for row in conn.execute(select(storage.behaviors).where(storage.behaviors.c.dataset_id == "shortvideo"))]
     assert before == after
+
+
+def test_legacy_vk_export_keeps_locators_after_a_batch_without_one(client, monkeypatch):
+    activate_vk(client)
+    monkeypatch.setattr(report_writer, "BATCH_SIZE", 1)
+    table = storage.behaviors
+    with client.app.state.engine.begin() as conn:
+        conn.execute(table.update().where(table.c.dataset_id == "vk_lsvd", table.c.period == "week_26")
+                     .values(source_row_ids=[]))
+    response = client.get("/api/reports/export?kind=behaviors&format=csv&dataset_id=vk_lsvd")
+    frame = pd.read_csv(io.BytesIO(response.content), keep_default_na=False)
+    assert frame.period.tolist() == ["week_26", "week_25", "week_00"]
+    assert json.loads(frame.source_context.iloc[0]) is None
+    assert json.loads(frame.source_context.iloc[1])["open_comments"] is True
+    assert frame.official_split.tolist() == ["", "validation", "train"]

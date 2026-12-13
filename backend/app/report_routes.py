@@ -1,20 +1,101 @@
-"""Read and export reports, preserving the provenance of every row."""
-import io
-import json
+"""Read reports and record only successfully generated artifacts."""
+import tempfile
 import uuid
+from contextlib import ExitStack
 from datetime import datetime, timezone
 from typing import Literal
 
-import pandas as pd
 from fastapi import HTTPException, Query, Request
 from fastapi.responses import StreamingResponse
 from sqlalchemy import select
+from starlette.background import BackgroundTask
 
-from . import behavior_query, event_schema, storage
+from . import behavior_query, report_writer, storage
+from .analysis_scope import DatasetId, Filters, filtered, row_filters, selection
+from .analysis_service import overview_payload
 from .report_tables import as_table, experiment_row, time_definition
 
 
-def register_routes(application, Filters, DatasetId, filtered, overview_payload, safe_cell):
+def metadata(dataset, filters, kind, count, q, sort, direction):
+    notes = {"dataset": dataset["name"], "dataset_version": dataset["version"], "source": dataset["source"],
+        "start": str(filters["start"] or ""), "end": str(filters["end"] or ""), "category": filters["category"] or "全部",
+        "completion_threshold": filters["completion_threshold"], "rows": count,
+        "effective_view": "watch_time > 3 秒", "completion_rate": "watch_time / duration >= completion_threshold；仅计可计算观看比例的记录",
+        "click_rate": "未验证，禁止解释为真实视频 CTR", "time": time_definition(dataset),
+        "week": filters["week"] if filters["week"] is not None else "全部",
+        "precise_time": bool(dataset["capabilities"].get("precise_time")),
+        "sampling": dataset["quality"].get("sampling", "文件前 N 行顺序样本，非随机样本"), "deduplication": dataset["quality"].get("deduplication", ""),
+        "source_quality_status": dataset["quality"].get("source_quality", {}).get("status", "legacy_unverified"),
+        "upstream_verified": False}
+    notes["filter_scope"] = "行为记录按所列日期或周次和分类筛选。阈值仅改变指标，不删除事件。"
+    if dataset["id"] == storage.KUAIRAND_DATASET_ID:
+        notes["exposure_policy"] = filters["exposure_policy"] or "all"
+        notes["filter_scope"] = "行为记录按所列日期、分类和曝光方式筛选。完播阈值影响计算结果，事件范围由筛选条件决定。"
+    if kind == "experiments":
+        notes.update(start="不适用", end="不适用", week="不适用", category="不适用", completion_threshold="不适用",
+            rows=count, filter_scope="保存的实验结果；当前行为日期、分类、完播阈值不适用。每行使用该实验自己的 dataset_version、top_k、seed 与 protocol；meta_dataset_version 仅为当前数据版本。")
+        if "exposure_policy" in notes:
+            notes["exposure_policy"] = "不适用"
+    if kind == "behaviors":
+        notes.update(query=q, sort=sort, direction=direction)
+        notes["filter_scope"] += " 关键词按用户 ID、视频 ID 或标题字面匹配，包含全部匹配页。"
+    return notes
+
+
+def check_version(dataset, requested):
+    if requested is not None and requested != dataset["version"]:
+        raise HTTPException(409, "数据版本已切换。请刷新页面，确认样本后再导出。")
+
+
+def write_behaviors(request, stream, filters, version, fmt, q, sort, direction):
+    engine = request.app.state.engine
+    # Open a single ordered result while holding the version lock. Keep its
+    # snapshot for all batches without locking out readers during file creation.
+    with ExitStack() as resources:
+        with request.app.state.lock:
+            dataset, query = selection(engine, **row_filters(filters), keyword=q, ordered=True,
+                                       sort=sort, direction=direction)
+            check_version(dataset, version)
+            stmt = behavior_query.statement(engine, **query)
+            conn = resources.enter_context(engine.connect())
+            result = resources.enter_context(conn.execution_options(yield_per=report_writer.BATCH_SIZE).execute(stmt))
+        notes = metadata(dataset, filters, "behaviors", 0, q, sort, direction)
+        batches = report_writer.behavior_batches(result, dataset)
+        count = report_writer.write(stream, fmt, batches, notes)
+    return dataset, count
+
+
+def write_summary(request, stream, filters, version, fmt, kind):
+    overview = None
+    if kind == "experiments":
+        engine = request.app.state.engine
+        with request.app.state.lock:
+            dataset = storage.get_dataset(engine, filters["dataset_id"])
+            behavior_query.validate(dataset, None, None, None, None)
+            check_version(dataset, version)
+            with engine.connect() as conn:
+                found = conn.execute(storage.saved_experiments(dataset["id"])).mappings()
+                rows = [experiment_row(row, dataset["version"]) for row in found]
+        count = len(rows)
+    else:
+        dataset, frame = filtered(request, filters, projection="overview")
+        check_version(dataset, version)
+        overview = overview_payload(request, dataset, frame, filters)
+        rows, count = overview["kpis"], len(frame)
+    notes = metadata(dataset, filters, kind, count, None, None, None)
+    report_writer.write(stream, fmt, [as_table(rows, kind, dataset)], notes, overview)
+    return dataset, len(rows)
+
+
+def blocks(stream):
+    try:
+        while block := stream.read(256 * 1024):
+            yield block
+    finally:
+        stream.close()
+
+
+def register_routes(application):
     @application.get("/api/reports")
     def report_list(request: Request, dataset_id: DatasetId = "shortvideo"):
         with request.app.state.engine.connect() as conn:
@@ -28,82 +109,21 @@ def register_routes(application, Filters, DatasetId, filtered, overview_payload,
                dataset_version: str | None = Query(None, max_length=80)):
         if q and kind != "behaviors":
             raise HTTPException(422, "关键词仅适用于行为明细。")
-        if kind == "experiments":
-            dataset = storage.get_dataset(request.app.state.engine, filters["dataset_id"])
-            behavior_query.validate(dataset, None, None, None, None)
-            frame = ()
-        else:
-            dataset, frame = filtered(request, filters, keyword=q, ordered=kind == "behaviors", sort=sort, direction=direction)
-        if dataset_version is not None and dataset_version != dataset["version"]:
-            raise HTTPException(409, "数据版本已切换。请刷新页面，确认样本后再导出。")
-        overview_data = None
-        if kind == "behaviors":
-            rows = behavior_query.records(frame, dataset)
-        elif kind == "experiments":
-            with request.app.state.engine.connect() as conn:
-                found = conn.execute(storage.saved_experiments(dataset["id"])).mappings()
-                rows = [experiment_row(row, dataset["version"]) for row in found]
-        else:
-            overview_data = overview_payload(request, dataset, frame, filters)
-            rows = overview_data["kpis"]
-        report_frame = as_table(rows, kind, dataset).map(safe_cell)
-        notes = {"dataset": dataset["name"], "dataset_version": dataset["version"], "source": dataset["source"],
-            "start": str(filters["start"] or ""), "end": str(filters["end"] or ""), "category": filters["category"] or "全部",
-            "completion_threshold": filters["completion_threshold"], "rows": len(frame),
-            "effective_view": "watch_time > 3 秒", "completion_rate": "watch_time / duration >= completion_threshold；仅计可计算观看比例的记录",
-            "click_rate": "未验证，禁止解释为真实视频 CTR", "time": time_definition(dataset),
-            "week": filters["week"] if filters["week"] is not None else "全部",
-            "precise_time": bool(dataset["capabilities"].get("precise_time")),
-            "sampling": dataset["quality"].get("sampling", "文件前 N 行顺序样本，非随机样本"), "deduplication": dataset["quality"].get("deduplication", ""),
-            "source_quality_status": dataset["quality"].get("source_quality", {}).get("status", "legacy_unverified"),
-            "upstream_verified": False}
-        notes["filter_scope"] = "行为记录按所列日期或周次和分类筛选。阈值仅改变指标，不删除事件。"
-        if dataset["id"] == storage.KUAIRAND_DATASET_ID:
-            notes["exposure_policy"] = filters["exposure_policy"] or "all"
-            notes["filter_scope"] = "行为记录按所列日期、分类和曝光方式筛选。完播阈值影响计算结果，事件范围由筛选条件决定。"
-        if kind == "experiments":
-            notes.update(start="不适用", end="不适用", week="不适用", category="不适用", completion_threshold="不适用",
-                rows=len(rows), filter_scope="保存的实验结果；当前行为日期、分类、完播阈值不适用。每行使用该实验自己的 dataset_version、top_k、seed 与 protocol；meta_dataset_version 仅为当前数据版本。")
-            if "exposure_policy" in notes:
-                notes["exposure_policy"] = "不适用"
-        if kind == "behaviors":
-            notes.update(query=q, sort=sort, direction=direction)
-            notes["filter_scope"] += " 关键词按用户 ID、视频 ID 或标题字面匹配，包含全部匹配页。"
-        # CSV carries provenance as regular columns so research scripts remain
-        # able to parse it with ordinary read_csv, without metadata preambles.
-        if format == "csv":
-            for column in [*event_schema.JSON_FIELDS, "source_context"]:
-                if column in report_frame:
-                    report_frame[column] = report_frame[column].map(lambda value: json.dumps(value, ensure_ascii=False, sort_keys=True))
-            for key in ["dataset_version", "source", "start", "end", "week", "time", "category", "completion_threshold", "effective_view", "completion_rate", "click_rate", "sampling", "deduplication", "filter_scope", "precise_time", "source_quality_status", "upstream_verified"]:
-                report_frame[f"meta_{key}"] = safe_cell(notes[key])
-            if "exposure_policy" in notes:
-                report_frame["meta_exposure_policy"] = notes["exposure_policy"]
+        stream = tempfile.SpooledTemporaryFile(max_size=4 * 1024**2)
+        try:
             if kind == "behaviors":
-                report_frame["meta_query"] = safe_cell(q)
-                report_frame["meta_sort"] = sort
-                report_frame["meta_direction"] = direction
-            data = report_frame.to_csv(index=False).encode("utf-8-sig")
-            media = "text/csv; charset=utf-8"
-        else:
-            stream = io.BytesIO()
-            with pd.ExcelWriter(stream, engine="openpyxl") as writer:
-                report_frame.to_excel(writer, sheet_name="数据", index=False)
-                if overview_data is not None:
-                    pd.DataFrame(overview_data["categories"]).map(safe_cell).to_excel(writer, sheet_name="分类表现", index=False)
-                    pd.DataFrame(overview_data["trend"]).map(safe_cell).to_excel(writer, sheet_name="时间趋势", index=False)
-                    if "exposure_comparison" in overview_data:
-                        pd.DataFrame(overview_data["exposure_comparison"]).map(safe_cell).to_excel(writer, sheet_name="曝光方式", index=False)
-                        daily = overview_data["exposure_daily"]
-                        columns = ["period", "exposure_policy", "views", "users", "effective_rate", "avg_watch_time",
-                                   "completion_rate", "completion_denominator", "like_rate", "like_denominator"]
-                        pd.DataFrame(daily, columns=columns).map(safe_cell).to_excel(writer, sheet_name="逐日曝光", index=False)
-                pd.DataFrame([{"key": k, "value": safe_cell(v)} for k, v in notes.items()]).to_excel(writer, sheet_name="口径与来源", index=False)
-            data = stream.getvalue()
-            media = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
-        report_id = uuid.uuid4().hex
-        name = f"pulselens-{kind}-{dataset['id']}.{format}"
-        with request.app.state.engine.begin() as conn:
-            conn.execute(storage.reports.insert().values(id=report_id, name=name, kind=kind,
-                dataset_id=dataset["id"], created_at=datetime.now(timezone.utc).isoformat(), row_count=len(rows)))
-        return StreamingResponse(io.BytesIO(data), media_type=media, headers={"Content-Disposition": f'attachment; filename="{name}"'})
+                dataset, count = write_behaviors(request, stream, filters, dataset_version, format, q, sort, direction)
+            else:
+                dataset, count = write_summary(request, stream, filters, dataset_version, format, kind)
+            length = stream.tell()
+            stream.seek(0)
+            name = f"pulselens-{kind}-{dataset['id']}.{format}"
+            with request.app.state.engine.begin() as conn:
+                conn.execute(storage.reports.insert().values(id=uuid.uuid4().hex, name=name, kind=kind,
+                    dataset_id=dataset["id"], created_at=datetime.now(timezone.utc).isoformat(), row_count=count))
+            return StreamingResponse(blocks(stream), media_type=report_writer.MEDIA[format],
+                headers={"Content-Disposition": f'attachment; filename="{name}"', "Content-Length": str(length)},
+                background=BackgroundTask(stream.close))
+        except BaseException:
+            stream.close()
+            raise

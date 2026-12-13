@@ -35,7 +35,9 @@ def as_table(rows, kind, dataset):
                      "coverage": None}, protocol=None, config={})
         return pd.DataFrame(columns=experiment_row(empty, None).keys())
     columns = BEHAVIOR_COLUMNS.copy()
-    if dataset["capabilities"].get("official_splits"):
+    # Legacy VK snapshots may have valid row locators without the later
+    # official_splits capability. Empty columns do not imply verified splits.
+    if dataset["id"] == "vk_lsvd":
         columns.extend(["official_split", "official_week", "source_file", "source_row", "source_context",
                         "opened_comments", "clicked_author"])
     elif dataset["id"] == storage.KUAIRAND_DATASET_ID:

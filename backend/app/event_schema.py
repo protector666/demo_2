@@ -165,9 +165,14 @@ def defaults(frame):
             result[name] = [({} if name == "known_fields" else []) for _ in range(len(result))] if name in JSON_FIELDS else False if name in ACTIONS else np.nan if name in NUMBER_FIELDS else ""
     for name in JSON_FIELDS:
         result[name] = result[name].map(lambda value, field=name: parse_json(value, {} if field == "known_fields" else []))
+    return fill_known_fields(result, ACTIONS)
+
+
+def fill_known_fields(result, actions):
+    """Legacy empty masks can only be inferred from the actions actually read."""
     missing = result.known_fields.map(lambda value: not bool(value))
     if missing.any():
-        derived = [{name: str(value).strip().lower() in {"true", "false", "1", "0", "1.0", "0.0"} for name, value in zip(ACTIONS, row)} for row in result.loc[missing, list(ACTIONS)].itertuples(index=False, name=None)]
+        derived = [{name: str(value).strip().lower() in {"true", "false", "1", "0", "1.0", "0.0"} for name, value in zip(actions, row)} for row in result.loc[missing, list(actions)].itertuples(index=False, name=None)]
         result.loc[missing, "known_fields"] = pd.Series(derived, index=result.index[missing], dtype=object)
     return result
 
