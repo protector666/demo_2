@@ -1,5 +1,17 @@
 # 系统设计与可验证创新
 
+## 1.32.0-rc.1 开发版
+
+`backend/app/main.py` 负责生命周期、中间件、健康检查、路由装配和静态资源。数据源、统计分析、通用实验与报表入口分别在 `dataset_routes.py`、`analysis_routes.py`、`experiment_routes.py` 和 `report_routes.py`。研究专题保留独立路由。
+
+- `analysis_scope.py` 统一校验日期、周次、分类、曝光方式并选定时间排序列。`behavior_query.py` 共用 SQL 条件，列表先排主键，概览、画像和偏差只取所需字段。筛选不跨来源，阈值只参与计算。
+- `analytics.py` 计算基础指标，`analysis_service.py` 根据能力处理缺失指标、VK 周粒度和快手两种曝光对照。画像整批分组，未知反馈和缺失观看比例分别从各自分母排除。
+- `report_tables.py` 定义列和来源说明。`report_writer.py` 分批写入 CSV 或只写模式的 XLSX。通用明细导出在版本锁内核对版本并打开有序结果集，文件生成时沿用这一游标。写完文件才登记历史，下载中断不等于文件未生成。
+
+实测范围、恢复依据和遗留项见[第二阶段复核](STAGE2.md)。
+
+## 历史变更
+
 1.7新增MySQL双精度结构门禁、原生JSON浮点精确写入层、七表规范摘要与外部SHA约束的逻辑备份/恢复。独立实例与MySQL应用使用分开的数据目录、端口和profile，保持默认SQLite及旧模型/研究产物。实际9列755,113个非空数值单元binary64一致、评价协议指纹一致，备份/恢复/失败回滚与重启后数据均已核对，见[MySQL设计](mysql-design.md)与[实测](mysql-verification.json)。
 
 1.6.1补丁修复Windows临时目录的私有ACL随rename进入正式产物的问题。`artifact_paths.staging_directory`供实验、重排、分组和快照发布共用；Windows继承父目录既有访问策略，POSIX保留0700。新增源文件、前缀检查与实际跨账号读取证明；已有产物通过逐文件SHA相同的目录替换恢复日常账号读取，原目录保留备份。启动器同版复用也需本目录实例归属匹配。研究数学及原清单字节未改变，见[补丁验收](acceptance-verification.md)。

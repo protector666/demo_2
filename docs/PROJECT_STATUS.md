@@ -1,6 +1,6 @@
 # PulseLens 项目现状
 
-**2026-12-13 开发分支**　`feature/workbench-integration` 在 [DEV-001](DEV-001.md) 上完成 [DEV-002 至 DEV-004](DEV-002-004.md)。运行 `.\start.cmd` 使用 1.32.0-rc.1 工作台。正式清单和原构建保留。
+**2026-12-13 开发分支**　`feature/stage2-backend-performance` 已完成 [DEV-005 和 DEV-006](STAGE2.md)。QA-001 已在本机独立安装并完成双库核验，异机安装仍待复核。运行 `.\start.cmd` 使用 1.32.0-rc.1 工作台。正式清单和原构建保留。
 
 ## 开发进度
 
