@@ -8,33 +8,37 @@ from sqlalchemy import select
 from . import kuairand_benchmark as benchmark, kuairand_comparison, kuairand_history, kuairand_report, kuairand_shuffle, pipeline, storage
 
 
+def active_benchmark(engine):
+    dataset = storage.get_dataset(engine, storage.KUAIRAND_DATASET_ID)
+    if not dataset or dataset["status"] != "ready":
+        return {"available": False, "reason": "快手数据尚未导入当前工作台。"}
+    with engine.connect() as conn:
+        registered = conn.execute(select(storage.versions.c.manifest).where(
+            storage.versions.c.dataset_id == dataset["id"], storage.versions.c.version == dataset["version"])).scalar()
+    eligible = []
+    for path in benchmark.root().glob("kr1-*/manifest.json"):
+        try:
+            header = json.loads(path.read_bytes())
+            if (registered and header.get("dataset_version") == dataset["version"]
+                    and header.get("snapshot_sha256") == registered["snapshot_sha256"]):
+                eligible.append((path.stat().st_mtime_ns, path.parent.name))
+        except (OSError, ValueError, KeyError, TypeError, AttributeError):
+            continue
+    for _, version in sorted(eligible, reverse=True):
+        try:
+            folder, manifest = benchmark.load(version)
+            return {"available": True, "summary": {key: value for key, value in manifest.items() if key != "files"},
+                    "manifest_sha256": pipeline.sha256_file(folder / "manifest.json")}
+        except (OSError, ValueError, KeyError, TypeError):
+            continue
+    return {"available": False, "reason": "当前快手版本暂无可核验结果。可用本地评估命令生成证据。"}
+
+
 def register_routes(application):
     @application.get("/api/research/kuairand")
     def status(request: Request):
         engine = request.app.state.engine
-        dataset = storage.get_dataset(engine, storage.KUAIRAND_DATASET_ID)
-        if not dataset or dataset["status"] != "ready":
-            return {"available": False, "reason": "快手数据尚未导入当前工作台。"}
-        with engine.connect() as conn:
-            registered = conn.execute(select(storage.versions.c.manifest).where(
-                storage.versions.c.dataset_id == dataset["id"], storage.versions.c.version == dataset["version"])).scalar()
-        eligible = []
-        for path in benchmark.root().glob("kr1-*/manifest.json"):
-            try:
-                header = json.loads(path.read_bytes())
-                if (registered and header.get("dataset_version") == dataset["version"]
-                        and header.get("snapshot_sha256") == registered["snapshot_sha256"]):
-                    eligible.append((path.stat().st_mtime_ns, path.parent.name))
-            except (OSError, ValueError, KeyError, TypeError, AttributeError):
-                continue
-        for _, version in sorted(eligible, reverse=True):
-            try:
-                folder, manifest = benchmark.load(version)
-                return {"available": True, "summary": {key: value for key, value in manifest.items() if key != "files"},
-                        "manifest_sha256": pipeline.sha256_file(folder / "manifest.json")}
-            except (OSError, ValueError, KeyError, TypeError):
-                continue
-        return {"available": False, "reason": "当前快手版本暂无可核验结果。可用本地评估命令生成证据。"}
+        return active_benchmark(engine)
 
     @application.get("/api/research/kuairand/{version}/bundle")
     def download(version: str = Path(pattern=f"^{benchmark.VERSION_PATTERN}$")):

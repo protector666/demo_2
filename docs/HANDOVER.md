@@ -1,13 +1,21 @@
 # 接手 PulseLens
 
-从 `demo_2/` 工作。先看[项目现状](PROJECT_STATUS.md)，再从[任务板](ROADMAP.md)认领一项。产品与论文材料从[交付索引](delivery-index.md)进入。带日期的 `PROJECT_HANDOFF_2026-11-21.md`、`NEW_CHAT_PROMPT.md` 和 `.planning/` 保存历史背景，当前接管版本见项目现状。
+从 `demo_2/` 工作。先看[项目现状](PROJECT_STATUS.md)，再查[六阶段任务板](ROADMAP.md#当前进度)。产品与论文材料从[交付索引](delivery-index.md)进入。带日期的 `PROJECT_HANDOFF_2026-11-21.md`、`NEW_CHAT_PROMPT.md` 和 `.planning/` 保存历史背景，当前接管版本见项目现状。
+
+## 接续开发阶段
+
+收到「执行下一阶段任务」或同义请求，先核对[当前进度](ROADMAP.md#当前进度)与[执行记录](ROADMAP.md#执行记录)。以任务板固定编号为准，直接接续上次中断的阶段，或在上一阶段已验收后执行下一阶段。每次按一个阶段推进，逐项记录已完成内容、验收结果和剩余工作。用户明确指定范围时以最新要求为准。
+
+- 已有部分成果时先复核可复用范围，仅补未完成项。记录缺少的环境或资源，继续同阶段可独立开展的工作。
+- 交接前把当前分支、证据路径、未解决的问题及下一次的首个操作写回任务板。若中断时尚未来得及写回，先核对工作区与本机验收文件，避免重复导入、训练或发布。
+- 研究路线和早期对话仅供参考。阶段推进、验收和是否发布分别记录。论文、答辩和演示视频暂缓。
 
 ## 开始和结束一次开发
 
 1. 在 PowerShell 进入 `demo_2`。运行 `git rev-parse --show-toplevel` 核对仓库位置，`git status -sb` 查看分支和修改，`git log -1 --oneline` 查看最近一次存档。
 2. 在任务板写明本次目标、影响的页面或数据源和验收条件。首次提交后，给一个独立任务建一个分支，例如 `git switch -c fix/report-download`。前端、数据与研究任务可在不同对话进行，写入同一份文件时由一个任务负责。
-3. 日常启动用 `.\start.cmd -NoBrowser`，在本机 8000 端口打开工作台。依赖准备和 API 开发见 [README](../README.md)。验收命令示例为 `.\check.cmd --offline --output .runtime/my-task-01-offline.json`，每次选新的文件名。在线验收使用同一命令去掉 `--offline`，输出另存。当前已知索引差异见[验收记录](PROJECT_STATUS.md)。
-4. 下班或换对话前，记录任务号、分支、实际改动、测试结果和遗留问题。有提交时写上提交号。交接短句可直接使用「先读 `AGENTS.md` 和 `docs/PROJECT_STATUS.md`，认领 `docs/ROADMAP.md` 的任务 ___，按这一行的完成条件验收。」
+3. 日常启动用 `.\start.cmd -NoBrowser`，在本机 8000 端口打开工作台。依赖准备和 API 开发见 [README](../README.md)。验收命令示例为 `.\check.cmd --offline --output .runtime/my-task-01-offline.json`，每次选新的文件名。在线验收使用同一命令去掉 `--offline`，输出另存。当前候选版差异见[候选验收](ROADMAP.md#候选验收)。
+4. 下班或换对话前，记录任务号、分支、实际改动、测试结果和遗留问题。有提交时写上提交号。下一次只需说「执行下一阶段任务」。
 
 ## 查看本地存档
 

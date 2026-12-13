@@ -6,8 +6,12 @@ import importlib.metadata
 import math
 from pathlib import Path
 
-from common import load_events, write_json
-from recbole_data import prepare_benchmark, token
+if __package__:
+    from .common import load_events, write_json
+    from .recbole_data import prepare_benchmark, token
+else:
+    from common import load_events, write_json
+    from recbole_data import prepare_benchmark, token
 
 
 def rank_metrics(model, dataset, rows, masks, k, device, batch_size=16):

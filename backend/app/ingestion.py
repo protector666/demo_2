@@ -8,21 +8,15 @@ from sqlalchemy import delete, update
 
 from .storage import behaviors, datasets
 from . import event_schema
+from .import_contracts import ALIASES, RECIPE, epoch_seconds, identifiers, week_labels
 
 PROJECT = Path(__file__).resolve().parents[3]
 LOCAL_SOURCE = PROJECT / "数据集" / "Gemini_job" / "interaction_filtered.csv"
 CATEGORY_SOURCE = PROJECT / "数据集" / "Gemini_job" / "categories_cn_en.csv"
-ALIASES = {
-    "user_id": ["user_id", "uid"], "video_id": ["video_id", "pid", "item_id"],
-    "watch_time": ["watch_time", "play_time", "timespent"], "duration": ["duration", "video_duration"],
-    "liked": ["liked", "cvm_like", "like"], "commented": ["commented", "comment"],
-    "shared": ["shared", "forward", "share"], "event_time": ["exposed_time", "timestamp", "event_time"],
-    "period": ["p_date", "period", "date", "week"], "category": ["category", "category_name_cn"],
-}
 
 
 def bool_column(series):
-    return series.fillna(False).astype(str).str.strip().str.lower().isin(["true", "1", "1.0", "yes"])
+    return series.astype("string").fillna("false").str.strip().str.lower().isin(["true", "1", "1.0", "yes"])
 
 
 def normalize(frame, dataset_id, category_source=CATEGORY_SOURCE, *, row_offset=0):
@@ -42,18 +36,15 @@ def normalize(frame, dataset_id, category_source=CATEGORY_SOURCE, *, row_offset=
     if missing:
         raise ValueError("缺少必要字段：" + ", ".join(missing) + "。VK-LSVD 请先关联 item 元数据中的视频时长，单位统一为秒。")
     for c in ["user_id", "video_id"]:
-        work[c] = work[c].astype("string").str.strip()
+        work[c] = identifiers(frame, c, row_offset)
     for c in ["watch_time", "duration"]:
         work[c] = pd.to_numeric(work[c], errors="coerce")
+    if dataset_id == "vk_lsvd":
+        if not present["period"] or present["event_time"]:
+            raise ValueError("VK-LSVD 兼容导入仅接受周次，请提供 week 或 period 并移除时间戳。")
+        work["period"] = week_labels(work["period"], row_offset)
     if present["event_time"]:
-        numeric_time = pd.to_numeric(work["event_time"], errors="coerce")
-        if numeric_time.notna().sum() == 0:
-            dates = pd.to_datetime(work["event_time"], utc=True, errors="coerce")
-            numeric_time = dates.astype("int64") / 1e9
-            numeric_time = numeric_time.where(dates.notna())
-        # Epoch milliseconds are unambiguous in contemporary datasets.
-        numeric_time = numeric_time.where(numeric_time < 1e11, numeric_time / 1000)
-        work["event_time"] = numeric_time
+        work["event_time"] = epoch_seconds(work["event_time"])
     else:
         # File order is valid only within one source's documented sequence.
         work["event_time"] = np.arange(row_offset, row_offset + raw_rows, dtype=float)
@@ -70,10 +61,12 @@ def normalize(frame, dataset_id, category_source=CATEGORY_SOURCE, *, row_offset=
         raise ValueError("缺少时间字段：需要 exposed_time/timestamp 或 p_date/period/week；不能伪造时间趋势。")
     if not present["category"]:
         cat_map = {}
-        if category_source and Path(category_source).exists():
+        if dataset_id == "shortvideo" and category_source and Path(category_source).exists():
             cats = pd.read_csv(category_source, dtype=str).drop_duplicates("category_id")
             cat_map = dict(zip(cats.category_id, cats.category_name_cn.str.strip()))
-        if "root_id" in frame:
+        if dataset_id == "vk_lsvd":
+            work["category"] = "未分类"
+        elif "root_id" in frame:
             work["category"] = frame.root_id.astype(str).map(cat_map)
         elif "category_id" in frame:
             work["category"] = frame.category_id.astype(str).map(cat_map)
@@ -108,6 +101,9 @@ def normalize(frame, dataset_id, category_source=CATEGORY_SOURCE, *, row_offset=
     quarantine_rows += sum(int(accepted_counts[key]) for key in conflict_keys)
     bad_keys.update(conflict_keys)
     work = work.loc[~conflicts].copy()
+    if not present["event_time"]:
+        # The ordinal was only a local grouping key, never an observed timestamp.
+        work["event_time"] = np.nan
     work["watch_ratio"] = work.watch_time / work.duration
     work["dataset_id"] = dataset_id
     quality = {"raw_rows": raw_rows, "clean_rows": len(work),
@@ -122,7 +118,7 @@ def normalize(frame, dataset_id, category_source=CATEGORY_SOURCE, *, row_offset=
         "row_level_flags": {flag: sum(flag in flags for flags in work.quality_flags) for flag in sorted({flag for flags in work.quality_flags for flag in flags})}}
     capabilities = {"watch_time": True, "like": bool(present["liked"]), "comment": bool(present["commented"]),
         "forward": bool(present["shared"]), "click": False, "precise_time": bool(present["event_time"]),
-        "category": bool(present["category"] or "category_id" in frame or "root_id" in frame)}
+        "category": bool(present["category"] or (dataset_id == "shortvideo" and ("category_id" in frame or "root_id" in frame)))}
     capabilities.update({key: any(alias in frame for alias in event_schema.ACTIONS[field]) for key, field in [("follow", "followed"), ("collect", "collected"), ("dislike", "disliked")]})
     capabilities["author"] = "author_id" in frame
     if not capabilities["category"]:
@@ -131,11 +127,15 @@ def normalize(frame, dataset_id, category_source=CATEGORY_SOURCE, *, row_offset=
 
 
 def import_frame(engine, frame, dataset_id, source, *, source_quality=None, sampling=None):
-    clean, quality, capabilities = normalize(frame, dataset_id)
+    # Only a dedicated source reader can supply verified, structured locators.
+    supplied = frame if source_quality is not None else frame.drop(columns=["source_row_ids"], errors="ignore")
+    clean, quality, capabilities = normalize(supplied, dataset_id)
     if clean.empty:
         raise ValueError("清洗后没有有效样本，请检查 ID、观看时长、视频时长与时间字段。")
     from . import pipeline
     raw_canonical = frame.reindex(columns=sorted(frame.columns)).to_csv(index=False, lineterminator="\n", float_format="%.17g")
+    if source_quality is None:
+        quality["import_recipe"] = RECIPE
     quality["input_sha256"] = hashlib.sha256(raw_canonical.encode("utf-8")).hexdigest()
     quality["source_quality"] = source_quality or pipeline.source_quality("unverified_upload")
     quality["sampling_config"] = sampling or {"method": "prefix", "window_complete": False}

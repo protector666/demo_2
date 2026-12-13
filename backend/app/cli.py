@@ -54,7 +54,12 @@ def main():
                 seed=args.seed, max_events=args.max_events, snapshot_only=args.snapshot_only)
         else:
             current = storage.get_dataset(engine, "shortvideo")
-            result = {"status": "skipped", "message": "保留已有数据版本", "rows": current["rows"]} if args.if_empty and current["rows"] else ingestion.import_local(engine, args.limit)
+            if args.if_empty and current["rows"]:
+                result = {"status": "skipped", "message": "保留已有数据版本", "rows": current["rows"]}
+            elif args.if_empty and not ingestion.LOCAL_SOURCE.is_file():
+                result = {"status": "skipped", "message": "未发现本地数据，请在数据管理中上传 CSV。", "rows": 0}
+            else:
+                result = ingestion.import_local(engine, args.limit)
         print(json.dumps(result, ensure_ascii=False, indent=2))
     except (ValueError, OSError) as exc:
         parser.exit(2, f"操作未完成：{exc}\n")

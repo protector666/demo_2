@@ -113,7 +113,7 @@
 .app .btn:hover {border-color:var(--accent);background:var(--accent-soft)}
 .app .btn.primary {background:var(--accent);border-color:var(--accent);color:#fff;box-shadow:none}
 .app .btn.primary:hover {background:color-mix(in srgb,var(--accent) 88%,#132f3a)}
-.app.dark .btn.primary {color:#10283a}
+.app.dark .btn.primary {color:#fff}
 .app .text-btn {font-size:12px;min-height:30px;white-space:normal;text-align:left}
 .app .filterbar {padding:11px 16px;gap:12px 15px;min-height:58px;border-radius:8px;border-color:var(--border)}
 .app select {

@@ -173,23 +173,22 @@ def get_dataset(engine, dataset_id):
     return dict(row) if row else None
 
 
-def read_behaviors(engine, dataset_id, start=None, end=None, category=None, week=None, exposure_policy=None):
-    stmt = select(behaviors).where(behaviors.c.dataset_id == dataset_id)
-    if dataset_id == KUAIRAND_DATASET_ID:
-        policy = behaviors.c.source_row_ids[(0, "context", "exposure_policy")].as_string()
-        stmt = stmt.add_columns(policy.label("exposure_policy"))
-        if exposure_policy is not None:
-            stmt = stmt.where(policy == exposure_policy)
-    if start:
-        stmt = stmt.where(behaviors.c.period >= start)
-    if end:
-        stmt = stmt.where(behaviors.c.period <= end)
-    if category:
-        stmt = stmt.where(behaviors.c.category == category)
-    if week is not None:
-        stmt = stmt.where(behaviors.c.period == f"week_{week:02d}")
+def saved_experiments(dataset_id):
+    """Keep preview and exported rows in the same deterministic order."""
+    c = experiments.c
+    return select(experiments).where(c.dataset_id == dataset_id).order_by(c.created_at.desc(), c.id.desc())
+
+
+def read_behaviors(engine, dataset_id, start=None, end=None, category=None, week=None, exposure_policy=None, *, page=None, **options):
+    from . import behavior_query
+    stmt = behavior_query.statement(engine, dataset_id, start, end, category, week, exposure_policy, **options)
+    if page is not None:
+        return behavior_query.page(engine, stmt, *page)
     with engine.connect() as conn:
-        frame = pd.read_sql(stmt, conn)
+        return normalize_behaviors(pd.read_sql(stmt, conn))
+
+
+def normalize_behaviors(frame):
     for name in ["category_ids", "category_paths", "root_ids", "quality_flags", "source_row_ids"]:
         frame[name] = frame[name].map(lambda value: value if isinstance(value, list) else [])
     frame["known_fields"] = frame["known_fields"].map(lambda value: value if isinstance(value, dict) else {})

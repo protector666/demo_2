@@ -34,5 +34,14 @@ export function themeChartOption(option, palette) {
     }
     return value
   }
-  return visit(option,'')
+  const result = visit(option,'')
+  // ECharts defaults axis labels to gray even with an explicit textStyle.
+  for (const key of ['xAxis','yAxis']) {
+    for (const axis of [result[key]].flat()) {
+      if (!axis || typeof axis !== 'object') continue
+      axis.axisLabel = {color:palette.muted,...axis.axisLabel}
+      axis.nameTextStyle = {color:palette.muted,...axis.nameTextStyle}
+    }
+  }
+  return result
 }

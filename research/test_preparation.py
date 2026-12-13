@@ -4,8 +4,12 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from common import Event, build_past_features, chronological_split, load_events
-from recbole_data import prepare_benchmark
+if __package__:
+    from .common import Event, build_past_features, chronological_split, load_events
+    from .recbole_data import prepare_benchmark
+else:
+    from common import Event, build_past_features, chronological_split, load_events
+    from recbole_data import prepare_benchmark
 
 
 class ChronologyTests(unittest.TestCase):

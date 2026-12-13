@@ -7,7 +7,10 @@ from itertools import groupby
 from pathlib import Path
 from urllib.parse import quote
 
-from common import Event, chronological_split
+if __package__:
+    from .common import Event, chronological_split
+else:
+    from common import Event, chronological_split
 
 
 def token(value: str) -> str:

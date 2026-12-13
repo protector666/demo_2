@@ -4,15 +4,16 @@ $ErrorActionPreference = 'Stop'
 Import-Module "$PSHOME\Modules\Microsoft.PowerShell.Management\Microsoft.PowerShell.Management.psd1" -ErrorAction Stop
 Import-Module "$PSHOME\Modules\Microsoft.PowerShell.Utility\Microsoft.PowerShell.Utility.psd1" -ErrorAction Stop
 Set-Location -LiteralPath $PSScriptRoot
-$expectedVersion = '1.31.0'
 $recordName = if ($RuntimeName -eq 'server') { 'server' } else { 'server-mysql' }
 $managedRecord = Join-Path $PSScriptRoot ".runtime\$recordName.json"
 $errorLogPath = ".runtime/$recordName-error.log"
 $expectedDialect = if ($env:DATABASE_URL -like 'mysql*') { 'mysql' } else { 'sqlite' }
 $pythonPath = Join-Path $PSScriptRoot '.venv\Scripts\python.exe'
-if (-not (Test-Path -LiteralPath $pythonPath) -or -not (Test-Path -LiteralPath 'frontend\dist\index.html')) {
+if (-not (Test-Path -LiteralPath $pythonPath)) {
     throw 'Run .\setup.ps1 first to install dependencies and build the interface.'
 }
+$build = & (Join-Path $PSScriptRoot 'scripts\workbench.ps1')
+$expectedVersion = $build.version
 $address = "http://127.0.0.1:$Port"
 $record = $null
 if (Test-Path -LiteralPath $managedRecord) {
@@ -60,7 +61,7 @@ if ($existing) {
             throw 'The recorded service uses another database backend. Stop that profile before changing its connection.'
         }
         $null = Assert-RecordedProcessIdentity $record
-        if ($existing.version -eq $expectedVersion) {
+        if ($existing.version -eq $expectedVersion -and $existing.build_id -eq $build.build_id) {
             Write-Host "PulseLens $expectedVersion is already running at $address."
             if (-not $NoBrowser) { Start-Process $address }
             return
@@ -89,7 +90,7 @@ for ($attempt = 0; $attempt -lt 40; $attempt++) {
     if ($server.HasExited) { throw "Server stopped. Read $errorLogPath." }
     try {
         $health = Invoke-RestMethod "$address/api/health" -TimeoutSec 2
-        if ($health.status -eq 'ok' -and $health.service -eq 'pulselens' -and $health.version -eq $expectedVersion -and $health.database -eq $expectedDialect) { $ready = $true; break }
+        if ($health.status -eq 'ok' -and $health.service -eq 'pulselens' -and $health.version -eq $expectedVersion -and $health.build_id -eq $build.build_id -and $health.database -eq $expectedDialect) { $ready = $true; break }
     } catch { }
 }
 if (-not $ready) { throw "Server did not become ready. Read $errorLogPath." }

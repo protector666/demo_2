@@ -44,3 +44,12 @@ test('raw chart observations are preserved even when their fields resemble appea
   assert.equal(adapted.series[0].data[0].color,'#6860ef')
   assert.equal(adapted.series[0].itemStyle.color,dark.primary)
 })
+
+test('both axes have readable defaults including secondary scales',()=>{
+  const raw={xAxis:{},yAxis:[{name:'秒'},{axisLabel:{color:'#abc'}}]}
+  const result=themeChartOption(raw,dark)
+  assert.equal(result.xAxis.axisLabel.color,dark.muted)
+  assert.equal(result.yAxis[0].nameTextStyle.color,dark.muted)
+  assert.equal(result.yAxis[1].axisLabel.color,'#abc')
+  assert.deepEqual(raw.xAxis,{})
+})

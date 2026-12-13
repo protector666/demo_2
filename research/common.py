@@ -47,6 +47,19 @@ def parse_bool(value: str) -> int | None:
     raise ValueError(f"无法识别布尔值 {value!r}")
 
 
+def read_like(row, field):
+    if "known_fields" in row:
+        try:
+            mask = json.loads(row["known_fields"])
+        except (TypeError, ValueError) as exc:
+            raise ValueError("known_fields 必须是 JSON 对象") from exc
+        if not isinstance(mask, dict) or not isinstance(mask.get("liked", False), bool):
+            raise ValueError("known_fields.liked 必须是布尔值")
+        if not mask.get("liked"):
+            return None
+    return parse_bool(row[field]) if field else None
+
+
 def load_events(path: Path) -> tuple[list[Event], dict]:
     fingerprint = hashlib.sha256()
     with path.open("rb") as stream:
@@ -81,7 +94,7 @@ def load_events(path: Path) -> tuple[list[Event], dict]:
                     raise ValueError("用户、视频不能为空，观看时长需非负，视频时长需大于 0")
                 event = Event(user, item, parse_time(row[time_field]), watch, duration,
                               row.get("category") or row.get("root_id") or "unknown",
-                              parse_bool(row[like_field]) if like_field else None)
+                              read_like(row, like_field))
                 key = (user, item, event.time)
                 if key in seen:
                     previous = seen[key]

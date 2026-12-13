@@ -1,3 +1,15 @@
+import { algorithmLabel } from './api.js'
+import { trainingVariantLabel } from './studies.js'
+
+export function experimentPreview(row) {
+  const config = row.config || {}
+  const variant = trainingVariantLabel(row) || config.matched_variant || config.ablation_variant
+  const title = [algorithmLabel(row.algorithm), variant].filter(Boolean).join(' · ')
+  const score = rankingPercent(row.metrics?.ndcg)
+  return [title, config.seed ?? '—', config.dataset_version || '未记录',
+    config.top_k && score !== '—' ? score+' @'+config.top_k : score]
+}
+
 export function protocolFingerprint(experiment) {
   const config = experiment?.config?.protocol_fingerprint
   const protocol = experiment?.config?.evaluation_protocol?.fingerprint

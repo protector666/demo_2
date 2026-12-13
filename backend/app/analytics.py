@@ -113,7 +113,7 @@ def overview(frame, dataset, threshold=0.9, start=None, end=None, categories=Non
         "kpis": kpis, "trend": aggregate(frame, "period", threshold), "categories": categories_agg,
         "funnel": [{"name": "已导入观测" if kuairand else "独立曝光", "value": len(frame)}, {"name": "有效观看 >3s", "value": int(frame.watch_time.gt(3).sum())},
                    {"name": f"近似完播 ≥{threshold:.0%}", "value": int(frame.watch_ratio.ge(threshold).sum())},
-                   {"name": "点赞", "value": int(frame.liked.sum())}],
+                   {"name": "点赞", "value": int(frame.loc[known_mask(frame, "liked"), "liked"].sum())}],
         "insights": insights, "filters": {"start": start, "end": end, "categories": categories or []}, "total_rows": len(frame)}
 
 
@@ -167,12 +167,16 @@ def bias(frame, threshold=0.9):
         m = metrics(group, threshold)
         groups.append({"name": name, "count": len(group), "avg_duration": finite(group.duration.mean()),
             "avg_watch_time": finite(group.watch_time.mean()), "completion_rate": m["completion_rate"],
-            "like_rate": m["like_rate"], "normalized_watch": finite(group.watch_ratio.mean())})
+            "like_rate": m["like_rate"], "normalized_watch": finite(group.watch_ratio.mean()),
+            "completion_denominator": int(group.watch_ratio.notna().sum()),
+            "like_denominator": int(known_mask(group, "liked").sum())})
+    grouped = sum(g["count"] for g in groups)
     scatter = frame[["duration", "watch_time", "watch_ratio"]].dropna()
     if len(scatter) > 700:
         scatter = scatter.sample(700, random_state=42)
     corr = frame.duration.corr(frame.watch_time) if len(frame) > 1 and frame.duration.std() > 0 and frame.watch_time.std() > 0 else None
-    return {"groups": groups, "scatter": scatter.to_dict("records"), "correlation": finite(corr),
+    return {"total_rows": len(frame), "grouped_rows": grouped, "missing_duration": len(frame) - grouped,
+        "groups": groups, "scatter": scatter.to_dict("records"), "correlation": finite(corr),
         "thresholds": [{"threshold": t, "completion_rate": completion_rate(frame, t)} for t in [0.5, 0.6, 0.7, 0.8, 0.9, 0.95, 1.0]],
         "notes": ["按视频时长分组观察观看秒数、观看比例与近似完播率。相关不等于因果。", "normalized_watch 指观看比例的组内均值；并非反事实去偏或模型提升。", "散点图最多展示固定种子抽样的 700 条事件，其余指标基于全部筛选记录。", "观看超过视频时长可能来自重播，保留原始值。"]}
 

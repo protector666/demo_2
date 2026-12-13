@@ -5,7 +5,10 @@ import argparse
 import importlib.metadata
 from pathlib import Path
 
-from common import FEATURES, build_past_features, chronological_split, load_events, write_json
+if __package__:
+    from .common import FEATURES, build_past_features, chronological_split, load_events, write_json
+else:
+    from common import FEATURES, build_past_features, chronological_split, load_events, write_json
 
 
 def main() -> None:

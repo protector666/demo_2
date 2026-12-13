@@ -21,6 +21,7 @@ from sqlalchemy import create_engine, func, inspect, select, text
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "backend"))
 from app import database_transfer as transfer, evaluation, storage
+from app.workbench import VERSION
 import mysql_local
 from verify_acceptance import Acceptance, LocalClient, TABLES, RELEASE_TABLES, connect_readonly, table_digest
 
@@ -213,7 +214,7 @@ def api_checks(base_url, export=False):
     baseline = release_baseline()
     client = LocalClient(base_url)
     health = client.json("/api/health")
-    require(health["database"] == "mysql" and health["database_name"] == "pulselens_verify" and health["version"] == baseline["version"], "wrong MySQL application identity")
+    require(health["database"] == "mysql" and health["database_name"] == "pulselens_verify" and health["version"] == VERSION, "wrong MySQL application identity")
     checker = Acceptance(ROOT, baseline)
     # Only local logical state is read; the release file inventory has its own
     # check.cmd and is re-frozen after this implementation has been reviewed.
@@ -260,7 +261,7 @@ def run(args):
     require(before["model_experiment"]["rows"] == baseline["database_tables"]["model_experiment"]["rows"]
             and before["research_study"]["rows"] == baseline["database_tables"]["research_study"]["rows"],
             "source release no longer matches this verification exercise")
-    result = {"schema": "pulselens-mysql-verification-v1", "status": "running", "version": baseline["version"],
+    result = {"schema": "pulselens-mysql-verification-v1", "status": "running", "version": baseline["version"], "application_version": VERSION,
               "checked_at": datetime.now(timezone.utc).isoformat(), "mode": "exercise" if args.exercise else "read_only",
               "source_sqlite_before": before, "new_training_runs": 0, "new_ranking_inference_runs": 0}
     try:

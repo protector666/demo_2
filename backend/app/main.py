@@ -17,12 +17,15 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 from sqlalchemy import select
 
-from . import ablation_study, analytics, event_schema, experiment_artifacts, experiment_jobs, ingestion, pipeline, recommendation, storage, vk_ingestion
+from .workbench import VERSION, identify
+from .import_contracts import read_upload, validate_annotations
+from . import behavior_query, ablation_study, analytics, event_schema, experiment_artifacts, experiment_jobs, ingestion, pipeline, recommendation, storage, vk_ingestion
 
 UploadDatasetId = Literal["shortvideo", "vk_lsvd"]
 DatasetId = Literal["shortvideo", "vk_lsvd", "kuairand_pure"]
 ExposurePolicy = Literal["standard", "random"]
-VERSION = "1.31.0"
+
+DIST, BUILD = identify()
 
 
 def require_recommendation_protocol(dataset):
@@ -74,14 +77,6 @@ def safe_cell(value):
     return value
 
 
-def time_definition(dataset):
-    if dataset["time_granularity"] == "week":
-        return "official week only; source_row is zero-based, event_time NULL"
-    if dataset["id"] == storage.KUAIRAND_DATASET_ID:
-        return "KuaiRand time_ms / 1000 (Unix seconds); period is UTC+8 date"
-    return "exposed_time epoch seconds; p_date ISO date"
-
-
 def create_app(database_url=None):
     @asynccontextmanager
     async def lifespan(application):
@@ -108,24 +103,17 @@ def create_app(database_url=None):
             return JSONResponse({"detail": "不允许此来源修改本地数据。"}, status_code=403)
         return await call_next(request)
 
-    def load(request, dataset_id, start=None, end=None, category=None, week=None, exposure_policy=None):
-        if start and end and start > end:
-            raise HTTPException(422, "开始日期不能晚于结束日期。")
+    def load(request, dataset_id, start=None, end=None, category=None, week=None, exposure_policy=None,
+             *, ordered=False, sort="time", **options):
         with request.app.state.lock:
             dataset = storage.get_dataset(request.app.state.engine, dataset_id)
-            if not dataset:
-                raise HTTPException(404, "数据集不存在。")
-            if dataset["status"] != "ready":
-                raise HTTPException(409, "该数据集尚未导入，请前往数据管理上传真实数据。")
-            if dataset["time_granularity"] == "week" and (start or end):
-                raise HTTPException(422, "此数据源只有官方周次，请使用 week 筛选，不能按精确日期筛选。")
-            if week is not None and dataset["time_granularity"] != "week":
-                raise HTTPException(422, "周次筛选仅适用于 VK-LSVD。")
-            if category and dataset["capabilities"].get("category") is False:
-                raise HTTPException(422, "此数据源未提供内容分类。")
+            behavior_query.validate(dataset, start, end, category, week)
+            if ordered:
+                time_field = "event_time" if dataset["capabilities"].get("precise_time") else "period"
+                options["order"] = time_field if sort == "time" else sort
             frame = storage.read_behaviors(request.app.state.engine, dataset_id,
                 start=str(start) if start else None, end=str(end) if end else None,
-                category=category, week=week, exposure_policy=exposure_policy)
+                category=category, week=week, exposure_policy=exposure_policy, **options)
         return dataset, frame
 
     def params(dataset_id: DatasetId = "shortvideo", start: date | None = None,
@@ -141,8 +129,8 @@ def create_app(database_url=None):
     from fastapi import Depends
     Filters = Annotated[dict, Depends(params)]
 
-    def filtered(request, filters):
-        return load(request, **{k: v for k, v in filters.items() if k != "completion_threshold"})
+    def filtered(request, filters, **options):
+        return load(request, **options, **{k: v for k, v in filters.items() if k != "completion_threshold"})
 
     def capability_values(payload, dataset):
         if dataset["capabilities"].get("like"):
@@ -160,13 +148,21 @@ def create_app(database_url=None):
             conn.execute(select(1))
         return {"status": "ok", "database": engine.dialect.name,
             "database_name": engine.url.database if engine.dialect.name == 'mysql' else Path(engine.url.database or '').name,
-            "version": VERSION, "capabilities": ["source_quality", "immutable_versions", "complete_user_cohort", "full_event_schema", "unified_evaluation", "experiment_jobs", "paired_bootstrap", "fixed_target_ablation", "matched_positive_pairs", "diversity_reranking", "subgroup_robustness_report", "mysql_double_precision", "official_vk_cohort", "week_filters", "official_vk_benchmark", "gemini_source_catalog", "root_multicategory_analysis", "full_source_parquet", "content_tfidf_benchmark", "hybrid_workspace_ui", "kuairand_pure", "kuairand_exposure_filters", "kuairand_exposure_daily", "kuairand_random_ranking", "kuairand_history_diagnostics", "kuairand_research_report", "kuairand_user_rankings", "kuairand_ndcg_cutoffs", "kuairand_ndcg_rank_bands", "kuairand_ndcg_report_tables", "kuairand_candidate_groups", "kuairand_candidate_contrasts", "kuairand_profile_shuffle", "kuairand_ranking_changes", "kuairand_entry_components", "kuairand_entry_contrast"],
+            **BUILD, "capabilities": ["source_quality", "immutable_versions", "complete_user_cohort", "full_event_schema", "unified_evaluation", "experiment_jobs", "paired_bootstrap", "fixed_target_ablation", "matched_positive_pairs", "diversity_reranking", "subgroup_robustness_report", "mysql_double_precision", "official_vk_cohort", "week_filters", "official_vk_benchmark", "gemini_source_catalog", "root_multicategory_analysis", "full_source_parquet", "content_tfidf_benchmark", "hybrid_workspace_ui", "kuairand_pure", "kuairand_exposure_filters", "kuairand_exposure_daily", "kuairand_random_ranking", "kuairand_history_diagnostics", "kuairand_research_report", "kuairand_user_rankings", "kuairand_ndcg_cutoffs", "kuairand_ndcg_rank_bands", "kuairand_ndcg_report_tables", "kuairand_candidate_groups", "kuairand_candidate_contrasts", "kuairand_profile_shuffle", "kuairand_ranking_changes", "kuairand_entry_components", "kuairand_entry_contrast"],
             "service": "pulselens", "process_id": os.getpid(), "instance_id": request.app.state.instance_id}
 
     @application.get("/api/datasets")
-    def dataset_list(request: Request):
+    def dataset_list(request: Request, include_categories: bool = False):
         with request.app.state.engine.connect() as conn:
-            return [dict(row) for row in conn.execute(select(storage.datasets)).mappings()]
+            datasets = [dict(row) for row in conn.execute(select(storage.datasets)).mappings()]
+            if not include_categories:
+                return datasets
+            c = storage.behaviors.c
+            for dataset in datasets:
+                if dataset["capabilities"].get("category"):
+                    dataset["categories"] = sorted(conn.scalars(select(c.category).distinct().where(
+                        c.dataset_id == dataset["id"], c.category.is_not(None))))
+            return datasets
 
     @application.get("/api/source/recovery")
     def source_recovery():
@@ -217,14 +213,12 @@ def create_app(database_url=None):
         except (ValueError, OSError) as exc:
             raise HTTPException(422, str(exc)) from exc
 
-    def full_records(frame):
-        base = analytics.behavior_records(frame)
-        extras = event_schema.defaults(frame)[event_schema.EXTRA_FIELDS].replace({float("nan"): None}).to_dict("records")
-        return [{**row, **extra} for row, extra in zip(base, extras)]
-
     @application.get("/api/actions")
     def action_summary(request: Request, filters: Filters):
         _, frame = filtered(request, filters)
+        return action_counts(frame, filters, include_source_actions=True)
+
+    def action_counts(frame, filters, *, include_source_actions=False):
         actions = []
         labels = {"liked": "点赞", "commented": "评论", "shared": "转发", "followed": "关注", "collected": "收藏", "disliked": "负反馈"}
         for key, label in labels.items():
@@ -232,7 +226,7 @@ def create_app(database_url=None):
             positive = int(frame.loc[known, key].fillna(False).sum())
             actions.append({"key": key, "label": label, "positive": positive, "known": int(known.sum()),
                 "unknown": len(frame) - int(known.sum()), "rate": positive / int(known.sum()) if known.any() else None})
-        if filters["dataset_id"] == "vk_lsvd":
+        if include_source_actions and filters["dataset_id"] == "vk_lsvd":
             records = analytics.behavior_records(frame)
             for key, label in [("opened_comments", "打开评论区"), ("clicked_author", "点击作者主页")]:
                 values = [row.get(key) for row in records]
@@ -271,43 +265,45 @@ def create_app(database_url=None):
         return capability_values(payload, dataset)
 
     @application.get("/api/overview")
-    def overview(request: Request, filters: Filters):
+    def overview(request: Request, filters: Filters, include_actions: bool = False):
         dataset, frame = filtered(request, filters)
-        return overview_payload(request, dataset, frame, filters)
+        payload = overview_payload(request, dataset, frame, filters)
+        if include_actions:
+            payload["actions"] = action_counts(frame, filters)["actions"]
+        return payload
 
     @application.get("/api/behaviors")
     def behavior_list(request: Request, filters: Filters, page: int = Query(1, ge=1),
-                      page_size: int = Query(20, ge=1, le=100), q: str = Query("", max_length=150)):
-        _, frame = filtered(request, filters)
-        if q:
-            match = frame.user_id.str.contains(q, regex=False) | frame.video_id.str.contains(q, regex=False) | frame.title.str.contains(q, regex=False)
-            frame = frame.loc[match]
-        frame = frame.sort_values(["event_time", "id"], ascending=False)
-        return {"items": full_records(frame.iloc[(page - 1) * page_size: page * page_size]),
-            "total": len(frame), "page": page, "page_size": page_size}
+                      page_size: int = Query(20, ge=1, le=100), q: str = Query("", max_length=150),
+                      sort: behavior_query.SortField = "time", direction: behavior_query.Direction = "desc"):
+        dataset, (frame, total) = filtered(request, filters, keyword=q, ordered=True, page=(page, page_size),
+                                           sort=sort, direction=direction)
+        return {"items": behavior_query.records(frame, dataset), "total": total, "page": page, "page_size": page_size}
 
     @application.get("/api/users")
     def users(request: Request, filters: Filters, page: int = Query(1, ge=1),
               page_size: int = Query(20, ge=1, le=100), q: str = Query("", max_length=150)):
-        dataset, frame = filtered(request, filters)
+        dataset, frame = filtered(request, filters, user_search=q)
         rows = analytics.user_rows(frame, filters["completion_threshold"])
-        if q:
-            rows = [row for row in rows if q in row["user_id"]]
         from collections import Counter
         segments = Counter(row["segment"] for row in rows)
         return capability_values({"items": rows[(page - 1) * page_size:page * page_size], "total": len(rows),
             "page": page, "page_size": page_size, "segments": [{"name": k, "value": v} for k, v in segments.items()]}, dataset)
 
+    @application.get("/api/user-profile")
+    def profile(request: Request, filters: Filters, user_id: str = Query(..., min_length=1, max_length=150)):
+        # Dot segments and slashes in an opaque ID cannot be round-tripped in a URL path.
+        return user_detail(request, user_id, filters)
+
     @application.get("/api/users/{user_id}")
     def user_detail(request: Request, user_id: str, filters: Filters):
-        dataset, frame = filtered(request, filters)
-        group = frame.loc[frame.user_id.eq(user_id)]
+        dataset, group = filtered(request, filters, user_id=user_id)
         if group.empty:
             raise HTTPException(404, "当前筛选中没有该匿名用户。")
         row = analytics.user_rows(group, filters["completion_threshold"])[0]
         # VK periods are canonical week_00–week_26 values. The row ID only breaks ties.
-        history_axis = "period" if filters["dataset_id"] == "vk_lsvd" else "event_time"
-        row.update(history=full_records(group.sort_values([history_axis, "id"], ascending=False).head(50)))
+        history_axis = "period" if not dataset["capabilities"].get("precise_time") else "event_time"
+        row.update(history=behavior_query.records(group.sort_values([history_axis, "id"], ascending=False).head(50), dataset))
         if dataset["capabilities"].get("category") is False:
             row.update(categories=[], top_category=None)
         else:
@@ -367,7 +363,8 @@ def create_app(database_url=None):
                     first = next(batch, None)
                     frame = first.to_pandas() if first is not None else pd.DataFrame()
                 else:
-                    frame = pd.read_csv(stream, nrows=limit, dtype={"user_id": str, "video_id": str, "pid": str, "item_id": str, "root_id": str, "category_id": str})
+                    frame = read_upload(stream, limit)
+                validate_annotations(frame)
                 with request.app.state.lock:
                     return ingestion.import_frame(request.app.state.engine, frame, dataset_id,
                         f"上传 {Path(file.filename).name} 前 {limit:,} 行（真实数据样本）")
@@ -377,7 +374,7 @@ def create_app(database_url=None):
     @application.get("/api/experiments")
     def experiment_list(request: Request, dataset_id: DatasetId = "shortvideo"):
         with request.app.state.engine.connect() as conn:
-            return [dict(row) for row in conn.execute(select(storage.experiments).where(storage.experiments.c.dataset_id == dataset_id).order_by(storage.experiments.c.created_at.desc())).mappings()]
+            return [dict(row) for row in conn.execute(storage.saved_experiments(dataset_id)).mappings()]
 
     def evidence(request, experiment_id):
         with request.app.state.engine.connect() as conn:
@@ -569,83 +566,11 @@ def create_app(database_url=None):
         except ValueError as exc:
             raise HTTPException(422, str(exc)) from exc
 
-    @application.get("/api/reports")
-    def report_list(request: Request, dataset_id: DatasetId = "shortvideo"):
-        with request.app.state.engine.connect() as conn:
-            return [dict(row) for row in conn.execute(select(storage.reports).where(storage.reports.c.dataset_id == dataset_id).order_by(storage.reports.c.created_at.desc())).mappings()]
+    from .report_routes import register_routes as register_report_routes
+    register_report_routes(application, Filters, DatasetId, filtered, overview_payload, safe_cell)
 
-    @application.get("/api/reports/export")
-    def export(request: Request, filters: Filters,
-               kind: Literal["overview", "behaviors", "experiments"] = "overview",
-               format: Literal["csv", "xlsx"] = "csv"):
-        dataset, frame = filtered(request, filters)
-        overview_data = None
-        if kind == "behaviors":
-            rows = full_records(frame)
-        elif kind == "experiments":
-            with request.app.state.engine.connect() as conn:
-                found = conn.execute(select(storage.experiments).where(storage.experiments.c.dataset_id == dataset["id"])).mappings()
-                rows = [{"id": row["id"], "algorithm": row["algorithm"], "created_at": row["created_at"],
-                    **row["metrics"], "dataset_version": row["config"].get("dataset_version"),
-                    "top_k": row["config"].get("top_k"), "seed": row["config"].get("seed"), "protocol": row["protocol"]} for row in found]
-        else:
-            overview_data = overview_payload(request, dataset, frame, filters)
-            rows = overview_data["kpis"]
-        report_frame = pd.DataFrame(rows).map(safe_cell)
-        notes = {"dataset": dataset["name"], "dataset_version": dataset["version"], "source": dataset["source"],
-            "start": str(filters["start"] or ""), "end": str(filters["end"] or ""), "category": filters["category"] or "全部",
-            "completion_threshold": filters["completion_threshold"], "rows": len(frame),
-            "effective_view": "watch_time > 3 秒", "completion_rate": "watch_time / duration >= completion_threshold；仅计可计算观看比例的记录",
-            "click_rate": "未验证，禁止解释为真实视频 CTR", "time": time_definition(dataset),
-            "week": filters["week"] if filters["week"] is not None else "全部",
-            "precise_time": bool(dataset["capabilities"].get("precise_time")),
-            "sampling": dataset["quality"].get("sampling", "文件前 N 行顺序样本，非随机样本"), "deduplication": dataset["quality"].get("deduplication", ""),
-            "source_quality_status": dataset["quality"].get("source_quality", {}).get("status", "legacy_unverified"),
-            "upstream_verified": False}
-        notes["filter_scope"] = "行为记录按所列日期或官方周次、分类与阈值筛选；阈值仅改变指标，不删除事件。"
-        if dataset["id"] == storage.KUAIRAND_DATASET_ID:
-            notes["exposure_policy"] = filters["exposure_policy"] or "all"
-            notes["filter_scope"] = "行为记录按所列日期、分类和曝光方式筛选。完播阈值影响计算结果，事件范围由筛选条件决定。"
-        if kind == "experiments":
-            notes.update(start="不适用", end="不适用", week="不适用", category="不适用", completion_threshold="不适用",
-                rows=len(rows), filter_scope="保存的实验结果；当前行为日期、分类、完播阈值不适用。每行使用该实验自己的 dataset_version、top_k、seed 与 protocol；meta_dataset_version 仅为当前数据版本。")
-            if "exposure_policy" in notes:
-                notes["exposure_policy"] = "不适用"
-        # CSV carries provenance as regular columns so research scripts remain
-        # able to parse it with ordinary read_csv, without metadata preambles.
-        if format == "csv":
-            for column in [*event_schema.JSON_FIELDS, "source_context"]:
-                if column in report_frame:
-                    report_frame[column] = report_frame[column].map(lambda value: json.dumps(value, ensure_ascii=False, sort_keys=True))
-            for key in ["dataset_version", "source", "start", "end", "week", "time", "category", "completion_threshold", "effective_view", "completion_rate", "click_rate", "sampling", "deduplication", "filter_scope", "precise_time", "source_quality_status", "upstream_verified"]:
-                report_frame[f"meta_{key}"] = safe_cell(notes[key])
-            if "exposure_policy" in notes:
-                report_frame["meta_exposure_policy"] = notes["exposure_policy"]
-            data = report_frame.to_csv(index=False).encode("utf-8-sig")
-            media = "text/csv; charset=utf-8"
-        else:
-            stream = io.BytesIO()
-            with pd.ExcelWriter(stream, engine="openpyxl") as writer:
-                report_frame.to_excel(writer, sheet_name="数据", index=False)
-                if overview_data is not None:
-                    pd.DataFrame(overview_data["categories"]).map(safe_cell).to_excel(writer, sheet_name="分类表现", index=False)
-                    pd.DataFrame(overview_data["trend"]).map(safe_cell).to_excel(writer, sheet_name="时间趋势", index=False)
-                    if "exposure_comparison" in overview_data:
-                        pd.DataFrame(overview_data["exposure_comparison"]).map(safe_cell).to_excel(writer, sheet_name="曝光方式", index=False)
-                        daily = overview_data["exposure_daily"]
-                        columns = ["period", "exposure_policy", "views", "users", "effective_rate", "avg_watch_time",
-                                   "completion_rate", "completion_denominator", "like_rate", "like_denominator"]
-                        pd.DataFrame(daily, columns=columns).map(safe_cell).to_excel(writer, sheet_name="逐日曝光", index=False)
-                pd.DataFrame([{"key": k, "value": safe_cell(v)} for k, v in notes.items()]).to_excel(writer, sheet_name="口径与来源", index=False)
-            data = stream.getvalue()
-            media = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
-        report_id = uuid.uuid4().hex
-        name = f"pulselens-{kind}-{dataset['id']}.{format}"
-        with request.app.state.engine.begin() as conn:
-            conn.execute(storage.reports.insert().values(id=report_id, name=name, kind=kind,
-                dataset_id=dataset["id"], created_at=datetime.now(timezone.utc).isoformat(), row_count=len(rows)))
-        return StreamingResponse(io.BytesIO(data), media_type=media, headers={"Content-Disposition": f'attachment; filename="{name}"'})
-
+    from .research_index import router as research_index
+    application.include_router(research_index)
     from .category_analysis import register_routes as register_category_routes
     register_category_routes(application, load, params, safe_cell)
     from .parquet_routes import register_routes as register_parquet_routes
@@ -662,9 +587,8 @@ def create_app(database_url=None):
     application.include_router(robustness_router)
     from .vk_routes import router as vk_router
     application.include_router(vk_router)
-    dist = Path(__file__).resolve().parents[2] / "frontend" / "dist"
-    if dist.is_dir():
-        application.mount("/", StaticFiles(directory=dist, html=True), name="frontend")
+    if DIST:
+        application.mount("/", StaticFiles(directory=DIST, html=True), name="frontend")
     return application
 
 

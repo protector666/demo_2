@@ -1,0 +1,89 @@
+"""One SQL scope for pages, exports, profiles and analytical reads."""
+from typing import Literal
+
+import pandas as pd
+from fastapi import HTTPException
+from sqlalchemy import LargeBinary, cast, func, literal, or_, select
+
+from . import analytics, event_schema, storage
+
+
+SortField = Literal["time", "duration", "watch_time", "watch_ratio"]
+Direction = Literal["asc", "desc"]
+
+
+def validate(dataset, start, end, category, week):
+    if not dataset:
+        raise HTTPException(404, "数据集不存在。")
+    if dataset["status"] != "ready":
+        raise HTTPException(409, "该数据集尚未导入，请前往数据管理上传真实数据。")
+    if start and end and start > end:
+        raise HTTPException(422, "开始日期不能晚于结束日期。")
+    if dataset["time_granularity"] == "week" and (start or end):
+        raise HTTPException(422, "此数据源仅提供周次，请使用 week 筛选，不能按精确日期筛选。")
+    if week is not None and dataset["time_granularity"] != "week":
+        raise HTTPException(422, "周次筛选仅适用于 VK-LSVD。")
+    if category and dataset["capabilities"].get("category") is False:
+        raise HTTPException(422, "此数据源未提供内容分类。")
+
+
+def statement(engine, dataset_id, start, end, category, week, exposure_policy, *,
+              keyword="", user_id=None, user_search="", order=None, direction="desc"):
+    behaviors = storage.behaviors
+    c = behaviors.c
+    stmt = select(behaviors).where(behaviors.c.dataset_id == dataset_id)
+    if dataset_id == storage.KUAIRAND_DATASET_ID:
+        policy = behaviors.c.source_row_ids[(0, "context", "exposure_policy")].as_string()
+        stmt = stmt.add_columns(policy.label("exposure_policy"))
+        if exposure_policy is not None:
+            stmt = stmt.where(policy == exposure_policy)
+    if start:
+        stmt = stmt.where(behaviors.c.period >= start)
+    if end:
+        stmt = stmt.where(behaviors.c.period <= end)
+    if category:
+        stmt = stmt.where(behaviors.c.category == category)
+    if week is not None:
+        stmt = stmt.where(behaviors.c.period == f"week_{week:02d}")
+    # INSTR treats %, _ and backslashes literally. MySQL may use a
+    # case-insensitive collation, so compare binary values for identifiers.
+    def exact(column):
+        return cast(column, LargeBinary) if engine.dialect.name == "mysql" else column
+
+    if keyword:
+        stmt = stmt.where(or_(*(func.instr(exact(col), keyword) > 0 for col in (c.user_id, c.video_id, c.title))))
+    if user_search:
+        stmt = stmt.where(func.instr(exact(c.user_id), user_search) > 0)
+    if user_id is not None:
+        stmt = stmt.where(c.user_id == user_id)
+        if engine.dialect.name == "mysql":
+            # Bind a text literal first. Comparing LargeBinary to a Python str
+            # directly would make PyMySQL treat the identifier as a byte array.
+            stmt = stmt.where(exact(c.user_id) == exact(literal(user_id)))
+    if order:
+        column = c[order]
+        # Portable nulls-last ordering on both SQLite and MySQL.
+        stmt = stmt.order_by(column.is_(None), column.asc() if direction == "asc" else column.desc(), c.id.desc())
+    return stmt
+
+
+def page(engine, stmt, number, size):
+    # Sort only the primary keys. Decode JSON for the visible page alone.
+    table = storage.behaviors
+    ids = stmt.with_only_columns(table.c.id)
+    with engine.connect() as conn:
+        total = conn.scalar(select(func.count()).select_from(ids.order_by(None).subquery()))
+        keys = conn.scalars(ids.limit(size).offset((number - 1) * size)).all() if (number - 1) * size < total else []
+        frame = pd.read_sql(stmt.where(table.c.id.in_(keys)), conn)
+    return storage.normalize_behaviors(frame), total
+
+
+def records(frame, dataset):
+    base = analytics.behavior_records(frame)
+    extras = event_schema.defaults(frame)[event_schema.EXTRA_FIELDS].replace({float("nan"): None}).to_dict("records")
+    precise = dataset["capabilities"].get("precise_time")
+    for row, extra in zip(base, extras):
+        row.update(extra)
+        if not precise:
+            row["event_time"] = None
+    return base

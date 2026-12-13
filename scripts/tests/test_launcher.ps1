@@ -25,9 +25,10 @@ function Start-Process { $global:PulseLensLauncherLaunchAttempts++; throw 'Unexp
 function Stop-Process { $global:PulseLensLauncherStopAttempts++; throw 'Unexpected process stop during ownership test.' }
 
 try {
-    New-Item -ItemType Directory -Path (Join-Path $fixtureRoot '.venv\Scripts'), (Join-Path $fixtureRoot 'frontend\dist'), (Join-Path $fixtureRoot '.runtime') -Force | Out-Null
+    New-Item -ItemType Directory -Path (Join-Path $fixtureRoot '.venv\Scripts'), (Join-Path $fixtureRoot 'scripts'), (Join-Path $fixtureRoot '.runtime') -Force | Out-Null
     Copy-Item -LiteralPath (Join-Path $projectRoot 'start.ps1') -Destination (Join-Path $fixtureRoot 'start.ps1')
-    New-Item -ItemType File -Path (Join-Path $fixtureRoot '.venv\Scripts\python.exe'), (Join-Path $fixtureRoot 'frontend\dist\index.html') | Out-Null
+    New-Item -ItemType File -Path (Join-Path $fixtureRoot '.venv\Scripts\python.exe'), (Join-Path $fixtureRoot 'scripts\workbench.ps1') | Out-Null
+    Set-Content -LiteralPath (Join-Path $fixtureRoot 'scripts\workbench.ps1') -Value '[pscustomobject]@{version="fixture";build_id="test"}'
     $launchPath = Join-Path $fixtureRoot 'start.ps1'
     $recordPath = Join-Path $fixtureRoot '.runtime\server.json'
     $mysqlRecordPath = Join-Path $fixtureRoot '.runtime\server-mysql.json'
@@ -37,7 +38,7 @@ try {
     $env:DATABASE_URL = $null
     foreach ($case in @('owned_same_version', 'foreign_checkout', 'wrong_port', 'wrong_instance', 'missing_record', 'other_service', 'older_foreign_checkout', 'wrong_database_backend', 'owned_mysql_profile', 'mysql_missing_profile_record',
                          'active_mysql_other_port', 'unhealthy_mysql_other_port', 'unhealthy_same_port', 'reused_pid_executable', 'reused_pid_started', 'reused_pid_other_port', 'wrong_profile_record')) {
-        $ownedHealth = @{ service = 'pulselens'; status = 'ok'; version = '1.31.0'; instance_id = 'owned-instance'; database = 'sqlite' }
+        $ownedHealth = @{ service = 'pulselens'; status = 'ok'; version = 'fixture'; build_id = 'test'; instance_id = 'owned-instance'; database = 'sqlite' }
         $global:PulseLensLauncherMockHealth = @{18499=$ownedHealth}
         $global:PulseLensLauncherProcesses = @{$fakeId=[PSCustomObject]@{Id=$fakeId; Path=$executable; StartTime=$started}}
         $global:PulseLensLauncherProcessLookups = @()

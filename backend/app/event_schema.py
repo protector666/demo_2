@@ -65,7 +65,7 @@ def enrich(work, frame, precise, dataset_id, row_offset=0):
     known = [parse_json(value, {}) for value in frame.known_fields] if "known_fields" in frame else [{} for _ in range(len(frame))]
     for name, aliases in ACTIONS.items():
         source = next((alias for alias in aliases if alias in frame), None)
-        values = frame[source].fillna("").astype(str).str.strip().str.lower() if source else pd.Series("", index=frame.index)
+        values = frame[source].astype("string").fillna("").str.strip().str.lower() if source else pd.Series("", index=frame.index)
         statuses = values.isin(["true", "false", "1", "0", "1.0", "0.0", "yes", "no"])
         work[name] = values.isin(["true", "1", "1.0", "yes"])
         for i, value in enumerate(statuses):

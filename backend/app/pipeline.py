@@ -137,12 +137,15 @@ def activate(engine, manifest):
         for chunk in pd.read_csv(path, dtype=str, chunksize=2000, keep_default_na=False):
             records = deserialize(chunk).replace({np.nan: None}).to_dict("records")
             conn.execute(storage.behaviors.insert(), records)
+        description = "本地版本化研究数据，保留完整分类、行为与质量标记。"
+        if manifest["dataset_id"] == "vk_lsvd":
+            description = ("官方周次观测样本，保留来源索引与行为标记，未提供内容分类或精确时间。"
+                           if manifest["capabilities"].get("official_splits")
+                           else "上传的周次样本，未核验官方划分或周内顺序。")
         conn.execute(update(storage.datasets).where(storage.datasets.c.id == manifest["dataset_id"]).values(
             status="ready", source=manifest["source"], rows=manifest["rows"], users=manifest["users"], items=manifest["items"],
             version=manifest["version"], time_granularity="week" if manifest["dataset_id"] == "vk_lsvd" else "day",
-            capabilities=manifest["capabilities"], quality=manifest["quality"], description=(
-                "官方周次观测样本；保留来源索引与行为标记，未提供内容分类或精确时间。" if manifest["dataset_id"] == "vk_lsvd"
-                else "本地版本化研究数据；保留完整分类、行为与质量标记。")))
+            capabilities=manifest["capabilities"], quality=manifest["quality"], description=description))
 
 
 def publish_frame(engine, frame, dataset_id, source, quality, capabilities, *, snapshot_only=False):

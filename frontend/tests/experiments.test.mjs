@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { comparisonMismatches, protocolFingerprint, rankingPercent, intervalText } from '../src/experiments.js'
+import { experimentPreview, comparisonMismatches, protocolFingerprint, rankingPercent, intervalText } from '../src/experiments.js'
 
 const experiment = overrides => ({
   id:'one', dataset_id:'shortvideo', status:'completed', algorithm:'popularity',
@@ -45,4 +45,10 @@ test('rare rates remain visible and missing intervals never become zero confiden
   assert.equal(intervalText(null), '未保存')
   assert.equal(intervalText([null,0.1]), '未保存')
   assert.equal(intervalText([0,0]), '0.000% – 0.000%')
+})
+
+test('report preview reads the saved config, including zero seeds and historical versions',()=>{
+  const row=experiment({algorithm:'bpr',config:{dataset_version:'old',seed:0,ablation_variant:'multi',top_k:10},metrics:{ndcg:0.01234}})
+  assert.deepEqual(experimentPreview(row),['BPR-MF · 加入多行为',0,'old','1.234% @10'])
+  assert.deepEqual(experimentPreview({algorithm:'itemknn'}),['ItemKNN','—','未记录','—'])
 })

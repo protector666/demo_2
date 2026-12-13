@@ -1,5 +1,7 @@
 <script setup>
-import { computed } from 'vue'
+import ResearchTabs from './research/ResearchTabs.vue'
+import RecallEvidence from './research/RecallEvidence.vue'
+import { computed, ref } from 'vue'
 import { Download, FileChartColumn, FlaskConical } from 'lucide-vue-next'
 import { number } from '../api'
 import { rankingPercent } from '../experiments'
@@ -14,6 +16,8 @@ import KuairandProfileShuffle from './KuairandProfileShuffle.vue'
 
 const { data, loading, error, reload } = useQuery('/research/kuairand',()=>({}),false)
 const result = computed(()=>data.value?.summary)
+const section=ref('result')
+const sections=[['result','总体效果'],['recall','命中与召回'],['rankings','用户榜单'],['cutoffs','名次贡献'],['history','分组诊断'],['shuffle','打乱对照']]
 const metricLabels = {recall:'Recall@10', ndcg:'NDCG@10'}
 function points(value) {
   return `${value>0?'+':''}${(value*100).toFixed(2)}`
@@ -21,7 +25,8 @@ function points(value) {
 </script>
 
 <template>
-  <section class="panel kuairand-benchmark" aria-label="快手随机曝光候选基线">
+  <ResearchTabs v-if="result" v-model="section" :items="sections" label="快手研究分区"/>
+  <section v-if="!result||section==='result'" class="panel kuairand-benchmark" aria-label="快手随机曝光候选基线">
     <div class="panel-heading table-heading">
       <div>
         <h2><FlaskConical :size="18"/>快手随机曝光候选基线</h2>
@@ -41,6 +46,7 @@ function points(value) {
         <div><dt>用户–视频候选</dt><dd>{{ number(result.counts.candidates) }}</dd></div>
         <div><dt>有效观看目标</dt><dd>{{ number(result.counts.targets) }}</dd></div>
       </dl>
+      <button class="recall-link" @click="section='recall'">如何解释命中数与平均召回率的差异？ <span>查看分解 →</span></button>
       <div class="table-scroll">
         <table>
           <thead><tr><th scope="col">基线</th><th scope="col" class="numeric">Recall@10</th><th scope="col" class="numeric">NDCG@10</th><th scope="col" class="numeric">候选覆盖率</th></tr></thead>
@@ -74,10 +80,11 @@ function points(value) {
       <div class="panel-footnote">评估范围为实际随机曝光的候选。线上收益需要独立验证。</div>
     </template>
   </section>
-  <KuairandProfileShuffle v-if="result" :key="`shuffle-${result.version}`" :version="result.version"/>
-  <KuairandNdcgCutoffs v-if="result" :key="`cutoffs-${result.version}`" :version="result.version"/>
-  <KuairandHistory v-if="result" :key="result.version" :version="result.version"/>
-  <KuairandUserRankings v-if="result" :key="`rankings-${result.version}`" :version="result.version"/>
+  <RecallEvidence v-if="result&&section==='recall'" :key="result.version" :version="result.version"/>
+  <KuairandProfileShuffle v-if="result&&section==='shuffle'" :key="`shuffle-${result.version}`" :version="result.version"/>
+  <KuairandNdcgCutoffs v-if="result&&section==='cutoffs'" :key="`cutoffs-${result.version}`" :version="result.version"/>
+  <KuairandHistory v-if="result&&section==='history'" :key="result.version" :version="result.version"/>
+  <KuairandUserRankings v-if="result&&section==='rankings'" :key="`rankings-${result.version}`" :version="result.version"/>
 </template>
 
 <style scoped>

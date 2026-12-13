@@ -3,4 +3,5 @@ import App from './App.vue'
 import './style.css'
 import './data-quality.css'
 import './workspace.css'
+import './workbench.css'
 createApp(App).mount('#app')
