@@ -10,7 +10,8 @@ from sqlalchemy import select
 
 from . import ingestion, pipeline, storage, vk_ingestion
 from .analysis_scope import DatasetId, UploadDatasetId
-from .import_contracts import read_upload, validate_annotations
+from .import_contracts import validate_annotations
+from .upload_files import read_table, upload_stream
 
 
 router = APIRouter()
@@ -126,32 +127,13 @@ def import_recovered(request: Request, body: RecoveredImport):
 @router.post("/api/import/upload")
 async def upload(request: Request, file: UploadFile = File(...), dataset_id: UploadDatasetId = Form("shortvideo"),
                  limit: int = Form(100000, ge=100, le=1000000)):
-    if not file.filename or not file.filename.lower().endswith((".csv", ".parquet")):
-        raise HTTPException(422, "请上传 UTF-8 CSV 或 Parquet 文件。")
-    # Stream to a bounded spooled file; no user filename is used as a path.
-    import tempfile
-    total = 0
-    with tempfile.SpooledTemporaryFile(max_size=8 * 1024 * 1024) as stream:
-        while chunk := await file.read(1024 * 1024):
-            total += len(chunk)
-            if total > 100 * 1024 * 1024:
-                raise HTTPException(413, "上传上限为 100 MiB；大文件请使用本地导入或 CLI。")
-            stream.write(chunk)
-        stream.seek(0)
-        try:
-            if file.filename.lower().endswith(".parquet"):
-                try:
-                    import pyarrow.parquet as pq
-                except ImportError as exc:
-                    raise HTTPException(422, "Parquet 支持需要额外安装 pyarrow；也可先转换为 CSV。") from exc
-                batch = pq.ParquetFile(stream).iter_batches(batch_size=limit)
-                first = next(batch, None)
-                frame = first.to_pandas() if first is not None else pd.DataFrame()
-            else:
-                frame = read_upload(stream, limit)
-            validate_annotations(frame)
-            with request.app.state.lock:
-                return ingestion.import_frame(request.app.state.engine, frame, dataset_id,
-                    f"上传 {Path(file.filename).name} 前 {limit:,} 行（真实数据样本）")
-        except (ValueError, UnicodeError, pd.errors.ParserError) as exc:
-            raise HTTPException(422, f"导入失败：{exc}") from exc
+    stream = await upload_stream(file)
+    try:
+        with stream:
+            frame = read_table(stream, file.filename, limit)
+        validate_annotations(frame)
+        with request.app.state.lock:
+            return ingestion.import_frame(request.app.state.engine, frame, dataset_id,
+                f"上传 {Path(file.filename).name} 前 {limit:,} 行（真实数据样本）")
+    except (ValueError, UnicodeError, pd.errors.ParserError) as exc:
+        raise HTTPException(422, f"导入失败：{exc}") from exc

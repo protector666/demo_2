@@ -19,7 +19,7 @@ def bool_column(series):
     return series.astype("string").fillna("false").str.strip().str.lower().isin(["true", "1", "1.0", "yes"])
 
 
-def normalize(frame, dataset_id, category_source=CATEGORY_SOURCE, *, row_offset=0):
+def normalize(frame, dataset_id, category_source=CATEGORY_SOURCE, *, row_offset=0, audit=None, checkpoint=None):
     if frame.empty:
         raise ValueError("文件没有行为记录。")
     raw_rows = len(frame)
@@ -91,14 +91,20 @@ def normalize(frame, dataset_id, category_source=CATEGORY_SOURCE, *, row_offset=
     invalid_rows = int((~valid).sum())
     quarantine = work[["user_id", "video_id", "event_time"]].apply(tuple, axis=1).isin(bad_keys) if bad_keys else pd.Series(False, index=work.index)
     quarantine_rows = int((valid & quarantine).sum())
+    if checkpoint:
+        checkpoint("merging")
+    if audit is not None:
+        original = work
     work = work.loc[valid & ~quarantine].copy()
     accepted_counts = work.groupby(["user_id", "video_id", "event_time"]).size().to_dict()
     key = ["user_id", "video_id", "event_time"]
     # Boolean aggregation avoids losing a positive signal in expanded rows.
-    work = event_schema.merge(work)
+    work = event_schema.merge(work, checkpoint)
     conflicts = work.quality_flags.map(event_schema.feedback_conflict)
     conflict_keys = set(map(tuple, work.loc[conflicts, ["user_id", "video_id", "event_time"]].itertuples(index=False, name=None)))
     quarantine_rows += sum(int(accepted_counts[key]) for key in conflict_keys)
+    if audit is not None:
+        audit(original, valid, quarantine, conflict_keys)
     bad_keys.update(conflict_keys)
     work = work.loc[~conflicts].copy()
     if not present["event_time"]:
@@ -126,11 +132,11 @@ def normalize(frame, dataset_id, category_source=CATEGORY_SOURCE, *, row_offset=
     return work, quality, capabilities
 
 
-def import_frame(engine, frame, dataset_id, source, *, source_quality=None, sampling=None):
+def prepare_frame(frame, dataset_id, *, source_quality=None, sampling=None, audit=None, checkpoint=None):
     # Only a dedicated source reader can supply verified, structured locators.
     supplied = frame if source_quality is not None else frame.drop(columns=["source_row_ids"], errors="ignore")
-    clean, quality, capabilities = normalize(supplied, dataset_id)
-    if clean.empty:
+    clean, quality, capabilities = normalize(supplied, dataset_id, audit=audit, checkpoint=checkpoint)
+    if clean.empty and audit is None:
         raise ValueError("清洗后没有有效样本，请检查 ID、观看时长、视频时长与时间字段。")
     from . import pipeline
     raw_canonical = frame.reindex(columns=sorted(frame.columns)).to_csv(index=False, lineterminator="\n", float_format="%.17g")
@@ -139,6 +145,12 @@ def import_frame(engine, frame, dataset_id, source, *, source_quality=None, samp
     quality["input_sha256"] = hashlib.sha256(raw_canonical.encode("utf-8")).hexdigest()
     quality["source_quality"] = source_quality or pipeline.source_quality("unverified_upload")
     quality["sampling_config"] = sampling or {"method": "prefix", "window_complete": False}
+    return clean, quality, capabilities
+
+
+def import_frame(engine, frame, dataset_id, source, *, source_quality=None, sampling=None):
+    from . import pipeline
+    clean, quality, capabilities = prepare_frame(frame, dataset_id, source_quality=source_quality, sampling=sampling)
     return pipeline.publish_frame(engine, clean, dataset_id, source, quality, capabilities)
 
 

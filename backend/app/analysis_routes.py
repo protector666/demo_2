@@ -1,9 +1,10 @@
 """Analysis endpoints for all three datasets."""
 from collections import Counter
+from typing import Literal
 
 from fastapi import APIRouter, HTTPException, Query, Request
 
-from . import analytics, behavior_query, storage
+from . import analytics, behavior_insights, behavior_query, profile_insights, storage
 from .analysis_scope import DatasetId, Filters, filtered
 from .analysis_service import action_counts, capability_values, overview_payload
 
@@ -26,6 +27,15 @@ def overview(request: Request, filters: Filters, include_actions: bool = False):
     return payload
 
 
+@router.get("/api/behavior-insights")
+def insights(request: Request, filters: Filters, comparison: Literal["halves", "previous"] = "halves"):
+    # Keep the source, category and exposure scope when looking back before the window.
+    scope = {**filters, "start": None, "end": None, "week": None}
+    dataset, frame = filtered(request, scope, projection="insights")
+    behavior_query.validate(dataset, filters["start"], filters["end"], filters["category"], filters["week"])
+    return behavior_insights.describe(dataset, frame, filters, comparison)
+
+
 @router.get("/api/behaviors")
 def behavior_list(request: Request, filters: Filters, page: int = Query(1, ge=1),
                   page_size: int = Query(20, ge=1, le=100), q: str = Query("", max_length=150),
@@ -43,6 +53,15 @@ def users(request: Request, filters: Filters, page: int = Query(1, ge=1),
     segments = Counter(row["segment"] for row in rows)
     return capability_values({"items": rows[(page - 1) * page_size:page * page_size], "total": len(rows),
         "page": page, "page_size": page_size, "segments": [{"name": k, "value": v} for k, v in segments.items()]}, dataset)
+
+
+@router.get("/api/profile-insights")
+def profile_statistics(request: Request, filters: Filters, user_id: str = Query(..., min_length=1, max_length=150)):
+    dataset, frame = filtered(request, filters, projection="profile")
+    result = profile_insights.describe(dataset, frame, user_id, filters["completion_threshold"])
+    if result is None:
+        raise HTTPException(404, "当前筛选中没有该匿名用户。")
+    return result
 
 
 @router.get("/api/user-profile")

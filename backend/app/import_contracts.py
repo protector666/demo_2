@@ -51,7 +51,7 @@ def epoch_seconds(series):
     return seconds
 
 
-def read_upload(stream, limit):
+def read_upload(stream, limit, identifiers=()):
     """Validate the header before pandas silently renames duplicate fields."""
     wrapper = io.TextIOWrapper(stream, encoding="utf-8-sig", newline="")
     try:
@@ -64,8 +64,10 @@ def read_upload(stream, limit):
     duplicates = [name for name, count in Counter(header).items() if count > 1]
     if duplicates:
         raise ValueError("表头字段重复，请保留唯一列名：" + "、".join(duplicates))
+    if identifiers is None:
+        return pd.read_csv(stream, nrows=limit, dtype=str, keep_default_na=False)
     # Restrict NA inference to non-identifiers. Strings like NA and NULL are valid IDs.
-    return pd.read_csv(stream, nrows=limit, converters={key: str for key in ID_TYPES if key in header})
+    return pd.read_csv(stream, nrows=limit, converters={key: str for key in (*ID_TYPES, *identifiers) if key in header})
 
 
 def validate_annotations(frame):

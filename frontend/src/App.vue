@@ -19,8 +19,8 @@ import { EXPOSURE_LABELS,KUAIRAND_DATASET,sourceQuality } from './quality'
 const nav = [
   {id:'overview',label:'分析概览',icon:LayoutDashboard,description:'当前样本的观看趋势、互动表现与内容分布'},
   {id:'data',label:'数据管理',icon:Database,description:'核对数据来源，管理导入记录和样本版本。'},
-  {id:'behaviors',label:'行为探索',icon:MousePointer2,description:'按用户、视频或标题查找原始观测。'},
-  {id:'users',label:'用户画像',icon:UsersRound,description:'按观看习惯分群，查看个人行为与观看记录。'},
+  {id:'behaviors',label:'行为探索',icon:MousePointer2,description:'查询行为日志，比较活跃、留存和重复观看。'},
+  {id:'users',label:'用户画像',icon:UsersRound,description:'查看观看轨迹、兴趣变化和行为相似的用户。'},
   {id:'experiments',label:'推荐实验室',icon:FlaskConical,description:'在同一评估协议下，检验推荐算法的表现。'},
   {id:'bias',label:'时长偏差研究',icon:ChartNoAxesCombined,description:'观看得更久，是否意味着更感兴趣？'},
   {id:'reports',label:'报表中心',icon:Files,description:'下载筛选后的数据或核验独立研究结果。'},

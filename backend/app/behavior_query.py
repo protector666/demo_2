@@ -74,10 +74,12 @@ def summary(engine, stmt, projection):
     columns = [c.user_id, c.watch_time, c.watch_ratio, c.liked,
                type_coerce(c.known_fields, Text).label("known_fields")]
     actions = ["liked"]
-    if projection == "overview":
+    if projection in ("overview", "insights", "profile"):
+        if projection != "overview":
+            columns.extend([c.video_id, c.event_time, c.duration])
         actions = list(event_schema.ACTIONS)
         columns.extend([c.category, c.period, *(c[key] for key in actions if key != "liked")])
-        if "exposure_policy" in stmt.selected_columns:
+        if projection == "overview" and "exposure_policy" in stmt.selected_columns:
             columns.append(stmt.selected_columns.exposure_policy)
     elif projection == "users":
         columns.append(c.category)

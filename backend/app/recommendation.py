@@ -51,13 +51,15 @@ class Recommender:
             self.neighbors[item] = heapq.nsmallest(50, scores, key=lambda pair: (-pair[1], pair[0]))
         return self.neighbors[item]
 
+    def context_items(self, user_id):
+        return list(dict.fromkeys(reversed(self.history.get(user_id, []))))[:50]
+
     def rank(self, user_id, top_k):
         if self.cancel_check:
             self.cancel_check()
         seen, scores = self.seen.get(user_id, set()), Counter()
         if self.algorithm == "itemknn":
-            context = list(dict.fromkeys(reversed(self.history.get(user_id, []))))[:50]
-            for item in context:
+            for item in self.context_items(user_id):
                 for candidate, score in self.nearest(item):
                     if candidate not in seen:
                         scores[candidate] += score
@@ -144,8 +146,15 @@ def recommend(frame, user_id, top_k, algorithm="itemknn"):
     items = []
     for entry in model.rank(user_id, top_k):
         meta = model.meta[entry["video_id"]]
-        reason = {"item_similarity": "训练期共同观看相似物品；同分时按相关行为热度排序",
-            "popularity_fallback": "没有可用的共同观看相似分数，回退为训练期相关行为热度",
-            "popularity": "按训练期有效观看或已知点赞行为热度排序，未使用测试行为"}[entry["method"]]
+        if entry["method"] == "item_similarity":
+            contributions = [(score, seen) for seen in model.context_items(user_id)
+                             for candidate, score in model.nearest(seen) if candidate == entry["video_id"]]
+            score, seen = max(contributions)
+            reason = (f"训练期有 {len(contributions)} 个相关视频贡献相似度，"
+                      f"其中视频 {seen} 贡献最高（{score:.3f}），总分 {entry['similarity_score']:.3f}。")
+        else:
+            method = ("没有可用的物品相似度，回退为训练期热度" if entry["method"] == "popularity_fallback"
+                      else "按训练期热度排序")
+            reason = f"{method}。训练期有 {entry['train_positive_count']} 条相关行为。"
         items.append({**entry, "category": meta["category"], "title": meta["title"], "reason": reason})
     return {"user_id": user_id, "algorithm": algorithm, "items": items}

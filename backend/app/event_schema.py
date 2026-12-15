@@ -112,10 +112,12 @@ def enrich(work, frame, precise, dataset_id, row_offset=0):
     return bad_keys
 
 
-def merge(frame):
+def merge(frame, checkpoint=None):
     groups = {}
     conflict_fields = ["watch_time", "duration", "title", "period", *TEXT_FIELDS, *NUMBER_FIELDS]
-    for value in frame.to_dict("records"):
+    for i, value in enumerate(frame.to_dict("records")):
+        if checkpoint and i % 2048 == 0:
+            checkpoint("merging", i, len(frame))
         key = (value["user_id"], value["video_id"], value["event_time"])
         if key not in groups:
             groups[key] = {"row": value.copy(), "flags": set(), "seen": {}, "actions": {name: set() for name in ACTIONS},

@@ -1,6 +1,6 @@
 # PulseLens 项目现状
 
-**2026-12-13 开发分支**　`feature/stage2-backend-performance` 已完成 [DEV-005 和 DEV-006](STAGE2.md)。QA-001 已在本机独立安装并完成双库核验，异机安装仍待复核。运行 `.\start.cmd` 使用 1.32.0-rc.1 工作台。正式清单和原构建保留。
+**2026-12-13 开发分支**　`feature/stage3-data-insights` 已完成[第三阶段数据治理、行为分析与画像](STAGE3.md)。下一轮进入第四阶段。第二阶段的 [QA-001](STAGE2.md) 仍需在另一台机器复核安装。运行 `.\start.cmd` 使用 1.32.0-rc.1 工作台，保留原始发布清单和构建。
 
 ## 开发进度
 

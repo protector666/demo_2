@@ -7,6 +7,7 @@ import { number } from '../api'
 import { KUAIRAND_DATASET,sourceQuality,samplingDescription,deduplicationDescription } from '../quality'
 import RecoveryPanel from '../components/RecoveryPanel.vue'
 import DatasetVersions from '../components/DatasetVersions.vue'
+import ImportReview from '../components/ImportReview.vue'
 import CohortImport from '../components/CohortImport.vue'
 import VkImport from '../components/VkImport.vue'
 import GeminiSource from '../components/GeminiSource.vue'
@@ -43,9 +44,10 @@ function selectSource(id){
   <div class="source-grid"><button v-for="source in state.datasets" :key="source.id" :class="['source-card',{selected:state.dataset===source.id}]" @click="selectSource(source.id)"><div class="source-card-top"><span :class="['source-logo',source.id==='shortvideo'?'purple':'blue']"><Database :size="23"/></span><span :class="['pill',sourceQuality(source).tone]">{{sourceQuality(source).label}}</span></div><h3>{{source.name}}</h3><p>{{sourceQuality(source).detail}}</p><div class="source-counts"><div><strong>{{number(source.rows)}}</strong><small>已导入事件</small></div><div><strong>{{number(source.users)}}</strong><small>匿名用户</small></div><div><strong>{{number(source.items)}}</strong><small>视频</small></div></div><div class="source-card-foot"><span class="source-card-version" :title="source.version">{{source.version||'等待数据'}}</span><span v-if="state.dataset===source.id"><CheckCircle2 :size="15"/>当前数据源</span><span v-else>选择数据源 <ArrowRight :size="14"/></span></div></button></div>
   <ResearchTabs v-model="section" :items="sections" label="数据管理分区"/>
   <div v-show="section==='source'">
+  <ImportReview v-if="!kuairand" ref="importer" :key="state.dataset"/>
   <GeminiSource v-if="state.dataset==='shortvideo'"/>
   <RecoveryPanel v-if="state.dataset==='shortvideo'" @refresh="recoveryRefresh++"/>
-  <CohortImport ref="importer" v-if="state.dataset==='shortvideo'" :refresh-key="recoveryRefresh"/>
+  <CohortImport v-if="state.dataset==='shortvideo'" :refresh-key="recoveryRefresh"/>
   <VkImport v-else-if="state.dataset==='vk_lsvd'"/>
   <section v-if="kuairand" class="panel compact-panel">
     <div class="panel-heading">

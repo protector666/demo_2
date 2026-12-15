@@ -11,7 +11,7 @@ from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 from sqlalchemy import select
 
-from . import analysis_routes, dataset_routes, experiment_jobs, experiment_routes, storage
+from . import analysis_routes, dataset_routes, experiment_jobs, experiment_routes, import_routes, storage
 from .analysis_scope import load, params
 from .report_routes import register_routes as register_report_routes
 from .report_writer import safe_cell
@@ -27,9 +27,13 @@ def create_app(database_url=None):
         application.state.lock = threading.RLock()
         application.state.instance_id = uuid.uuid4().hex
         application.state.experiment_jobs = experiment_jobs.ExperimentJobs(application.state.engine)
-        yield
-        application.state.experiment_jobs.close()
-        application.state.engine.dispose()
+        application.state.drafts = import_routes.Drafts()
+        try:
+            yield
+        finally:
+            application.state.drafts.close()
+            application.state.experiment_jobs.close()
+            application.state.engine.dispose()
 
     application = FastAPI(title="PulseLens 短视频推荐分析", version=VERSION, lifespan=lifespan)
     application.add_middleware(CORSMiddleware, allow_origins=["http://127.0.0.1:5173", "http://localhost:5173"],
@@ -57,6 +61,7 @@ def create_app(database_url=None):
             "service": "pulselens", "process_id": os.getpid(), "instance_id": request.app.state.instance_id}
 
     application.include_router(dataset_routes.router)
+    application.include_router(import_routes.router)
     application.include_router(analysis_routes.router)
     application.include_router(experiment_routes.router)
     register_report_routes(application)

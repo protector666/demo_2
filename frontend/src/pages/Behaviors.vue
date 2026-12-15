@@ -1,4 +1,6 @@
 <script setup>
+import BehaviorInsights from '../components/BehaviorInsights.vue'
+import ResearchTabs from '../components/research/ResearchTabs.vue'
 import { useDialogFocus } from "../components/dialog"
 import { computed, ref, watch } from 'vue'
 import { useSearch } from '../composables/useSearch'
@@ -26,9 +28,13 @@ function known(row, feedback) {
   return !!selectedDataset.value?.capabilities?.[feedback.capability] && row[feedback.key]!=null && row.known_fields?.[feedback.key]!==false
 }
 
+const section = ref("logs")
 const pending = computed(() => loading.value || q.value !== query.value || !data.value || !!error.value)
 </script>
 <template>
+ <ResearchTabs v-model="section" :items="[['logs','行为日志'],['insights','行为洞察']]" label="行为探索分区"/>
+ <BehaviorInsights v-if="section==='insights'"/>
+ <template v-else>
  <section class="panel"><div class="panel-heading table-heading"><div><h2>行为日志</h2><p>{{pending ? "按用户 ID、视频 ID 或标题搜索" : "共 " + number(data.total) + " 条匹配记录，导出包含全部匹配页"}}</p></div><div class="actions"><label class="search-input"><Search :size="16"/><input v-model="q" maxlength="150" placeholder="搜索用户、视频或标题" aria-label="搜索行为日志"/></label><button v-for="fmt in ['csv','xlsx']" :key="fmt" class="btn" :disabled="pending||state.exporting||!data?.total||!selectedDataset?.version" @click="download('behaviors',fmt,query,scope())"><Download :size="15"/>{{fmt.toUpperCase()}}</button></div></div>
  <div class="list-controls">
    <label>排序
@@ -123,6 +129,7 @@ const pending = computed(() => loading.value || q.value !== query.value || !data
    </section>
  </div>
  <div class="note-box"><SlidersHorizontal :size="16"/><span>观看比例进度条最高展示 100%，数值保留重播比例；观看秒数保留可能的重播行为。字段缺失的互动不会被当作真实的否定行为推断。<template v-if="kuairand"> 时长未知的记录保留观看与互动，观看比例留空。</template><template v-if="weekly && selectedDataset?.capabilities?.official_splits"> 官方周次与零基文件行号用于追溯来源，不能当作精确曝光时间；打开评论区、点击作者分别保留，不计作评论或视频点击。</template><template v-else-if="weekly"> 兼容上传使用文件提供的周次，无法核验官方划分或周内顺序。</template></span></div>
+ </template>
 </template>
 
 <style scoped>

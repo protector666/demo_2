@@ -6,6 +6,8 @@ import { state,params,notify,selectedDataset } from '../store'
 import { request,queryString,number,percent } from '../api'
 import { evaluationAvailability,exposureLabel,EXPOSURE_LABELS,KUAIRAND_DATASET,recordPeriod,recordSource } from '../quality'
 import DataState from '../components/DataState.vue'
+import ProfileInsights from '../components/ProfileInsights.vue'
+import ResearchTabs from '../components/research/ResearchTabs.vue'
 import Chart from '../components/Chart.vue'
 import Pagination from '../components/Pagination.vue'
 import { useDialogFocus } from '../components/dialog'
@@ -16,7 +18,7 @@ const weekly=computed(()=>selectedDataset.value?.time_granularity==='week')
 const kuairand=computed(()=>state.dataset===KUAIRAND_DATASET)
 const profileFeedback={followed:'已关注',commented:'已评论',shared:'已转发',disliked:'负反馈'}
 const showAllCategories=ref(false)
-const historyLimit = ref(10)
+const historyLimit = ref(10), section=ref('history')
 const visibleRecords = computed(()=>detail.value?.history?.slice(0,historyLimit.value)||[])
 const categoryPreviewSize=6
 const profileDistribution=computed(()=>{
@@ -35,7 +37,7 @@ useDialogFocus(() => !!detail.value||detailLoading.value, closeDetail)
 onBeforeUnmount(closeDetail)
 watch(()=>[state.dataset,state.start,state.end,state.week,state.category,state.exposurePolicy,state.threshold,state.revision],()=>{page.value=1;closeDetail()})
 const segmentOption=computed(()=>({tooltip:{trigger:'item',renderMode:'richText'},series:[{type:'pie',radius:['63%','84%'],center:['50%','50%'],avoidLabelOverlap:true,label:{show:false},data:data.value?.segments||[],itemStyle:{borderWidth:4,borderColor:state.dark?'#1c253d':'#fff',borderRadius:5}}]}))
-async function open(user){const token=++detailToken,dataset=state.dataset;recommendToken++;recommendLoading.value=false;detailLoading.value=true;detail.value=null;recommendations.value=null;try{const result=await request(`/user-profile?${queryString(params({user_id:user.user_id}))}`);if(token===detailToken&&dataset===state.dataset)detail.value=result}catch(e){if(token===detailToken)notify(e.message)}finally{if(token===detailToken)detailLoading.value=false}}
+async function open(user){section.value='history';historyLimit.value=10;showAllCategories.value=false;const token=++detailToken,dataset=state.dataset;recommendToken++;recommendLoading.value=false;detailLoading.value=true;detail.value=null;recommendations.value=null;try{const result=await request(`/user-profile?${queryString(params({user_id:user.user_id}))}`);if(token===detailToken&&dataset===state.dataset)detail.value=result}catch(e){if(token===detailToken)notify(e.message)}finally{if(token===detailToken)detailLoading.value=false}}
 async function recommend(){if(!detail.value||!evaluation.value.supported||recommendLoading.value)return;const token=++recommendToken,dataset=state.dataset,user=detail.value.user_id;recommendLoading.value=true;try{const result=await request(`/recommendations?${queryString({dataset_id:dataset,user_id:user,top_k:6})}`);if(token===recommendToken&&dataset===state.dataset&&user===detail.value?.user_id)recommendations.value=result}catch(e){if(token===recommendToken)notify(e.message)}finally{if(token===recommendToken)recommendLoading.value=false}}
 </script>
 <template>
@@ -54,6 +56,9 @@ async function recommend(){if(!detail.value||!evaluation.value.supported||recomm
          <div><strong>{{ number(detail.avg_watch_time) }}s</strong><span>平均观看</span></div>
          <div><strong>{{ percent(detail.completion_rate) }}</strong><span>近似完播率</span></div>
        </div>
+       <ResearchTabs v-model="section" :items="[['history','观看轨迹'],['analysis','兴趣与相似用户']]" label="画像分区"/>
+       <ProfileInsights v-if="section==='analysis'" :user-id="detail.user_id" @open="open"/>
+       <template v-else>
        <template v-if="hasCategory || profileDistribution.length">
          <h4>{{ hasCategory ? '已观测内容分布' : '所看视频时长分布' }}</h4>
          <p v-if="kuairand" class="field-help">按已观测记录的一级分类统计，分类来自快手发布的模型预测。</p>
@@ -96,11 +101,12 @@ async function recommend(){if(!detail.value||!evaluation.value.supported||recomm
          <button class="text-btn" v-if="historyLimit<detail.history?.length" @click="historyLimit+=10">加载更多记录</button>
          <button class="text-btn" v-else-if="historyLimit>10" @click="historyLimit=10">收起记录</button>
        </div>
+       </template>
        <button v-if="!kuairand" class="btn primary full-width" :disabled="recommendLoading || !evaluation.supported" @click="recommend"><Sparkles :size="16"/>{{ recommendLoading ? '正在生成推荐…' : '生成离线推荐' }}</button>
        <p v-if="!evaluation.supported && !kuairand" class="field-help">{{ evaluation.reason }}</p>
        <div v-if="recommendations" class="recommendations">
          <h4>{{ recommendations.algorithm }} · 候选视频</h4>
-         <p class="muted">推荐使用训练历史，过滤已看视频；结果不代表线上效果。</p>
+         <p class="muted">推荐使用当前版本完整训练段，过滤训练段已看视频，不受页面日期、分类和阈值筛选影响。</p>
          <article v-for="item in recommendations.items" :key="item.video_id">
            <strong>{{ item.title || `视频 ${item.video_id}` }}</strong>
            <span v-if="hasCategory" class="pill quiet">{{ item.category }}</span><p>{{ item.reason }}</p>
