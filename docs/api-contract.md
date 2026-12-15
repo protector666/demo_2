@@ -6,7 +6,7 @@
 
 - `GET /api/health` 返回服务、数据库类型、版本、进程实例和构建标识。`GET /api/datasets?include_categories=true` 返回就绪状态、数据版本、能力、质量及分类。
 - `dataset_id` 取 `shortvideo`、`vk_lsvd`、`kuairand_pure`。清华和快手使用 ISO 日期 `start`、`end`，VK 使用 `week`（0 至 26）。可选 `category` 取数据源支持的分类。仅快手支持 `exposure_policy=standard|random`。`completion_threshold` 范围 0.5 至 1，默认 0.9。时长单位为秒，比例以小数返回，缺失分母时查看指标口径。
-- `GET /api/overview`、`GET /api/actions`、`GET /api/bias` 和 `GET /api/metrics` 分别提供概览、反馈分母、时长分析和口径。`GET /api/behavior-insights` 支持 `comparison=halves|previous`。
+- `GET /api/overview`、`GET /api/actions`、`GET /api/bias` 和 `GET /api/metrics` 分别提供概览、反馈分母、时长分析和口径。时长散点按事件 ID 升序对齐，排除缺少时长、观看秒数或观看比例的记录后，超过 700 条时用种子 42 抽取 700 条。抽样只用于散点图。`GET /api/behavior-insights` 支持 `comparison=halves|previous`。
 - `GET /api/behaviors` 支持 `q` 字面匹配，`sort=time|duration|watch_time|watch_ratio`，`direction=asc|desc`，`page` 从 1 开始，`page_size` 上限 100。`GET /api/users`、`GET /api/user-profile` 和 `GET /api/profile-insights` 用于用户列表和画像，后两者用 `user_id` 查询。ID 保留为字符串。
 - 清华与 VK 上传使用 `POST /api/import/inspect` 检查表头，再向 `POST /api/import/drafts` 提交 multipart 表单 `file`、`dataset_id`、`limit`、`mapping` 和 `policy=isolate|strict`。`GET /api/import/drafts/{token}` 读取进度，追加 `/issues.csv` 下载隔离明细。对草稿执行 `POST /api/import/drafts/{token}/publish` 或 `POST /api/import/drafts/{token}/cancel`。`GET /api/datasets/{dataset_id}/versions` 列出版本，`POST /api/datasets/{dataset_id}/versions/{version}/restore` 激活对应快照。
 

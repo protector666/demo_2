@@ -3,6 +3,7 @@ import io
 import pandas as pd
 from openpyxl import load_workbook
 
+from app import analytics, storage
 from app.ingestion import import_frame
 from app.main import safe_cell
 
@@ -49,6 +50,23 @@ def test_unavailable_source_and_empty_filtered_results_are_explicit(client):
     assert kpis(client.get("/api/overview?category=不存在"))["views"]["value"] == 0
     assert kpis(client.get("/api/overview?category=不存在"))["completion_rate"]["value"] is None
     assert client.get("/api/bias?category=不存在").json()["correlation"] is None
+
+
+def test_bias_sample_is_independent_of_scan_order(client, sample):
+    engine = client.app.state.engine
+    frame = pd.concat([sample] * 25, ignore_index=True)
+    frame["event_time"] = 1663300000 + frame.index
+    frame["watch_time"] = (frame.index + 1) / 100
+    import_frame(engine, frame, "shortvideo", "sample order")
+
+    def scatter(direction):
+        projected = storage.read_behaviors(engine, "shortvideo", projection="bias", order="id", direction=direction)
+        return analytics.bias(projected)["scatter"]
+
+    response = client.get("/api/bias").json()
+    assert response["total_rows"] == 750
+    assert len(response["scatter"]) == 700
+    assert response["scatter"] == scatter("asc") == scatter("desc")
 
 
 def test_missing_likes_yields_unavailable_not_zero(client, sample):

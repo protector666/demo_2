@@ -1,5 +1,7 @@
 import csv
+import hashlib
 import io
+import json
 
 import pandas as pd
 import pytest
@@ -58,12 +60,27 @@ def test_empty_result_has_no_fabricated_rates():
     assert result["summary"]["events"] == result["summary"]["contribution_sum"] == 0
 
 
-def test_live_small_dictionary_matches_audited_bytes(monkeypatch, tmp_path):
+def test_live_small_dictionary_matches_audited_bytes():
+    if not analysis.ingestion.CATEGORY_SOURCE.exists():
+        pytest.skip("External Gemini_job category dictionary is absent")
     roots, digest = analysis.root_taxonomy()
     assert len(roots) > 1 and len(digest) == 64
-    path = tmp_path / "changed.csv"
-    path.write_text("changed", encoding="utf-8")
+
+
+def test_root_dictionary_requires_audited_bytes(monkeypatch, tmp_path):
+    path = tmp_path / "categories.csv"
+    audit = tmp_path / "catalog.json"
+    raw = ("category_id,category_level,root_id,category_name_cn\n"
+           "1,1,1,生活\n2,2,1,旅行\n3,1,3,科技\n").encode("utf-8-sig")
+    digest = hashlib.sha256(raw).hexdigest()
+    audit.write_text(json.dumps({"inputs": {"categories": {"sha256": digest}}}), encoding="utf-8")
+    monkeypatch.setattr(analysis, "AUDIT_PATH", audit)
     monkeypatch.setattr(analysis.ingestion, "CATEGORY_SOURCE", path)
+    with pytest.raises(ValueError, match="字典不可用"):
+        analysis.root_taxonomy()
+    path.write_bytes(raw)
+    assert analysis.root_taxonomy() == ({"1": "生活", "3": "科技"}, digest)
+    path.write_bytes(raw + b"\n")
     with pytest.raises(ValueError, match="字典不可用"):
         analysis.root_taxonomy()
 

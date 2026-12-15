@@ -10,6 +10,7 @@ import sys
 import tempfile
 import time
 from pathlib import Path
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "backend"))
@@ -73,7 +74,9 @@ def run(args):
     from app.main import create_app
     info = {"python": platform.python_version(), "os": platform.system(), "sqlite": sqlite3.sqlite_version,
             "cpu_count": os.cpu_count(), "datasets": {}, "scope": "TestClient, first request then warm, OS cache retained"}
-    with tempfile.TemporaryDirectory() as tmp:
+    with tempfile.TemporaryDirectory() as tmp, patch.dict(
+        os.environ, {"PULSELENS_REPORT_ROOT": str(Path(tmp) / "receipts")}
+    ):
         db = Path(tmp) / "measure.db"
         with closing(sqlite3.connect(args.database.resolve().as_uri() + "?mode=ro", uri=True)) as src, \
                 closing(sqlite3.connect(db)) as dest:

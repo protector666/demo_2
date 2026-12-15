@@ -85,6 +85,8 @@ def summary(engine, stmt, projection):
         columns.append(c.category)
     elif projection == "bias":
         columns.append(c.duration)
+        # The seeded scatter sample selects positions. Bind them to stable event IDs.
+        stmt = stmt.order_by(None).order_by(c.id)
     else:
         raise ValueError(f"Unknown projection: {projection}")
     with engine.connect() as conn:
