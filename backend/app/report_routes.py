@@ -1,16 +1,17 @@
 """Read reports and record only successfully generated artifacts."""
 import tempfile
 import uuid
+import hashlib
+import json
 from contextlib import ExitStack
-from datetime import datetime, timezone
 from typing import Literal
 
-from fastapi import HTTPException, Query, Request
+from fastapi import HTTPException, Path, Query, Request
 from fastapi.responses import StreamingResponse
 from sqlalchemy import select
 from starlette.background import BackgroundTask
 
-from . import behavior_query, report_writer, storage
+from . import behavior_query, report_history, report_writer, storage
 from .analysis_scope import DatasetId, Filters, filtered, row_filters, selection
 from .analysis_service import overview_payload
 from .report_tables import as_table, experiment_row, time_definition
@@ -47,26 +48,17 @@ def check_version(dataset, requested):
         raise HTTPException(409, "数据版本已切换。请刷新页面，确认样本后再导出。")
 
 
-def write_behaviors(request, stream, filters, version, fmt, q, sort, direction):
-    engine = request.app.state.engine
-    # Open a single ordered result while holding the version lock. Keep its
-    # snapshot for all batches without locking out readers during file creation.
-    with ExitStack() as resources:
-        with request.app.state.lock:
-            dataset, query = selection(engine, **row_filters(filters), keyword=q, ordered=True,
-                                       sort=sort, direction=direction)
-            check_version(dataset, version)
-            stmt = behavior_query.statement(engine, **query)
-            conn = resources.enter_context(engine.connect())
-            result = resources.enter_context(conn.execution_options(yield_per=report_writer.BATCH_SIZE).execute(stmt))
-        notes = metadata(dataset, filters, "behaviors", 0, q, sort, direction)
-        batches = report_writer.behavior_batches(result, dataset)
-        count = report_writer.write(stream, fmt, batches, notes)
-    return dataset, count
+def columns(kind, dataset, fields):
+    available = list(as_table([], kind, dataset).columns)
+    if fields is None:
+        return available
+    selected = fields.split(",")
+    if len(selected) != len(set(selected)) or not set(selected).issubset(available):
+        raise HTTPException(422, "导出字段为空、重复或不适用于当前数据源。")
+    return selected
 
 
-def write_summary(request, stream, filters, version, fmt, kind):
-    overview = None
+def summary(request, filters, version, kind):
     if kind == "experiments":
         engine = request.app.state.engine
         with request.app.state.lock:
@@ -76,15 +68,64 @@ def write_summary(request, stream, filters, version, fmt, kind):
             with engine.connect() as conn:
                 found = conn.execute(storage.saved_experiments(dataset["id"])).mappings()
                 rows = [experiment_row(row, dataset["version"]) for row in found]
-        count = len(rows)
+        return dataset, rows, len(rows), None
+    dataset, frame = filtered(request, filters, projection="overview")
+    check_version(dataset, version)
+    overview = overview_payload(request, dataset, frame, filters)
+    return dataset, overview["kpis"], len(frame), overview
+
+
+def experiment_signature(rows):
+    return hashlib.sha256(json.dumps(rows, sort_keys=True, default=str).encode()).hexdigest()
+
+
+def config(filters, kind, dataset, fmt, fields, q, sort, direction, signature):
+    settings = dict(dataset_id=dataset["id"], dataset_version=dataset["version"], kind=kind,
+                    format=fmt, fields=fields)
+    if kind == "experiments":
+        settings.update(experiment_signature=signature)
     else:
-        dataset, frame = filtered(request, filters, projection="overview")
-        check_version(dataset, version)
-        overview = overview_payload(request, dataset, frame, filters)
-        rows, count = overview["kpis"], len(frame)
-    notes = metadata(dataset, filters, kind, count, None, None, None)
-    report_writer.write(stream, fmt, [as_table(rows, kind, dataset)], notes, overview)
-    return dataset, len(rows)
+        settings.update(filters)
+    if kind == "behaviors":
+        settings.update(q=q, sort=sort, direction=direction)
+    return settings
+
+
+def project(batches, selected, checkpoint):
+    for table in batches:
+        checkpoint()
+        yield table.reindex(columns=selected)
+
+
+def generate(request, stream, filters, version, fmt, kind, fields, q, sort, direction, signature, checkpoint):
+    engine = request.app.state.engine
+    overview = None
+    with ExitStack() as resources:
+        if kind == "behaviors":
+            with request.app.state.lock:
+                dataset, query = selection(engine, **row_filters(filters), keyword=q, ordered=True,
+                                           sort=sort, direction=direction)
+                check_version(dataset, version)
+                stmt = behavior_query.statement(engine, **query)
+                conn = resources.enter_context(engine.connect())
+                result = resources.enter_context(conn.execution_options(yield_per=report_writer.BATCH_SIZE).execute(stmt))
+            batches = report_writer.behavior_batches(result, dataset)
+            total = 0
+        else:
+            dataset, rows, total, overview = summary(request, filters, version, kind)
+            if kind == "experiments":
+                actual = experiment_signature(rows)
+                if signature and actual != signature:
+                    raise HTTPException(409, "实验记录已变化，请更新预览后再导出。")
+                signature = actual
+            batches = [as_table(rows, kind, dataset)]
+        selected = columns(kind, dataset, fields)
+        notes = metadata(dataset, filters, kind, total, q, sort, direction)
+        notes["fields"] = ",".join(selected)
+        if signature:
+            notes["experiment_signature"] = signature
+        count = report_writer.write(stream, fmt, project(batches, selected, checkpoint), notes, overview)
+        return dataset, count, config(filters, kind, dataset, fmt, selected, q, sort, direction, signature)
 
 
 def blocks(stream):
@@ -99,31 +140,61 @@ def register_routes(application):
     @application.get("/api/reports")
     def report_list(request: Request, dataset_id: DatasetId = "shortvideo"):
         with request.app.state.engine.connect() as conn:
-            return [dict(row) for row in conn.execute(select(storage.reports).where(storage.reports.c.dataset_id == dataset_id).order_by(storage.reports.c.created_at.desc())).mappings()]
+            return [report_history.with_settings(row) for row in conn.execute(select(storage.reports).where(storage.reports.c.dataset_id == dataset_id).order_by(storage.reports.c.created_at.desc())).mappings()]
+
+    @application.get("/api/reports/preview")
+    def preview(request: Request, filters: Filters,
+                kind: Literal["overview", "behaviors", "experiments"] = "overview",
+                q: str = Query("", max_length=150), sort: behavior_query.SortField = "time",
+                direction: behavior_query.Direction = "desc",
+                dataset_version: str | None = Query(None, max_length=80)):
+        if q and kind != "behaviors":
+            raise HTTPException(422, "关键词仅适用于行为明细。")
+        if kind == "behaviors":
+            dataset, (frame, total) = filtered(request, filters, keyword=q, ordered=True, page=(1, 5),
+                                               sort=sort, direction=direction)
+            check_version(dataset, dataset_version)
+            rows = behavior_query.records(frame, dataset)
+            overview = None
+        else:
+            dataset, rows, total, overview = summary(request, filters, dataset_version, kind)
+        return dict(fields=columns(kind, dataset, None), dataset_version=dataset["version"], total=total,
+                    items=rows if overview else rows[:5], trend=overview["trend"] if overview else [],
+                    experiment_signature=experiment_signature(rows) if kind == "experiments" else None)
+
+    @application.post("/api/reports/exports/{token}/cancel")
+    def cancel_export(request: Request, token: str = Path(pattern="^[a-f0-9]{32}$")):
+        return request.app.state.exports.cancel(token)
 
     @application.get("/api/reports/export")
     def export(request: Request, filters: Filters,
                kind: Literal["overview", "behaviors", "experiments"] = "overview",
                format: Literal["csv", "xlsx"] = "csv", q: str = Query("", max_length=150),
                sort: behavior_query.SortField = "time", direction: behavior_query.Direction = "desc",
+               fields: str | None = Query(None, max_length=4096),
+               export_id: str | None = Query(None, pattern="^[a-f0-9]{32}$"),
+               experiment_signature: str | None = Query(None, pattern="^[a-f0-9]{64}$"),
                dataset_version: str | None = Query(None, max_length=80)):
         if q and kind != "behaviors":
             raise HTTPException(422, "关键词仅适用于行为明细。")
-        stream = tempfile.SpooledTemporaryFile(max_size=4 * 1024**2)
-        try:
-            if kind == "behaviors":
-                dataset, count = write_behaviors(request, stream, filters, dataset_version, format, q, sort, direction)
-            else:
-                dataset, count = write_summary(request, stream, filters, dataset_version, format, kind)
-            length = stream.tell()
-            stream.seek(0)
-            name = f"pulselens-{kind}-{dataset['id']}.{format}"
-            with request.app.state.engine.begin() as conn:
-                conn.execute(storage.reports.insert().values(id=uuid.uuid4().hex, name=name, kind=kind,
-                    dataset_id=dataset["id"], created_at=datetime.now(timezone.utc).isoformat(), row_count=count))
-            return StreamingResponse(blocks(stream), media_type=report_writer.MEDIA[format],
-                headers={"Content-Disposition": f'attachment; filename="{name}"', "Content-Length": str(length)},
-                background=BackgroundTask(stream.close))
-        except BaseException:
-            stream.close()
-            raise
+        if experiment_signature and kind != "experiments":
+            raise HTTPException(422, "实验指纹仅适用于实验报告。")
+        token = export_id or uuid.uuid4().hex
+        control = request.app.state.exports
+        with control.start(token) as checkpoint:
+            stream = tempfile.SpooledTemporaryFile(max_size=4 * 1024**2)
+            try:
+                dataset, count, settings = generate(request, stream, filters, dataset_version, format, kind,
+                                                    fields, q, sort, direction, experiment_signature, checkpoint)
+                length = stream.tell()
+                stream.seek(0)
+                name = f"pulselens-{kind}-{dataset['id']}.{format}"
+                identity = control.publish(token, checkpoint, lambda: report_history.publish(
+                    request.app.state.engine, dataset, kind, name, count, settings))
+                return StreamingResponse(blocks(stream), media_type=report_writer.MEDIA[format],
+                    headers={"Content-Disposition": f'attachment; filename="{name}"', "Content-Length": str(length),
+                             "Cache-Control": "no-store", "X-Report-ID": identity},
+                    background=BackgroundTask(stream.close))
+            except BaseException:
+                stream.close()
+                raise

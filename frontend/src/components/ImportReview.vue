@@ -49,7 +49,7 @@ function accept(job) {
 async function poll(id) {
   try {
     const job=await request('/import/drafts/'+id)
-    if (sessionStorage.getItem(key)===id && alive && !busy.value) accept(job)
+    if (sessionStorage.getItem(key)===id && alive && !busy.value) {error.value='';accept(job)}
   } catch(e) {
     if (sessionStorage.getItem(key)!==id || !alive) return
     if (e.message.includes('过期')) {
@@ -78,6 +78,7 @@ async function review() {
   finally { busy.value='' }
 }
 async function finish(action) {
+  if(busy.value||!draft.value)return
   clearTimeout(timer)
   const id=draft.value.id
   error.value=''
@@ -96,7 +97,7 @@ async function finish(action) {
     }
   } catch(e) {
     error.value=e.message
-    if (action==='publish' || e.message.includes('过期')) {
+    if (e.status===404 || e.status===410 || e.message.includes('过期')) {
       sessionStorage.removeItem(key)
       draft.value=null
       await refreshAll().catch(()=>{})

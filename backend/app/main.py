@@ -1,5 +1,7 @@
 """Create the application, own its lifespan, and register independent routers."""
+import logging
 import os
+import time
 import threading
 import uuid
 from contextlib import asynccontextmanager
@@ -13,6 +15,7 @@ from sqlalchemy import select
 
 from . import analysis_routes, dataset_routes, experiment_jobs, experiment_routes, import_routes, storage
 from .analysis_scope import load, params
+from .export_control import ExportControl
 from .report_routes import register_routes as register_report_routes
 from .report_writer import safe_cell
 from .workbench import VERSION, identify
@@ -28,6 +31,7 @@ def create_app(database_url=None):
         application.state.instance_id = uuid.uuid4().hex
         application.state.experiment_jobs = experiment_jobs.ExperimentJobs(application.state.engine)
         application.state.drafts = import_routes.Drafts()
+        application.state.exports = ExportControl()
         try:
             yield
         finally:
@@ -49,6 +53,33 @@ def create_app(database_url=None):
         if request.method in {"POST", "PUT", "PATCH", "DELETE"} and origin and origin not in allowed:
             return JSONResponse({"detail": "不允许此来源修改本地数据。"}, status_code=403)
         return await call_next(request)
+
+    logger = logging.getLogger("pulselens.requests")
+
+    @application.middleware("http")
+    async def track_request(request: Request, call_next):
+        started = time.monotonic()
+        request.state.trace = uuid.uuid4().hex[:12]
+        status = 500
+        try:
+            response = await call_next(request)
+            status = response.status_code
+            response.headers["X-Request-ID"] = request.state.trace
+            return response
+        finally:
+            elapsed = round((time.monotonic() - started) * 1000)
+            if status >= 400 or elapsed > 3000:
+                # Only the registered route template. No query, filename or user ID.
+                route = getattr(request.scope.get("route"), "path", "-")
+                logger.warning("request=%s method=%s route=%s status=%s elapsed_ms=%s",
+                               request.state.trace, request.method, route, status, elapsed)
+
+    @application.exception_handler(Exception)
+    async def failed_request(request: Request, exc: Exception):
+        trace = getattr(request.state, "trace", "unknown")
+        logger.error("request=%s error=%s", trace, type(exc).__name__)
+        return JSONResponse({"detail": "服务暂时无法完成请求，请核对任务状态后重试。", "request_id": trace},
+                            status_code=500, headers={"X-Request-ID": trace})
 
     @application.get("/api/health")
     def health(request: Request):

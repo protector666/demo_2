@@ -21,7 +21,7 @@ def experiment_row(row, active_version):
               "scope": "current" if current else "historical", "protocol": row["protocol"],
               **metrics, **{key: config.get(key) for key in CONFIG_KEYS}}
     for metric in ("recall", "ndcg"):
-        bounds = metrics.get("ci95", {}).get(metric)
+        bounds = (metrics.get("ci95") or {}).get(metric)
         for index, side in enumerate(("lower", "upper")):
             result[f"{metric}_ci95_{side}"] = bounds[index] if bounds else None
     return result
@@ -30,8 +30,10 @@ def experiment_row(row, active_version):
 def as_table(rows, kind, dataset):
     if rows:
         return pd.DataFrame(rows)
+    if kind == "overview":
+        return pd.DataFrame(columns=["key", "label", "value", "unit", "description", "numerator", "denominator"])
     if kind == "experiments":
-        empty = dict(id=None, created_at=None, algorithm=None, metrics={"recall": None, "ndcg": None,
+        empty = dict(id=None, created_at=None, algorithm=None, metrics={"recall": None, "ndcg": None, "ci95": None,
                      "coverage": None}, protocol=None, config={})
         return pd.DataFrame(columns=experiment_row(empty, None).keys())
     columns = BEHAVIOR_COLUMNS.copy()

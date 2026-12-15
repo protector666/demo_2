@@ -1,6 +1,6 @@
 import { reactive, computed, onScopeDispose, ref, watch } from 'vue'
 import { reportBlob } from './report-download'
-import { request, queryString } from './api'
+import { request, queryString, responseError, operationId } from './api'
 import { KUAIRAND_DATASET } from './quality'
 import { readWorkspaceRoute, workspaceHref } from './workspace-route'
 
@@ -8,7 +8,7 @@ export const state = reactive({
   ...readWorkspaceRoute(location.hash),
   start: '', end: '', week: '', category: '', exposurePolicy: '', threshold: 0.9,
   dark: localStorage.getItem('pulselens-dark') === 'true', presentation: false,
-  revision: 0, exporting: false, exportProgress: null, exportSeconds: 0, datasets: [], metadata_loading:false, metadata_error:'', metric: null, toast: '',
+  revision: 0, exporting: false, exportProgress: null, exportSeconds: 0, datasets: [], metadata_loading:false, metadata_error:'', metric: null, toast: '', toastError:false, exportError:'',
 })
 function syncWorkspaceRoute() {
   const route = readWorkspaceRoute(location.hash)
@@ -54,7 +54,7 @@ export async function refreshDatasets() {
     if (seq === metadataSequence) state.metadata_loading = false
   }
 }
-export function notify(text) {state.toast = text; setTimeout(() => {if(state.toast === text) state.toast = ''}, 5000)}
+export function notify(text,failed=false) {state.toastError=failed;state.toast = text; setTimeout(() => {if(state.toast === text) state.toast = ''}, 5000)}
 export async function refreshAll() {await refreshDatasets();state.revision += 1}
 export function useQuery(path, extra = () => ({}), useFilters = true) {
   const data = ref(null), loading = ref(false), error = ref('')
@@ -74,26 +74,58 @@ export function useQuery(path, extra = () => ({}), useFilters = true) {
   watch(() => JSON.stringify([typeof path==='function'?path():path,useFilters ? params(extra()) : extra(), state.revision]), reload, {immediate:true})
   return {data, loading, error, reload}
 }
+let transfer=null
+export function cancelDownload() {
+  transfer?.controller.abort()
+}
 export async function download(kind, format = 'xlsx', q = '', options = {}) {
   if (state.exporting) return
-  state.exporting = true
-  state.exportProgress = null
-  state.exportSeconds = 0
-  const started = Date.now()
-  const clock = setInterval(() => { state.exportSeconds = Math.floor((Date.now() - started) / 1000) }, 1000)
-  const dataset=state.dataset, exportParams=params({...options,kind,format,q,dataset_version:selectedDataset.value?.version})
+  const controller=new AbortController()
+  const id=operationId()
+  transfer={controller}
+  state.exporting=true
+  state.exportError=''
+  state.exportProgress=null
+  state.exportSeconds=0
+  const started=Date.now()
+  let expired=false, generated=false
+  const timer=setTimeout(()=>{expired=true;controller.abort()},180000)
+  const clock=setInterval(()=>{state.exportSeconds=Math.floor((Date.now()-started)/1000)},1000)
+  const dataset=state.dataset
+  const exportParams=params({...options,kind,format,q,dataset_version:selectedDataset.value?.version,export_id:id})
   try {
-    const response = await fetch(`/api/reports/export?${queryString(exportParams)}`)
-    if(!response.ok) {const error = await response.json().catch(() => ({})); throw new Error(error.detail || '导出失败')}
-    const blob = await reportBlob(response, percent => { state.exportProgress = percent })
-    const url = URL.createObjectURL(blob)
-    const a = document.createElement('a'); a.href = url; a.download = `PulseLens_${dataset}_${kind}.${format}`; a.click()
-    setTimeout(() => URL.revokeObjectURL(url),1000)
-    notify(kind === 'experiments' ? '已导出各实验的独立评价口径' : '已导出全部匹配记录及筛选条件')
-    if (state.page === 'reports' && dataset === state.dataset) state.revision += 1
-  } catch(e) {notify(e.message)}
-  finally {
+    const response=await fetch('/api/reports/export?'+queryString(exportParams),{signal:controller.signal})
+    if(!response.ok)throw await responseError(response)
+    generated=true
+    const blob=await reportBlob(response,percent=>{state.exportProgress=percent})
+    if(controller.signal.aborted)throw new DOMException('已取消','AbortError')
+    const url=URL.createObjectURL(blob)
+    const a=document.createElement('a')
+    a.href=url
+    a.download='PulseLens_'+dataset+'_'+kind+'.'+format
+    a.click()
+    setTimeout(()=>URL.revokeObjectURL(url),1000)
+    notify('报表已生成，正在交给浏览器下载')
+  }catch(e){
+    if(controller.signal.aborted){
+      const prefix=expired?'导出超时，':''
+      let message='已停止下载，生成状态请在导出记录中核对。'
+      if(!generated){
+        try{
+          const result=await request('/reports/exports/'+id+'/cancel',{method:'POST',timeoutMs:8000})
+          if(['cancelling','cancelled'].includes(result.status))message='已取消生成，不会新增导出记录。'
+        }catch{/* Cancellation acknowledgement may be lost. */}
+      }else message='下载已停止，已生成的报表记录保留。'
+      notify(prefix+message,expired)
+    }else{
+      state.exportError=e instanceof TypeError?'网络中断，请先核对导出记录。':e.message
+      notify(state.exportError,true)
+    }
+  }finally{
+    clearTimeout(timer)
     clearInterval(clock)
-    state.exporting = false
+    transfer=null
+    state.exporting=false
+    if(state.page==='reports'&&dataset===state.dataset)state.revision+=1
   }
 }

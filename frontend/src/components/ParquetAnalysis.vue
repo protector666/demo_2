@@ -1,7 +1,7 @@
 <script setup>
 import { reactive, ref, watch, onBeforeUnmount } from 'vue'
 import { state, useQuery } from '../store'
-import { queryString, number, percent } from '../api'
+import { request, queryString, number, percent } from '../api'
 import DataState from './DataState.vue'
 
 const {data:status, loading:statusLoading, error:statusError, reload:reloadStatus} = useQuery('/analysis/parquet/status', () => ({dataset_id:'shortvideo'}), false)
@@ -17,9 +17,7 @@ async function queryFull() {
   const query = {dataset_id:'shortvideo', ...filters, version:status.value.version}
   loading.value=true; error.value=''; result.value=null
   try {
-    const response=await fetch(`/api/analysis/parquet/query?${queryString(query)}`,{signal:controller.signal})
-    const value=await response.json()
-    if(!response.ok) throw new Error(typeof value.detail==='string'?value.detail:'全量查询失败')
+    const value=await request('/analysis/parquet/query?'+queryString(query),{signal:controller.signal,timeoutMs:120000})
     if(current===sequence) result.value=value
   } catch(e) {if(current===sequence && e.name!=='AbortError')error.value=e.message}
   finally {if(current===sequence)loading.value=false}

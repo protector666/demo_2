@@ -72,10 +72,21 @@ class ExperimentJobs:
             logs = conn.execute(select(storage.experiment_jobs.c.logs).where(storage.experiment_jobs.c.id == job_id)).scalar_one()
             conn.execute(update(storage.experiment_jobs).where(storage.experiment_jobs.c.id == job_id).values(logs=[*logs[-98:], message]))
 
-    def submit(self, dataset, algorithm, top_k, seed, *, kind='experiment'):
+    def submit(self, dataset, algorithm, top_k, seed, *, kind='experiment', submission_id=None):
         with self.lock:
             if self.closed:
                 raise ValueError('服务正在停止，不能提交任务。')
+            if submission_id:
+                with self.engine.connect() as conn:
+                    previous = conn.execute(select(storage.experiment_jobs).where(
+                        storage.experiment_jobs.c.id == submission_id)).mappings().first()
+                if previous:
+                    config = previous["config"]
+                    if (previous["dataset_id"], previous["dataset_version"], previous["algorithm"],
+                        config["top_k"], config["seed"], config.get("kind")) != (
+                            dataset["id"], dataset["version"], algorithm, top_k, seed, kind):
+                        raise ValueError("该提交编号已用于另一组参数。")
+                    return self.get(submission_id)
             for finished in [key for key, future in self.futures.items() if future.done()]:
                 self.futures.pop(finished, None)
                 self.cancellations.pop(finished, None)
@@ -89,7 +100,7 @@ class ExperimentJobs:
             manifest = json.loads(manifest_path.read_text(encoding='utf8'))
             if manifest['rows'] > 200000:
                 raise ValueError('实验上限为200,000个事件。')
-            job_id = uuid.uuid4().hex
+            job_id = submission_id or uuid.uuid4().hex
             pinned = {**dataset, 'snapshot_sha256': manifest['snapshot_sha256']}
             config = {'algorithm': algorithm, 'top_k': top_k, 'seed': seed,
                       'snapshot_sha256': manifest['snapshot_sha256'], 'dataset': pinned, 'kind': kind}
@@ -99,7 +110,12 @@ class ExperimentJobs:
                     created_at=now(), started_at=None, finished_at=None, experiment_id=None,
                     cancel_requested=False, error=None, logs=['任务已排队；数据版本和快照指纹已固定。']))
             self.cancellations[job_id] = threading.Event()
-            self.futures[job_id] = self.pool.submit(self.work, job_id, config)
+            try:
+                self.futures[job_id] = self.pool.submit(self.work, job_id, config)
+            except RuntimeError as exc:
+                self.cancellations.pop(job_id, None)
+                self.change(job_id, status="failed", finished_at=now(), error="任务未能进入执行队列。")
+                raise ValueError("任务未能进入执行队列。") from exc
             return self.get(job_id)
 
     def work(self, job_id, config):

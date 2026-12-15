@@ -3,8 +3,9 @@ import ReportPreview from '../components/ReportPreview.vue'
 import ResearchTabs from '../components/research/ResearchTabs.vue'
 import CheckedEvidence from '../components/research/CheckedEvidence.vue'
 import { computed, ref } from 'vue'
-import { Download, FileSpreadsheet, FileChartColumn, FlaskConical, Table2, Files, Clock3, CheckCircle2, Info } from 'lucide-vue-next'
-import { state,useQuery,download,navigateWorkspace } from '../store'
+import { FileSpreadsheet, FileChartColumn, FlaskConical, Table2, Files, Clock3 } from 'lucide-vue-next'
+import { state,useQuery,selectedDataset,notify,navigateWorkspace } from '../store'
+import { describeScope,restoreFilters,settingsIssue } from '../reports'
 import { number,shortDate } from '../api'
 import DataState from '../components/DataState.vue'
 import RobustnessStudy from '../components/RobustnessStudy.vue'
@@ -15,12 +16,25 @@ const section=defineModel('section',{type:String,required:true})
 const sections=[['export','数据导出'],['evidence','研究凭证'],['history','导出记录']]
 const format=ref('xlsx')
 const kind=defineModel('kind',{type:String,required:true})
-const types=[{kind:'overview',title:'行为分析报告',description:'导出当前核心指标，附数据来源、筛选条件和计算口径。',icon:FileChartColumn,color:'purple'},{kind:'behaviors',title:'行为日志明细',description:'使用本页筛选，不含行为探索的局部搜索词。指定用户或标题请到行为探索导出。',icon:Table2,color:'teal'},{kind:'experiments',title:'推荐实验报告',description:'包括当前与历史实验、种子、训练标签、协议指纹和置信区间，不受日期筛选影响。',icon:FlaskConical,color:'blue'}]
+const types=[{kind:'overview',title:'行为分析报告',description:'导出当前核心指标，附数据来源、筛选条件和计算口径。',icon:FileChartColumn,color:'purple'},{kind:'behaviors',title:'行为日志明细',description:'搜索用户、视频或标题，选择排序和导出字段。',icon:Table2,color:'teal'},{kind:'experiments',title:'推荐实验报告',description:'包括当前与历史实验、种子、训练标签、协议指纹和置信区间，不受日期筛选影响。',icon:FlaskConical,color:'blue'}]
 const visibleTypes=computed(()=>state.dataset===KUAIRAND_DATASET ? types.filter(type=>type.kind!=='experiments') : types)
 function label(kind){return types.find(t=>t.kind===kind)?.title||kind}
+const restored=ref(null)
+function restore(settings){
+  const issue=settingsIssue(settings,selectedDataset.value)
+  if(issue){notify(issue);return}
+  Object.assign(state,restoreFilters(settings))
+  kind.value=settings.kind
+  format.value=settings.format
+  restored.value=settings
+  section.value='export'
+}
+function choose(type){
+  if(type!==kind.value){restored.value=null;kind.value=type}
+}
 </script>
 <template>
- <ResearchTabs v-model="section" :items="sections" label="报表分区"/>
+ <ResearchTabs v-model="section" :items="sections" label="报表分区" @update:model-value="restored=null"/>
  <template v-if="section==='evidence'">
    <KuairandReport v-if="state.dataset===KUAIRAND_DATASET"/>
    <CheckedEvidence v-else/>
@@ -30,7 +44,7 @@ function label(kind){return types.find(t=>t.kind===kind)?.title||kind}
  <div class="export-grid">
    <div class="export-options">
      <button v-for="type in visibleTypes" :key="type.kind" :aria-pressed="kind===type.kind"
-       @click="kind=type.kind">
+       @click="choose(type.kind)">
        <span :class="['report-icon',type.color]"><component :is="type.icon" :size="22"/></span>
        <span><strong>{{state.dataset==='vk_lsvd'&&type.kind==='experiments'?'VK 官方划分基线报告':type.title}}</strong>
          <small>{{state.dataset==='vk_lsvd'&&type.kind==='experiments'?'查看独立基线、验证选参、配对区间与完整证据包。':type.description}}</small></span>
@@ -40,14 +54,34 @@ function label(kind){return types.find(t=>t.kind===kind)?.title||kind}
      <FlaskConical :size="28"/><h3>VK 官方划分基线</h3><p>实验室提供独立的基线和协议文件。</p>
      <button class="btn primary" @click="navigateWorkspace('experiments')">查看 VK 基线与证据包</button>
    </section>
-   <ReportPreview v-else :key="kind" :kind="kind" v-model:format="format"/>
+   <ReportPreview v-else :key="kind" :kind="kind" v-model:format="format" :restored="restored"/>
  </div>
  </template>
- <section v-else class="panel"><div class="panel-heading"><div><h2>导出记录</h2><p>仅记录文件类型和条数。重新导出会使用当前筛选，无法还原历史关键词。</p></div><label class="format-select">重新导出格式 <select v-model="format" aria-label="重新导出格式"><option value="xlsx">Excel (.xlsx)</option><option value="csv">CSV (.csv)</option></select></label></div><DataState v-if="loading||error" :loading="loading" :error="error" @retry="reload"/><template v-else><div class="table-scroll"><table><thead><tr><th>报表名称</th><th>类型</th><th>数据源</th><th class="numeric">记录数</th><th>生成时间 (UTC+8)</th><th>操作</th></tr></thead><tbody><tr v-for="report in data||[]" :key="report.id"><td><span class="report-name"><FileSpreadsheet :size="18" class="teal-text"/>{{report.name||label(report.kind)}}</span></td><td>{{label(report.kind)}}</td><td>{{report.dataset_id}}</td><td class="numeric">{{number(report.row_count)}}</td><td class="date-text">{{shortDate(report.created_at)}}</td><td><button class="text-btn" :disabled="state.exporting" @click="download(report.kind,format)"><Download :size="14"/>按当前条件重新导出</button></td></tr><tr v-if="!data?.length"><td colspan="6" class="table-empty"><Files :size="30"/><strong>还没有导出记录</strong><p>在数据导出中生成第一份报表。</p></td></tr></tbody></table></div></template></section>
- <div v-if="section==='history'" class="note-box"><Info :size="17"/><span>导出记录仅供查询。需要筛选特定用户或视频时，请在行为探索中搜索并导出。</span></div>
+ <section v-else class="panel">
+   <div class="panel-heading"><div><h2>导出记录</h2><p>恢复原条件会更新当前筛选。核对预览后再生成新文件。</p></div></div>
+   <DataState v-if="loading||error" :loading="loading" :error="error" @retry="reload"/>
+   <template v-else>
+     <article class="history-row" v-for="report in data||[]" :key="report.id">
+       <FileSpreadsheet :size="19" class="teal-text"/>
+       <div>
+         <strong>{{label(report.kind)}} · {{report.name?.split('.').at(-1)?.toUpperCase()}}</strong>
+         <p>{{shortDate(report.created_at)}} (UTC+8) · {{number(report.row_count)}} 行
+           <span v-if="report.settings"> · {{report.settings.fields.length}} 列 · {{report.settings.dataset_version}}</span></p>
+         <p v-if="report.settings">{{describeScope(report.settings)}}</p>
+         <p v-if="report.reason||settingsIssue(report.settings,selectedDataset)">{{report.reason||settingsIssue(report.settings,selectedDataset)}}</p>
+       </div>
+       <button v-if="report.settings&&!settingsIssue(report.settings,selectedDataset)" class="btn"
+         :disabled="state.exporting" @click="restore(report.settings)"><Clock3 :size="15"/>恢复条件并预览</button>
+     </article>
+     <div v-if="!data?.length" class="table-empty"><Files :size="30"/><strong>还没有导出记录</strong><p>在数据导出中生成第一份报表。</p></div>
+   </template>
+ </section>
 </template>
 
 <style scoped>
+.history-row{display:flex;flex-wrap:wrap;gap:12px;align-items:center;padding:18px 22px;border-top:1px solid var(--border)}
+.history-row div{flex:1 1 270px;overflow-wrap:anywhere}
+.history-row p{margin:5px 0 0;font-size:13px;color:var(--muted);line-height:1.65}
 .export-grid {display:grid;grid-template-columns:minmax(252px,32%) minmax(0,1fr);gap:22px;align-items:start}
 .export-options {display:grid;gap:12px}
 .export-options button {display:flex;align-items:flex-start;gap:14px;text-align:left;
@@ -63,5 +97,10 @@ function label(kind){return types.find(t=>t.kind===kind)?.title||kind}
  .export-options button {padding:10px;align-items:center;gap:6px}
  .export-options strong {font-size:13px}
  .export-options small,.export-options .report-icon {display:none}
+}
+@media(max-width:540px){
+ .export-options{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:5px}
+ .export-options button{padding:10px 2px;justify-content:center;border-radius:8px;text-align:center}
+ .export-options strong{font-size:clamp(12px,3.5vw,14px);line-height:1.5}
 }
 </style>

@@ -29,6 +29,7 @@ class ExperimentInput(BaseModel):
 
 
 class JobInput(ExperimentInput):
+    submission_id: str | None = Field(None, pattern="^[a-f0-9]{32}$")
     expected_version: str | None = Field(default=None, max_length=80)
 
 
@@ -158,7 +159,8 @@ def experiment_submit(request: Request, body: JobInput):
                 raise HTTPException(422, "严格时间评估需要精确曝光时间。")
             if body.expected_version is not None and body.expected_version != dataset["version"]:
                 raise HTTPException(409, "样本已切换，未提交本次实验。请刷新并核对版本。")
-            return request.app.state.experiment_jobs.submit(dataset, body.algorithm, body.top_k, body.seed)
+            return request.app.state.experiment_jobs.submit(dataset, body.algorithm, body.top_k, body.seed,
+                                                            submission_id=body.submission_id)
     except (ValueError, OSError) as exc:
         raise HTTPException(422, str(exc)) from exc
 

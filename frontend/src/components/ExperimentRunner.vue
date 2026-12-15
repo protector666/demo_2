@@ -2,7 +2,7 @@
 import { computed,onBeforeUnmount,onMounted,ref } from 'vue'
 import { Play,LoaderCircle,Square,Check,TrendingUp,Network,Layers,Combine,Workflow,Shuffle } from 'lucide-vue-next'
 import { state,notify,selectedDataset } from '../store'
-import { request,algorithmLabel,number } from '../api'
+import { request,algorithmLabel,number,operationId } from '../api'
 import { evaluationAvailability } from '../quality'
 import { rankingAlgorithms,reusable } from '../experiments'
 
@@ -47,12 +47,12 @@ async function poll() {
   if(disposed)return
   await Promise.all(jobs.value.filter(pending).map(async job=>{
     try {
-      const response=await fetch('/api/experiment-jobs/'+encodeURIComponent(job.id))
-      if(response.status===404){job.status='missing';job.error='任务记录已不存在，请核对已保存的实验。';return}
-      if(!response.ok)throw new Error('任务状态读取失败')
-      const updated=await response.json()
+      const updated=await request('/experiment-jobs/'+encodeURIComponent(job.id))
       if(!disposed)Object.assign(job,updated,{retry:''})
-    }catch{job.retry='暂时无法读取进度，正在重试…'}
+    }catch(e){
+      if(e.status===404){job.status='missing';job.error='任务记录已不存在，请核对已保存的实验。';job.retry=''}
+      else job.retry=e.message+' 正在重试…'
+    }
   }))
   if(disposed)return
   if(restoring) {
@@ -79,12 +79,18 @@ async function run() {
   jobs.value=[]
   for(const algorithm of models.value) {
     if(disposed)break
+    const submission_id=operationId()
     try {
       const job=await request('/experiment-jobs',{method:'POST',headers:{'Content-Type':'application/json'},
-        body:JSON.stringify({...base,algorithm})})
+        body:JSON.stringify({...base,algorithm,submission_id})})
       jobs.value.push(job)
       remember()
-    }catch(e){jobs.value.push({algorithm,status:'failed',error:e.message})}
+    }catch(e){
+      if(!e.status||e.status>=500){
+        jobs.value.push({id:submission_id,algorithm,status:'queued',retry:e.message})
+        remember()
+      }else jobs.value.push({algorithm,status:'failed',error:e.message})
+    }
   }
   starting.value=false
   await poll()

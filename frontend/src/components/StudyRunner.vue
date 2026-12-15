@@ -38,12 +38,14 @@ async function poll(){
   const id=job.value?.id
   if(!id)return
   try{
-    const response=await fetch(`/api${props.endpoint}/${encodeURIComponent(id)}`)
-    const value=await response.json().catch(()=>({}))
-    if(response.status===404){if(!disposed&&job.value?.id===id)update({...job.value,status:'unavailable',error:'任务记录不存在。请检查已有研究结果后再决定是否重跑。'});return}
-    if(!response.ok)throw new Error(typeof value.detail==='string'?value.detail:'读取研究任务失败')
+    const value=await request(props.endpoint+'/'+encodeURIComponent(id))
     if(!disposed&&job.value?.id===id){pollError.value='';update(value)}
-  }catch(e){if(!disposed&&job.value?.id===id){pollError.value=e.message;schedule()}}
+  }catch(e){
+    if(disposed||job.value?.id!==id)return
+    if(e.status===404){update({...job.value,status:'unavailable',error:'任务记录不存在，请核对研究结果。'});return}
+    pollError.value=e.message
+    schedule()
+  }
 }
 async function run(){
   if(active.value||!available.value)return

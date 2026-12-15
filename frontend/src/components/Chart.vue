@@ -22,6 +22,38 @@ function render() {
     ...themeChartOption(props.option,palette),
   }, true)
 }
+function savePNG(title,scope,version) {
+  if(!chart||!element.value?.clientWidth)return
+  const style=getComputedStyle(element.value)
+  const source=chart.renderToCanvas({pixelRatio:2,backgroundColor:style.getPropertyValue('--surface').trim()})
+  const canvas=document.createElement('canvas')
+  canvas.width=Math.max(source.width,1100)
+  const ctx=canvas.getContext('2d')
+  ctx.font='24px "Microsoft YaHei", sans-serif'
+  const lines=[]
+  let current=''
+  for(const c of scope){
+    if(ctx.measureText(current+c).width>canvas.width-72){lines.push(current);current=''}
+    current+=c
+  }
+  lines.push(current)
+  const top=84+36*lines.length
+  canvas.height=source.height+top+68
+  ctx.fillStyle=style.getPropertyValue('--surface').trim()
+  ctx.fillRect(0,0,canvas.width,canvas.height)
+  ctx.fillStyle=style.getPropertyValue('--text').trim()
+  ctx.font='bold 32px "Microsoft YaHei", sans-serif'
+  ctx.fillText(title,36,50)
+  ctx.font='24px "Microsoft YaHei", sans-serif'
+  lines.forEach((line,i)=>ctx.fillText(line,36,94+36*i))
+  ctx.drawImage(source,(canvas.width-source.width)/2,top)
+  ctx.fillText('PulseLens · '+version,36,canvas.height-25)
+  const a=document.createElement('a')
+  a.href=canvas.toDataURL('image/png')
+  a.download='PulseLens_'+version+'_trend.png'
+  a.click()
+}
+defineExpose({savePNG})
 onMounted(() => {chart=echarts.init(element.value); chart.on('click', e=>{if(e.componentType==='series')emit('select',e.dataIndex)}); render(); observer = new ResizeObserver(() => chart?.resize()); observer.observe(element.value)})
 watch(() => [props.option,state.dark], render, {deep:true,flush:'post'})
 onBeforeUnmount(() => {observer?.disconnect(); chart?.dispose()})

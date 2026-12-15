@@ -132,7 +132,7 @@ def validate_mysql_schema(bind):
 
 
 def make_engine(url=None):
-    url = url or os.getenv("DATABASE_URL", f"sqlite:///{DATA / 'pulselens.db'}")
+    url = url or os.getenv("DATABASE_URL", "").strip() or f"sqlite:///{DATA / 'pulselens.db'}"
     args = {"check_same_thread": False, "timeout": 30} if url.startswith("sqlite") else {}
     engine = create_engine(url, connect_args=args, pool_pre_ping=True, hide_parameters=True)
     if engine.dialect.name == "sqlite":
