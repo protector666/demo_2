@@ -50,3 +50,32 @@ export function percentagePoints(value) {
   const numeric = Number(value) * 100
   return `${numeric > 0 ? '+' : ''}${numeric.toFixed(3)} 个百分点`
 }
+
+export const rankingAlgorithms = [
+  ['popularity','热门推荐','按训练正反馈次数排序，作为非个性化对照'],
+  ['itemknn','ItemKNN','依据看过的内容寻找相似视频'],
+  ['bpr','BPR-MF','用隐式反馈学习用户与视频偏好'],
+  ['hybrid','混合推荐','组合相似度、热度和个人类别偏好'],
+  ['lightgbm_rank','LightGBM 排序','在训练段内构造排序样本，需可选依赖'],
+  ['diverse','多样性重排','在混合推荐前 100 条中减少类别和作者重复'],
+]
+
+export function reusable(row) {
+  const c = row?.config
+  return rankingAlgorithms.some(([id]) => id === row?.algorithm)
+    && (!c?.ablation_variant || c.ablation_variant === 'raw')
+    && Number.isInteger(c?.top_k) && c.top_k >= 1 && c.top_k <= 100
+    && Number.isInteger(c.seed) && c.seed >= 0 && c.seed <= 2147483647
+}
+
+export function filterRecords(rows, {algorithm, seed, query, order}) {
+  const text = query.trim().toLowerCase().replace(/^#/, '')
+  const filtered = rows.filter(row => (!algorithm || row.algorithm === algorithm)
+    && (seed === '' || row.config?.seed === Number(seed))
+    && [row.id, row.name, algorithmLabel(row.algorithm), trainingVariantLabel(row)]
+      .some(value => String(value ?? '').toLowerCase().includes(text)))
+  if (['recall','ndcg','coverage'].includes(order)) {
+    filtered.sort((a,b) => (b.metrics?.[order] ?? -1) - (a.metrics?.[order] ?? -1))
+  }
+  return filtered
+}

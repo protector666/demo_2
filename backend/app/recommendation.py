@@ -20,11 +20,11 @@ def split_data(frame):
 
 
 class Recommender:
-    def __init__(self, train, algorithm, cancel_check=None):
+    def __init__(self, train, algorithm, cancel_check=None, *, positive_mask=None):
         if algorithm not in {"popularity", "itemknn"}:
             raise ValueError("不支持的内置推荐算法。")
         self.algorithm, self.cancel_check = algorithm, cancel_check
-        positives = train.loc[relevant(train)]
+        positives = train.loc[relevant(train) if positive_mask is None else positive_mask]
         self.popularity = Counter(positives.video_id)
         self.catalog = sorted(train.video_id.unique())
         self.user_items, self.item_users = defaultdict(set), defaultdict(set)
@@ -54,7 +54,7 @@ class Recommender:
     def context_items(self, user_id):
         return list(dict.fromkeys(reversed(self.history.get(user_id, []))))[:50]
 
-    def rank(self, user_id, top_k):
+    def similarity_scores(self, user_id):
         if self.cancel_check:
             self.cancel_check()
         seen, scores = self.seen.get(user_id, set()), Counter()
@@ -63,6 +63,11 @@ class Recommender:
                 for candidate, score in self.nearest(item):
                     if candidate not in seen:
                         scores[candidate] += score
+        return scores
+
+    def rank(self, user_id, top_k):
+        scores = self.similarity_scores(user_id)
+        seen = self.seen.get(user_id, set())
         ranked = heapq.nsmallest(top_k, scores, key=lambda item: (-scores[item], -self.popularity[item], item))
         selected = set(ranked)
         for video in self.popularity_order:
@@ -96,7 +101,8 @@ def construct_result(plan, dataset, algorithm, seed, started, validation, test, 
         "evaluation_protocol": plan.protocol, "protocol_fingerprint": plan.fingerprint,
         "evaluation_diagnostics": plan.protocol["counts"], "validation_metrics": validation["metrics"],
         "training": training_config or {}}
-    name = {"popularity": "热门推荐", "itemknn": "ItemKNN", "bpr": "BPR-MF"}.get(algorithm, algorithm)
+    name = {"popularity": "热门推荐", "itemknn": "ItemKNN", "bpr": "BPR-MF",
+            "hybrid": "混合推荐", "diverse": "多样性重排", "lightgbm_rank": "LightGBM 排序"}.get(algorithm, algorithm)
     return {"id": uuid.uuid4().hex, "name": f"{name} · Top {plan.protocol['top_k']}",
         "dataset_id": dataset["id"], "algorithm": algorithm, "status": "completed", "config": config, "metrics": test["metrics"],
         "created_at": datetime.now(timezone.utc).isoformat(), "duration_seconds": round(time.perf_counter() - started, 3),
@@ -122,7 +128,7 @@ def persist_result(engine, result, cancel_check=None):
     return public
 
 
-def run_experiment(engine, frame, dataset, algorithm, top_k, seed, persist=True, cancel_check=None):
+def run_experiment(engine, frame, dataset, algorithm, top_k, seed, persist=True, cancel_check=None, progress=None):
     started = time.perf_counter()
     if len(frame) < 20 or frame.user_id.nunique() < 2:
         raise ValueError("实验至少需要20条事件及2位用户。")
@@ -132,11 +138,24 @@ def run_experiment(engine, frame, dataset, algorithm, top_k, seed, persist=True,
     plan = evaluation.prepare_protocol(frame, dataset, top_k=top_k)
     if not plan.users["test"]:
         raise ValueError("时间切分后没有可评估测试用户：需至少2个不同训练相关视频，及训练目录内的新目标；请扩大样本。")
-    model = Recommender(plan.train, algorithm, cancel_check)
+    if progress:
+        progress(f"拟合 {len(plan.train):,} 条训练记录")
+    training = {"max_history_items": 50, "neighbors": 50} if algorithm == "itemknn" else {"popularity": "train relevant event count"}
+    if algorithm in ("hybrid", "diverse", "lightgbm_rank"):
+        from .ranking_models import fit
+        model, training = fit(plan, algorithm, seed, cancel_check)
+    else:
+        model = Recommender(plan.train, algorithm, cancel_check)
+    if progress:
+        progress(f"验证集 · {len(plan.users['valid']):,} 位用户")
     validation = evaluation.evaluate_rankings(plan, model, split="valid", cancel_check=cancel_check)
+    if progress:
+        progress(f"测试集 · {len(plan.users['test']):,} 位用户")
     test = evaluation.evaluate_rankings(plan, model, split="test", cancel_check=cancel_check)
+    if progress:
+        progress("保存逐用户榜单与实验凭证")
     result = construct_result(plan, dataset, algorithm, seed, started, validation, test,
-        training_config={"max_history_items": 50, "neighbors": 50} if algorithm == "itemknn" else {"popularity": "train relevant event count"})
+        training_config=training)
     return persist_result(engine, result, cancel_check) if persist else result
 
 

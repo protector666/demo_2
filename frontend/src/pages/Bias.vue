@@ -6,6 +6,7 @@ import {number,percent} from '../api'
 import Chart from '../components/Chart.vue'
 import DataState from '../components/DataState.vue'
 import AblationStudy from '../components/AblationStudy.vue'
+import RankingStudy from '../components/RankingStudy.vue'
 import MatchedStudy from '../components/MatchedStudy.vue'
 import { KUAIRAND_DATASET } from '../quality'
 const {data,loading,error,reload}=useQuery('/bias')
@@ -41,6 +42,7 @@ const sensitivityOption=computed(()=>({grid:{left:48,right:20,top:17,bottom:36},
        <button v-for="row in data.thresholds" :key="row.threshold" :aria-pressed="row.threshold===state.threshold"
          @click="chooseThreshold(row.threshold)">{{Math.round(row.threshold*100)}}%</button>
      </div></section><section class="panel"><div class="panel-heading"><div><h2>研究解释与边界</h2><p>把指标差异转化为可验证的问题</p></div><Info :size="18" class="purple-text"/></div><div class="research-explanations"><p v-for="(note,index) in data.notes" :key="index"><span>{{index+1}}</span>{{note}}</p><p v-if="!data.notes?.length"><span><Info :size="13"/></span>分组结果是描述性统计，不能证明视频长度对观看行为的因果作用。</p></div></section></div><section class="panel"><div class="panel-heading"><div><h2>时长分组统计</h2><p>保留每组样本量，避免把小样本波动当作稳定规律</p></div></div><div class="table-scroll"><table><thead><tr><th>视频时长组</th><th class="numeric">交互量</th><th class="numeric">平均视频时长</th><th class="numeric">平均观看时长</th><th class="numeric">近似完播率</th><th class="numeric">点赞率</th><th class="numeric">平均观看比例（含重播）</th></tr></thead><tbody><tr v-for="group in data.groups" :key="group.name" :class="{focused:focused?.name===group.name}"><td><strong>{{group.name}}</strong></td><td class="numeric">{{number(group.count)}}</td><td class="numeric">{{number(group.avg_duration)}} s</td><td class="numeric">{{number(group.avg_watch_time)}} s</td><td class="numeric">{{percent(group.completion_rate)}}<small class="cell-subtitle">{{number(group.completion_denominator)}} 条可计算</small></td><td class="numeric">{{percent(group.like_rate)}}<small class="cell-subtitle">{{number(group.like_denominator)}} 条已知</small></td><td class="numeric">{{group.normalized_watch==null?'—':Number(group.normalized_watch).toFixed(3)}}</td></tr></tbody></table></div></section></template>
+ <RankingStudy v-if="state.dataset==='shortvideo'" duration/>
  <details v-if="state.dataset==='shortvideo'" class="fold">
    <summary>训练标签对照研究 · 使用冻结样本，不受上方筛选影响</summary>
    <MatchedStudy/>

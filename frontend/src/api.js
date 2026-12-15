@@ -18,4 +18,4 @@ export const shortDate = value => {
   const date=new Date(value)
   return Number.isNaN(date.getTime())?String(value):new Intl.DateTimeFormat('zh-CN',{timeZone:'Asia/Singapore',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false}).format(date).replaceAll('/','-')
 }
-export const algorithmLabel = value => ({popularity:'热门推荐', itemknn:'ItemKNN', bpr:'BPR-MF'})[value] || value
+export const algorithmLabel = value => ({popularity:'热门推荐', itemknn:'ItemKNN', bpr:'BPR-MF', hybrid:'混合推荐', diverse:'多样性重排', lightgbm_rank:'LightGBM 排序'})[value] || value

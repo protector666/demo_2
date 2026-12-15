@@ -1,0 +1,1279 @@
+{
+  "schema": 1,
+  "fingerprint": "690793b0b1b3dfb9140023daf3fe8fa5aaa586f53fccf341892d58a6e9ad2005",
+  "source": {
+    "dataset_id": "shortvideo",
+    "dataset_version": "v2-94db86a7e0a9738b389eb196",
+    "snapshot_sha256": "b8dd294ee985bbc6e28efc109d401b20a040f13a57bae0655892666e9fe9fb3a",
+    "source_quality": {
+      "status": "reconstructed",
+      "label": "重建待源文件核验",
+      "upstream_verified": false,
+      "detail": "本地结构校验与保守重建不等于上游真值验证。",
+      "source_sha256": "eb0ff7e8c3cf3991dc6337aa7a4bef7d92ecb7fea0afa44fb1a8435708abf674",
+      "recovery_id": "recover-physical-log-v1",
+      "quarantine_rows": 0,
+      "quarantine_events": 0,
+      "unknown_fields": [],
+      "warnings": [
+        "重建结果仍待官方源文件与生成流程核验，不能宣称已恢复上游真实日志。",
+        "仅保留经过固定前后字段验证的物理行；含分隔歧义或非法字段的行已隔离。",
+        "p_date/p_hour与曝光时间不一致仅标记并保留，字段业务语义待确认；分析日期应显式从曝光epoch派生。",
+        "恢复时保留无法证明为CSV包裹符的标题引号字面值，不按猜测删改标题。",
+        "同一复合键的不同反馈原样保留并计数；下游须执行明确的冲突隔离规则。"
+      ],
+      "reconstruction_recipe": "recover-physical-log-v1",
+      "recovery_quarantined_rows": 828,
+      "recovered_sha256": "3f1b717bcd085d4fbfe53cac1772cffc0c6fd5ee01d377bad0712602bfd8efe8",
+      "recovery_manifest_sha256": "f9f8e6eeb3feff2317bf4dbe712774e370ae2d7b88a675affabb6334d449abaa",
+      "quarantine_sha256": "15ae31640fcd732bf9d5711c2e5c09e7125c8d854618aeab9e4a9b2f08e087a6"
+    }
+  },
+  "split": {
+    "method": "global_distinct_timestamp_70_15_15",
+    "valid_start": 1663669054.0,
+    "test_start": 1663760342.0,
+    "rows": {
+      "train": 66475,
+      "valid": 15034,
+      "test": 12877
+    }
+  },
+  "k": 10,
+  "catalog": 40624,
+  "supply": {
+    "short": 8751,
+    "medium": 12169,
+    "long": 19704,
+    "unknown": 0
+  },
+  "median_events": 62.0,
+  "counts": {
+    "train_rows": 66475,
+    "valid_rows": 15034,
+    "test_rows": 12877,
+    "train_users": 964,
+    "warm_users": 921,
+    "candidate_items": 40624,
+    "valid": {
+      "cold_user_events": 208,
+      "new_user_events": 133,
+      "insufficient_history_events": 75,
+      "cold_item_events": 7154,
+      "seen_target_events": 6,
+      "duplicate_target_events": 1,
+      "target_events": 3554,
+      "total_events": 15034,
+      "total_users": 695,
+      "positive_events": 10923,
+      "eligible_users": 514,
+      "evaluated_users": 514,
+      "target_items": 2725,
+      "cold_users": 49,
+      "new_users": 22,
+      "insufficient_history_users": 27,
+      "cold_items": 7515
+    },
+    "test": {
+      "cold_user_events": 284,
+      "new_user_events": 170,
+      "insufficient_history_events": 114,
+      "cold_item_events": 6102,
+      "seen_target_events": 14,
+      "duplicate_target_events": 0,
+      "target_events": 2902,
+      "total_events": 12877,
+      "total_users": 678,
+      "positive_events": 9302,
+      "eligible_users": 488,
+      "evaluated_users": 488,
+      "target_items": 2417,
+      "cold_users": 44,
+      "new_users": 21,
+      "insufficient_history_users": 23,
+      "cold_items": 6922
+    }
+  },
+  "training_users": 964,
+  "positive_pairs": 49757,
+  "singleton_items": 24389,
+  "packages": {
+    "numpy": "2.3.4",
+    "pandas": "2.3.3",
+    "lightgbm": "4.7.0"
+  },
+  "bootstrap_seed": 1729,
+  "models": {
+    "popularity": {
+      "config": {},
+      "seed": 42,
+      "positives": 49768,
+      "valid": {
+        "recall": 0.0055303302785564175,
+        "ndcg": 0.003379468923599924,
+        "coverage": 0.00036923985821189445,
+        "ci95": {
+          "recall": [
+            0.0019471914605955578,
+            0.010639216776204644
+          ],
+          "ndcg": [
+            0.0012608795783019718,
+            0.005966260870397118
+          ]
+        }
+      },
+      "test": {
+        "recall": 0.004941939890710382,
+        "ndcg": 0.0034064805924328683,
+        "coverage": 0.00036923985821189445,
+        "ci95": {
+          "recall": [
+            0.0005020491803278689,
+            0.011183743169398906
+          ],
+          "ndcg": [
+            0.0006286428978992507,
+            0.006993835246075531
+          ]
+        }
+      },
+      "baseline": "popularity",
+      "paired": {
+        "recall": {
+          "difference": 0.0,
+          "ci_lower": 0.0,
+          "ci_upper": 0.0,
+          "interval_excludes_zero": false
+        },
+        "ndcg": {
+          "difference": 0.0,
+          "ci_lower": 0.0,
+          "ci_upper": 0.0,
+          "interval_excludes_zero": false
+        }
+      },
+      "groups": {
+        "all": {
+          "users": 488,
+          "slots": 4880,
+          "counts": {
+            "short": 948,
+            "medium": 1301,
+            "long": 2631,
+            "unknown": 0
+          },
+          "hits": 6,
+          "targets": 2902,
+          "recall": 0.004941939890710382,
+          "ndcg": 0.0034064805924328683,
+          "category_ild": 0.9429417122040074,
+          "category_pair_coverage": 1.0,
+          "author_unique_ratio": 1.0,
+          "author_known_slot_ratio": 1.0
+        },
+        "low": {
+          "users": 245,
+          "slots": 2450,
+          "counts": {
+            "short": 487,
+            "medium": 692,
+            "long": 1271,
+            "unknown": 0
+          },
+          "hits": 1,
+          "targets": 899,
+          "recall": 0.004081632653061225,
+          "ndcg": 0.002575223483965133,
+          "category_ild": 0.9499319727891157,
+          "category_pair_coverage": 1.0,
+          "author_unique_ratio": 1.0,
+          "author_known_slot_ratio": 1.0
+        },
+        "high": {
+          "users": 243,
+          "slots": 2430,
+          "counts": {
+            "short": 461,
+            "medium": 609,
+            "long": 1360,
+            "unknown": 0
+          },
+          "hits": 5,
+          "targets": 2003,
+          "recall": 0.005809327846364883,
+          "ndcg": 0.004244579323192518,
+          "category_ild": 0.935893918609968,
+          "category_pair_coverage": 1.0,
+          "author_unique_ratio": 1.0,
+          "author_known_slot_ratio": 1.0
+        }
+      }
+    },
+    "itemknn": {
+      "config": {
+        "history_items": 50,
+        "neighbors": 50
+      },
+      "seed": 42,
+      "positives": 49768,
+      "valid": {
+        "recall": 0.0007873377506411184,
+        "ndcg": 0.001123768691646477,
+        "coverage": 0.056321386372587635,
+        "ci95": {
+          "recall": [
+            8.752473733018482e-05,
+            0.0018538632432366497
+          ],
+          "ndcg": [
+            0.0002701603966411567,
+            0.0023056793354055893
+          ]
+        }
+      },
+      "test": {
+        "recall": 0.0004098360655737705,
+        "ndcg": 0.0003884769031538966,
+        "coverage": 0.053909019298936586,
+        "ci95": {
+          "recall": [
+            0.0,
+            0.0010245901639344263
+          ],
+          "ndcg": [
+            0.0,
+            0.0009711922578847416
+          ]
+        }
+      },
+      "baseline": "popularity",
+      "paired": {
+        "recall": {
+          "difference": -0.004532103825136613,
+          "ci_lower": -0.010898309426229508,
+          "ci_upper": -9.989754098362034e-06,
+          "interval_excludes_zero": true
+        },
+        "ndcg": {
+          "difference": -0.003018003689278971,
+          "ci_lower": -0.0067972287309611065,
+          "ci_upper": -0.00019573645906203463,
+          "interval_excludes_zero": true
+        }
+      },
+      "groups": {
+        "all": {
+          "users": 488,
+          "slots": 4880,
+          "counts": {
+            "short": 1177,
+            "medium": 1374,
+            "long": 2329,
+            "unknown": 0
+          },
+          "hits": 2,
+          "targets": 2902,
+          "recall": 0.0004098360655737705,
+          "ndcg": 0.0003884769031538966,
+          "category_ild": 0.8787795992714025,
+          "category_pair_coverage": 1.0,
+          "author_unique_ratio": 0.992827868852459,
+          "author_known_slot_ratio": 1.0
+        },
+        "low": {
+          "users": 245,
+          "slots": 2450,
+          "counts": {
+            "short": 576,
+            "medium": 652,
+            "long": 1222,
+            "unknown": 0
+          },
+          "hits": 0,
+          "targets": 899,
+          "recall": 0.0,
+          "ndcg": 0.0,
+          "category_ild": 0.8832199546485261,
+          "category_pair_coverage": 1.0,
+          "author_unique_ratio": 0.993061224489796,
+          "author_known_slot_ratio": 1.0
+        },
+        "high": {
+          "users": 243,
+          "slots": 2430,
+          "counts": {
+            "short": 601,
+            "medium": 722,
+            "long": 1107,
+            "unknown": 0
+          },
+          "hits": 2,
+          "targets": 2003,
+          "recall": 0.000823045267489712,
+          "ndcg": 0.000780151147074492,
+          "category_ild": 0.8743026977594879,
+          "category_pair_coverage": 1.0,
+          "author_unique_ratio": 0.9925925925925926,
+          "author_known_slot_ratio": 1.0
+        }
+      }
+    },
+    "hybrid": {
+      "config": {
+        "weights": [
+          0.55,
+          0.3,
+          0.15
+        ],
+        "signals": [
+          "knn/(1+knn)",
+          "normalized log1p positives",
+          "category share"
+        ],
+        "neighbors": 50,
+        "history_items": 50
+      },
+      "seed": 42,
+      "positives": 49768,
+      "valid": {
+        "recall": 0.005720814591986983,
+        "ndcg": 0.004631194728140293,
+        "coverage": 0.07338026782197715,
+        "ci95": {
+          "recall": [
+            0.0019328516317181517,
+            0.010658829680251605
+          ],
+          "ndcg": [
+            0.002046137435990674,
+            0.007623187793593697
+          ]
+        }
+      },
+      "test": {
+        "recall": 0.006215846994535519,
+        "ndcg": 0.005366792474261989,
+        "coverage": 0.07074635683339897,
+        "ci95": {
+          "recall": [
+            0.0008879781420765028,
+            0.012295081967213115
+          ],
+          "ndcg": [
+            0.0006779584049158413,
+            0.010822359985761788
+          ]
+        }
+      },
+      "baseline": "popularity",
+      "paired": {
+        "recall": {
+          "difference": 0.0012739071038251365,
+          "ci_lower": -0.004853995901639345,
+          "ci_upper": 0.007190488387978135,
+          "interval_excludes_zero": false
+        },
+        "ndcg": {
+          "difference": 0.00196031188182912,
+          "ci_lower": -0.002674608689191406,
+          "ci_upper": 0.007482719385138539,
+          "interval_excludes_zero": false
+        }
+      },
+      "groups": {
+        "all": {
+          "users": 488,
+          "slots": 4880,
+          "counts": {
+            "short": 852,
+            "medium": 1231,
+            "long": 2797,
+            "unknown": 0
+          },
+          "hits": 6,
+          "targets": 2902,
+          "recall": 0.006215846994535519,
+          "ndcg": 0.005366792474261989,
+          "category_ild": 0.5981329690346084,
+          "category_pair_coverage": 1.0,
+          "author_unique_ratio": 0.9911885245901639,
+          "author_known_slot_ratio": 1.0
+        },
+        "low": {
+          "users": 245,
+          "slots": 2450,
+          "counts": {
+            "short": 383,
+            "medium": 610,
+            "long": 1457,
+            "unknown": 0
+          },
+          "hits": 3,
+          "targets": 899,
+          "recall": 0.01020408163265306,
+          "ndcg": 0.009159497740150678,
+          "category_ild": 0.5448526077097505,
+          "category_pair_coverage": 1.0,
+          "author_unique_ratio": 0.9897959183673469,
+          "author_known_slot_ratio": 1.0
+        },
+        "high": {
+          "users": 243,
+          "slots": 2430,
+          "counts": {
+            "short": 469,
+            "medium": 621,
+            "long": 1340,
+            "unknown": 0
+          },
+          "hits": 3,
+          "targets": 2003,
+          "recall": 0.0021947873799725653,
+          "ndcg": 0.001542871527172569,
+          "category_ild": 0.6518518518518519,
+          "category_pair_coverage": 1.0,
+          "author_unique_ratio": 0.9925925925925926,
+          "author_known_slot_ratio": 1.0
+        }
+      }
+    },
+    "diverse": {
+      "config": {
+        "weights": [
+          0.55,
+          0.3,
+          0.15
+        ],
+        "signals": [
+          "knn/(1+knn)",
+          "normalized log1p positives",
+          "category share"
+        ],
+        "neighbors": 50,
+        "history_items": 50,
+        "pool": 100,
+        "penalty": 0.3,
+        "redundancy": "0.5 root Jaccard + 0.5 repeated author"
+      },
+      "seed": 42,
+      "positives": 49768,
+      "valid": {
+        "recall": 0.002562679929468325,
+        "ndcg": 0.003304115160570918,
+        "coverage": 0.06734935013784955,
+        "ci95": {
+          "recall": [
+            0.0010958982930839901,
+            0.004489128392839839
+          ],
+          "ndcg": [
+            0.0013731338836079506,
+            0.005495122329294308
+          ]
+        }
+      },
+      "test": {
+        "recall": 0.005555555555555556,
+        "ndcg": 0.004527393188380088,
+        "coverage": 0.06466620716817645,
+        "ci95": {
+          "recall": [
+            0.0004098360655737705,
+            0.01190915300546448
+          ],
+          "ndcg": [
+            0.0002899826259060681,
+            0.009747685463695106
+          ]
+        }
+      },
+      "baseline": "hybrid",
+      "paired": {
+        "recall": {
+          "difference": -0.0006602914389799636,
+          "ci_lower": -0.002254098360655738,
+          "ci_upper": 0.0004781420765027322,
+          "interval_excludes_zero": false
+        },
+        "ndcg": {
+          "difference": -0.0008393992858819004,
+          "ci_lower": -0.0020731151517586104,
+          "ci_upper": 0.00010935115252900356,
+          "interval_excludes_zero": false
+        }
+      },
+      "groups": {
+        "all": {
+          "users": 488,
+          "slots": 4880,
+          "counts": {
+            "short": 1059,
+            "medium": 1356,
+            "long": 2465,
+            "unknown": 0
+          },
+          "hits": 5,
+          "targets": 2902,
+          "recall": 0.005555555555555556,
+          "ndcg": 0.004527393188380088,
+          "category_ild": 0.845787795992714,
+          "category_pair_coverage": 1.0,
+          "author_unique_ratio": 1.0,
+          "author_known_slot_ratio": 1.0
+        },
+        "low": {
+          "users": 245,
+          "slots": 2450,
+          "counts": {
+            "short": 466,
+            "medium": 678,
+            "long": 1306,
+            "unknown": 0
+          },
+          "hits": 3,
+          "targets": 899,
+          "recall": 0.01020408163265306,
+          "ndcg": 0.008342137758525924,
+          "category_ild": 0.7918820861678005,
+          "category_pair_coverage": 1.0,
+          "author_unique_ratio": 1.0,
+          "author_known_slot_ratio": 1.0
+        },
+        "high": {
+          "users": 243,
+          "slots": 2430,
+          "counts": {
+            "short": 593,
+            "medium": 678,
+            "long": 1159,
+            "unknown": 0
+          },
+          "hits": 2,
+          "targets": 2003,
+          "recall": 0.0008687700045724737,
+          "ndcg": 0.0006812515435828453,
+          "category_ild": 0.9001371742112483,
+          "category_pair_coverage": 1.0,
+          "author_unique_ratio": 1.0,
+          "author_known_slot_ratio": 1.0
+        }
+      }
+    },
+    "lightgbm_rank": {
+      "config": {
+        "params": {
+          "objective": "lambdarank",
+          "num_leaves": 15,
+          "learning_rate": 0.07,
+          "min_data_in_leaf": 30,
+          "seed": 42,
+          "num_threads": 2,
+          "deterministic": true,
+          "force_col_wise": true,
+          "verbosity": -1
+        },
+        "rounds": 30,
+        "features": [
+          "knn",
+          "log_positives",
+          "category_share",
+          "log_views",
+          "log_duration",
+          "duration_missing"
+        ],
+        "version": "4.7.0",
+        "inner_cutoff": 1663553065.0,
+        "groups": 564,
+        "pairs": 26424,
+        "positives": 3864,
+        "negatives_per_user_cap": 40,
+        "model_sha256": "9f9a8e05be42647884a4a2fe355980607c5e3deb20b4fe001195f003aca85ec1",
+        "negative_rule": "uniform catalog minus prefix exposures and tail positives, not verified dislikes"
+      },
+      "seed": 42,
+      "positives": 49768,
+      "valid": {
+        "recall": 0.0076639001233124405,
+        "ndcg": 0.004821001146352713,
+        "coverage": 0.05147203623473809,
+        "ci95": {
+          "recall": [
+            0.003203593045519116,
+            0.013634518378665028
+          ],
+          "ndcg": [
+            0.0023732757464164974,
+            0.008120149189134049
+          ]
+        }
+      },
+      "test": {
+        "recall": 0.009274518262870289,
+        "ndcg": 0.005538750630310797,
+        "coverage": 0.051275108310358405,
+        "ci95": {
+          "recall": [
+            0.0028804644808743175,
+            0.017152520132297955
+          ],
+          "ndcg": [
+            0.002240188947474443,
+            0.009475965165317289
+          ]
+        }
+      },
+      "baseline": "popularity",
+      "paired": {
+        "recall": {
+          "difference": 0.004332578372159908,
+          "ci_lower": -0.0028907103825136613,
+          "ci_upper": 0.012324673748921483,
+          "interval_excludes_zero": false
+        },
+        "ndcg": {
+          "difference": 0.002132270037877928,
+          "ci_lower": -0.0020830007707349917,
+          "ci_upper": 0.006661440585243091,
+          "interval_excludes_zero": false
+        }
+      },
+      "groups": {
+        "all": {
+          "users": 488,
+          "slots": 4880,
+          "counts": {
+            "short": 818,
+            "medium": 1070,
+            "long": 2992,
+            "unknown": 0
+          },
+          "hits": 12,
+          "targets": 2902,
+          "recall": 0.00927451826287029,
+          "ndcg": 0.005538750630310796,
+          "category_ild": 0.5388661202185792,
+          "category_pair_coverage": 1.0,
+          "author_unique_ratio": 0.9920081967213116,
+          "author_known_slot_ratio": 1.0
+        },
+        "low": {
+          "users": 245,
+          "slots": 2450,
+          "counts": {
+            "short": 374,
+            "medium": 407,
+            "long": 1669,
+            "unknown": 0
+          },
+          "hits": 5,
+          "targets": 899,
+          "recall": 0.013741496598639456,
+          "ndcg": 0.0064731120432196245,
+          "category_ild": 0.4955555555555556,
+          "category_pair_coverage": 1.0,
+          "author_unique_ratio": 0.9897959183673469,
+          "author_known_slot_ratio": 1.0
+        },
+        "high": {
+          "users": 243,
+          "slots": 2430,
+          "counts": {
+            "short": 444,
+            "medium": 663,
+            "long": 1323,
+            "unknown": 0
+          },
+          "hits": 7,
+          "targets": 2003,
+          "recall": 0.0047707746733087865,
+          "ndcg": 0.004596699000011771,
+          "category_ild": 0.5825331504343849,
+          "category_pair_coverage": 1.0,
+          "author_unique_ratio": 0.994238683127572,
+          "author_known_slot_ratio": 1.0
+        }
+      }
+    },
+    "hybrid_q50": {
+      "config": {
+        "weights": [
+          0.55,
+          0.3,
+          0.15
+        ],
+        "signals": [
+          "knn/(1+knn)",
+          "normalized log1p positives",
+          "category share"
+        ],
+        "neighbors": 50,
+        "history_items": 50
+      },
+      "seed": 42,
+      "positives": 34240,
+      "valid": {
+        "recall": 0.0080830015689847,
+        "ndcg": 0.005443881856525175,
+        "coverage": 0.07296179598267034,
+        "ci95": {
+          "recall": [
+            0.0028351477606998773,
+            0.014454420048242933
+          ],
+          "ndcg": [
+            0.0027386389706395967,
+            0.0084546223004688
+          ]
+        }
+      },
+      "test": {
+        "recall": 0.005554742388758782,
+        "ndcg": 0.004175325068547297,
+        "coverage": 0.07333103584088224,
+        "ci95": {
+          "recall": [
+            0.0014336943793911007,
+            0.01131226824746292
+          ],
+          "ndcg": [
+            0.0011498223815243238,
+            0.008085526547101348
+          ]
+        }
+      },
+      "baseline": "hybrid",
+      "paired": {
+        "recall": {
+          "difference": -0.0006611046057767371,
+          "ci_lower": -0.007628317720530835,
+          "ci_upper": 0.006148089871194376,
+          "interval_excludes_zero": false
+        },
+        "ndcg": {
+          "difference": -0.0011914674057146918,
+          "ci_lower": -0.006916829795372208,
+          "ci_upper": 0.0035331217675207117,
+          "interval_excludes_zero": false
+        }
+      },
+      "groups": {
+        "all": {
+          "users": 488,
+          "slots": 4880,
+          "counts": {
+            "short": 942,
+            "medium": 1237,
+            "long": 2701,
+            "unknown": 0
+          },
+          "hits": 9,
+          "targets": 2902,
+          "recall": 0.005554742388758783,
+          "ndcg": 0.004175325068547297,
+          "category_ild": 0.5735883424408015,
+          "category_pair_coverage": 1.0,
+          "author_unique_ratio": 0.989344262295082,
+          "author_known_slot_ratio": 1.0
+        },
+        "low": {
+          "users": 245,
+          "slots": 2450,
+          "counts": {
+            "short": 434,
+            "medium": 613,
+            "long": 1403,
+            "unknown": 0
+          },
+          "hits": 3,
+          "targets": 899,
+          "recall": 0.0069387755102040816,
+          "ndcg": 0.005416871255101984,
+          "category_ild": 0.513015873015873,
+          "category_pair_coverage": 1.0,
+          "author_unique_ratio": 0.9848979591836735,
+          "author_known_slot_ratio": 1.0
+        },
+        "high": {
+          "users": 243,
+          "slots": 2430,
+          "counts": {
+            "short": 508,
+            "medium": 624,
+            "long": 1298,
+            "unknown": 0
+          },
+          "hits": 6,
+          "targets": 2003,
+          "recall": 0.004159318048206937,
+          "ndcg": 0.002923560394860472,
+          "category_ild": 0.6346593507087335,
+          "category_pair_coverage": 1.0,
+          "author_unique_ratio": 0.9938271604938271,
+          "author_known_slot_ratio": 1.0
+        }
+      }
+    },
+    "hybrid_q75": {
+      "config": {
+        "weights": [
+          0.55,
+          0.3,
+          0.15
+        ],
+        "signals": [
+          "knn/(1+knn)",
+          "normalized log1p positives",
+          "category share"
+        ],
+        "neighbors": 50,
+        "history_items": 50
+      },
+      "seed": 42,
+      "positives": 23306,
+      "valid": {
+        "recall": 0.006605030787533342,
+        "ndcg": 0.004175039803114801,
+        "coverage": 0.07355257975580938,
+        "ci95": {
+          "recall": [
+            0.0023384184186001594,
+            0.012228498029129137
+          ],
+          "ndcg": [
+            0.0019828055150984923,
+            0.006944093115824326
+          ]
+        }
+      },
+      "test": {
+        "recall": 0.0030081750368635613,
+        "ndcg": 0.0028812441330237667,
+        "coverage": 0.07072174084285152,
+        "ci95": {
+          "recall": [
+            0.0009823597016219968,
+            0.006049967744383728
+          ],
+          "ndcg": [
+            0.0009665265005785083,
+            0.005373752317198361
+          ]
+        }
+      },
+      "baseline": "hybrid",
+      "paired": {
+        "recall": {
+          "difference": -0.003207671957671958,
+          "ci_lower": -0.01023611653222309,
+          "ci_upper": 0.002669870543845949,
+          "interval_excludes_zero": false
+        },
+        "ndcg": {
+          "difference": -0.002485548341238221,
+          "ci_lower": -0.00881174126266257,
+          "ci_upper": 0.0027682254451803037,
+          "interval_excludes_zero": false
+        }
+      },
+      "groups": {
+        "all": {
+          "users": 488,
+          "slots": 4880,
+          "counts": {
+            "short": 1408,
+            "medium": 1319,
+            "long": 2153,
+            "unknown": 0
+          },
+          "hits": 9,
+          "targets": 2902,
+          "recall": 0.0030081750368635613,
+          "ndcg": 0.002881244133023767,
+          "category_ild": 0.5748633879781422,
+          "category_pair_coverage": 1.0,
+          "author_unique_ratio": 0.9831967213114754,
+          "author_known_slot_ratio": 1.0
+        },
+        "low": {
+          "users": 245,
+          "slots": 2450,
+          "counts": {
+            "short": 653,
+            "medium": 655,
+            "long": 1142,
+            "unknown": 0
+          },
+          "hits": 3,
+          "targets": 899,
+          "recall": 0.00336734693877551,
+          "ndcg": 0.0029340842453071643,
+          "category_ild": 0.5146485260770975,
+          "category_pair_coverage": 1.0,
+          "author_unique_ratio": 0.9791836734693877,
+          "author_known_slot_ratio": 1.0
+        },
+        "high": {
+          "users": 243,
+          "slots": 2430,
+          "counts": {
+            "short": 755,
+            "medium": 664,
+            "long": 1011,
+            "unknown": 0
+          },
+          "hits": 6,
+          "targets": 2003,
+          "recall": 0.0026460469876107735,
+          "ndcg": 0.0028279691226968853,
+          "category_ild": 0.6355738454503888,
+          "category_pair_coverage": 1.0,
+          "author_unique_ratio": 0.9872427983539095,
+          "author_known_slot_ratio": 1.0
+        }
+      }
+    },
+    "hybrid_q90": {
+      "config": {
+        "weights": [
+          0.55,
+          0.3,
+          0.15
+        ],
+        "signals": [
+          "knn/(1+knn)",
+          "normalized log1p positives",
+          "category share"
+        ],
+        "neighbors": 50,
+        "history_items": 50
+      },
+      "seed": 42,
+      "positives": 20662,
+      "valid": {
+        "recall": 0.006134265108000517,
+        "ndcg": 0.004155412158754862,
+        "coverage": 0.07190330838912957,
+        "ci95": {
+          "recall": [
+            0.0018743446485421193,
+            0.011684042692067983
+          ],
+          "ndcg": [
+            0.0017993469746866273,
+            0.006834711472871622
+          ]
+        }
+      },
+      "test": {
+        "recall": 0.006377125075895568,
+        "ndcg": 0.004553044374313126,
+        "coverage": 0.0679893658920835,
+        "ci95": {
+          "recall": [
+            0.0020489431542197937,
+            0.012030491044323011
+          ],
+          "ndcg": [
+            0.0015665883261961162,
+            0.008237173204558124
+          ]
+        }
+      },
+      "baseline": "hybrid",
+      "paired": {
+        "recall": {
+          "difference": 0.0001612780813600486,
+          "ci_lower": -0.005431181693989071,
+          "ci_upper": 0.004745607544019428,
+          "interval_excludes_zero": false
+        },
+        "ndcg": {
+          "difference": -0.0008137480999488623,
+          "ci_lower": -0.006294092956433073,
+          "ci_upper": 0.003631244105362873,
+          "interval_excludes_zero": false
+        }
+      },
+      "groups": {
+        "all": {
+          "users": 488,
+          "slots": 4880,
+          "counts": {
+            "short": 1654,
+            "medium": 1500,
+            "long": 1726,
+            "unknown": 0
+          },
+          "hits": 9,
+          "targets": 2902,
+          "recall": 0.006377125075895568,
+          "ndcg": 0.004553044374313126,
+          "category_ild": 0.5871584699453553,
+          "category_pair_coverage": 1.0,
+          "author_unique_ratio": 0.985860655737705,
+          "author_known_slot_ratio": 1.0
+        },
+        "low": {
+          "users": 245,
+          "slots": 2450,
+          "counts": {
+            "short": 783,
+            "medium": 720,
+            "long": 947,
+            "unknown": 0
+          },
+          "hits": 6,
+          "targets": 899,
+          "recall": 0.011360544217687075,
+          "ndcg": 0.007622452480547522,
+          "category_ild": 0.531201814058957,
+          "category_pair_coverage": 1.0,
+          "author_unique_ratio": 0.9795918367346939,
+          "author_known_slot_ratio": 1.0
+        },
+        "high": {
+          "users": 243,
+          "slots": 2430,
+          "counts": {
+            "short": 871,
+            "medium": 780,
+            "long": 779,
+            "unknown": 0
+          },
+          "hits": 3,
+          "targets": 2003,
+          "recall": 0.0013526901386983691,
+          "ndcg": 0.0014583736499204215,
+          "category_ild": 0.643575674439872,
+          "category_pair_coverage": 1.0,
+          "author_unique_ratio": 0.9921810699588477,
+          "author_known_slot_ratio": 1.0
+        }
+      }
+    },
+    "diverse_q75": {
+      "config": {
+        "weights": [
+          0.55,
+          0.3,
+          0.15
+        ],
+        "signals": [
+          "knn/(1+knn)",
+          "normalized log1p positives",
+          "category share"
+        ],
+        "neighbors": 50,
+        "history_items": 50,
+        "pool": 100,
+        "penalty": 0.3,
+        "redundancy": "0.5 root Jaccard + 0.5 repeated author"
+      },
+      "seed": 42,
+      "positives": 23306,
+      "valid": {
+        "recall": 0.005121059632052095,
+        "ndcg": 0.003527105511200236,
+        "coverage": 0.06816167782591571,
+        "ci95": {
+          "recall": [
+            0.0014570326296196629,
+            0.010232094430586895
+          ],
+          "ndcg": [
+            0.0015147838984778362,
+            0.006074415928767212
+          ]
+        }
+      },
+      "test": {
+        "recall": 0.0022265591118050135,
+        "ndcg": 0.0020409882526694124,
+        "coverage": 0.06574931075226467,
+        "ci95": {
+          "recall": [
+            0.0004857316332726169,
+            0.005088889973111284
+          ],
+          "ndcg": [
+            0.0005314418247540479,
+            0.00409524215586846
+          ]
+        }
+      },
+      "baseline": "hybrid",
+      "paired": {
+        "recall": {
+          "difference": -0.003989287882730505,
+          "ci_lower": -0.01097635853066181,
+          "ci_upper": 0.0018371823228380566,
+          "interval_excludes_zero": false
+        },
+        "ndcg": {
+          "difference": -0.003325804221592576,
+          "ci_lower": -0.009411335574194922,
+          "ci_upper": 0.0015737142863018892,
+          "interval_excludes_zero": false
+        }
+      },
+      "groups": {
+        "all": {
+          "users": 488,
+          "slots": 4880,
+          "counts": {
+            "short": 1563,
+            "medium": 1400,
+            "long": 1917,
+            "unknown": 0
+          },
+          "hits": 7,
+          "targets": 2902,
+          "recall": 0.0022265591118050135,
+          "ndcg": 0.0020409882526694124,
+          "category_ild": 0.8320810564663024,
+          "category_pair_coverage": 1.0,
+          "author_unique_ratio": 1.0,
+          "author_known_slot_ratio": 1.0
+        },
+        "low": {
+          "users": 245,
+          "slots": 2450,
+          "counts": {
+            "short": 680,
+            "medium": 705,
+            "long": 1065,
+            "unknown": 0
+          },
+          "hits": 3,
+          "targets": 899,
+          "recall": 0.0031292517006802725,
+          "ndcg": 0.0023674297153331247,
+          "category_ild": 0.7708390022675737,
+          "category_pair_coverage": 1.0,
+          "author_unique_ratio": 1.0,
+          "author_known_slot_ratio": 1.0
+        },
+        "high": {
+          "users": 243,
+          "slots": 2430,
+          "counts": {
+            "short": 883,
+            "medium": 695,
+            "long": 852,
+            "unknown": 0
+          },
+          "hits": 4,
+          "targets": 2003,
+          "recall": 0.0013164369542970366,
+          "ndcg": 0.0017118600289961219,
+          "category_ild": 0.8938271604938272,
+          "category_pair_coverage": 1.0,
+          "author_unique_ratio": 1.0,
+          "author_known_slot_ratio": 1.0
+        }
+      }
+    }
+  },
+  "ranker_seeds": [
+    {
+      "seed": 7,
+      "hits": 6,
+      "test": {
+        "recall": 0.0022884219605531077,
+        "ndcg": 0.0015790149327582332,
+        "coverage": 0.028849940921622685,
+        "ci95": {
+          "recall": [
+            0.0004029696396499676,
+            0.005058629894695469
+          ],
+          "ndcg": [
+            0.00041078578475265564,
+            0.0030263040231011083
+          ]
+        }
+      },
+      "paired": {
+        "recall": {
+          "difference": -0.002653517930157275,
+          "ci_lower": -0.009549538832069571,
+          "ci_upper": 0.002529976853747341,
+          "interval_excludes_zero": false
+        },
+        "ndcg": {
+          "difference": -0.0018274656596746347,
+          "ci_lower": -0.005772040076838546,
+          "ci_upper": 0.0012769851360743124,
+          "interval_excludes_zero": false
+        }
+      }
+    },
+    {
+      "seed": 42,
+      "hits": 12,
+      "test": {
+        "recall": 0.009274518262870289,
+        "ndcg": 0.005538750630310797,
+        "coverage": 0.051275108310358405,
+        "ci95": {
+          "recall": [
+            0.0028804644808743175,
+            0.017152520132297955
+          ],
+          "ndcg": [
+            0.002240188947474443,
+            0.009475965165317289
+          ]
+        }
+      },
+      "paired": {
+        "recall": {
+          "difference": 0.004332578372159908,
+          "ci_lower": -0.0028907103825136613,
+          "ci_upper": 0.012324673748921483,
+          "interval_excludes_zero": false
+        },
+        "ndcg": {
+          "difference": 0.002132270037877928,
+          "ci_lower": -0.0020830007707349917,
+          "ci_upper": 0.006661440585243091,
+          "interval_excludes_zero": false
+        }
+      }
+    },
+    {
+      "seed": 2026,
+      "hits": 13,
+      "test": {
+        "recall": 0.007624463793926241,
+        "ndcg": 0.005869320226735027,
+        "coverage": 0.014523434423001181,
+        "ci95": {
+          "recall": [
+            0.0013249373101164943,
+            0.015793586119846603
+          ],
+          "ndcg": [
+            0.0021462343981554187,
+            0.010959737819704201
+          ]
+        }
+      },
+      "paired": {
+        "recall": {
+          "difference": 0.0026825239032158593,
+          "ci_lower": -0.0042128998408187315,
+          "ci_upper": 0.010563113279051612,
+          "interval_excludes_zero": false
+        },
+        "ndcg": {
+          "difference": 0.002462839634302158,
+          "ci_lower": -0.0008616895653622077,
+          "ci_upper": 0.00591462429411985,
+          "interval_excludes_zero": false
+        }
+      }
+    }
+  ]
+}

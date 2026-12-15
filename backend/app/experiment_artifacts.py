@@ -32,13 +32,13 @@ def digest(data):
 
 def environment():
     packages = {}
-    for name in ['numpy', 'pandas', 'scipy', 'scikit-learn', 'sqlalchemy']:
+    for name in ['numpy', 'pandas', 'scipy', 'scikit-learn', 'sqlalchemy', 'lightgbm']:
         try:
             packages[name] = importlib.metadata.version(name)
         except importlib.metadata.PackageNotFoundError:
             pass
     sources = {}
-    for relative in ['backend/app/evaluation.py', 'backend/app/recommendation.py',
+    for relative in ['backend/app/ranking_models.py', 'backend/app/evaluation.py', 'backend/app/recommendation.py',
                      'backend/app/experiment_artifacts.py', 'research/bpr.py', 'research/run_bpr.py',
                      'research/duration_calibration.py', 'research/run_ablation.py', 'backend/app/ablation_study.py',
                      'research/matched_labels.py', 'research/run_matched.py', 'backend/app/matched_study.py',

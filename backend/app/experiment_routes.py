@@ -23,9 +23,13 @@ def require_recommendation_protocol(dataset):
 
 class ExperimentInput(BaseModel):
     dataset_id: DatasetId = "shortvideo"
-    algorithm: Literal["popularity", "itemknn", "bpr"] = "popularity"
+    algorithm: Literal["popularity", "itemknn", "bpr", "hybrid", "diverse", "lightgbm_rank"] = "popularity"
     top_k: int = Field(default=10, ge=1, le=100)
     seed: int = Field(default=42, ge=0, le=2147483647)
+
+
+class JobInput(ExperimentInput):
+    expected_version: str | None = Field(default=None, max_length=80)
 
 
 class ExperimentComparison(BaseModel):
@@ -35,6 +39,36 @@ class ExperimentComparison(BaseModel):
 class StudyInput(BaseModel):
     dataset_id: DatasetId = 'shortvideo'
     top_k: Literal[10] = 10
+
+
+RANKING_STUDY_SHA256 = "d9d9aceaf65493a3fe45e1d975092ac7ccb54308a1af3087bc5b6a638cdbe010"
+
+
+@router.get("/api/ranking-study")
+def ranking_study(request: Request, dataset_id: DatasetId = "shortvideo"):
+    """Do not display the bundled study on a different source, snapshot or version."""
+    unavailable = {"available": False, "reason": "当前版本没有匹配的统一排序研究。"}
+    if dataset_id != "shortvideo":
+        return unavailable
+    engine = request.app.state.engine
+    dataset = storage.get_dataset(engine, dataset_id)
+    if not dataset or dataset["status"] != "ready":
+        return unavailable
+    with engine.connect() as conn:
+        manifest = conn.scalar(select(storage.versions.c.manifest).where(
+            storage.versions.c.dataset_id == dataset_id, storage.versions.c.version == dataset["version"]))
+    try:
+        report = json.loads((experiment_artifacts.PROJECT / "docs/ranking-lab.json").read_bytes())
+        payload = json.dumps(report, sort_keys=True, separators=(",", ":")).encode()
+        if experiment_artifacts.digest(payload) != RANKING_STUDY_SHA256:
+            raise ValueError
+    except (OSError, ValueError) as exc:
+        raise HTTPException(409, "统一排序研究文件缺失或内容校验失败。") from exc
+    source = report["source"]
+    if (source["dataset_id"] != dataset_id or source["dataset_version"] != dataset["version"]
+            or source["snapshot_sha256"] != (manifest or {}).get("snapshot_sha256")):
+        return unavailable
+    return {"available": True, **report}
 
 
 @router.get("/api/experiments")
@@ -50,9 +84,35 @@ def evidence(request, experiment_id):
         raise HTTPException(404, "实验不存在。")
     expected = row['config'].get('artifact', {}).get('sha256')
     try:
-        return experiment_artifacts.load_artifact(experiment_id, expected), expected
+        package = experiment_artifacts.load_artifact(experiment_id, expected)
+        saved = package["experiment"]
+        if (saved["dataset_id"] != row["dataset_id"] or saved["algorithm"] != row["algorithm"]
+                or saved["config"] != {k: v for k, v in row["config"].items() if k != "artifact"}
+                or saved["metrics"] != row["metrics"]):
+            raise ValueError("实验配置或指标与凭证不一致。")
+        return package, expected
     except (ValueError, OSError) as exc:
         raise HTTPException(409, str(exc)) from exc
+
+
+@router.get("/api/experiments/{experiment_id}/cases")
+def experiment_cases(request: Request, experiment_id: str,
+                     outcome: Literal["hit", "miss", "all"] = "all",
+                     page: int = Query(1, ge=1), q: str = Query("", max_length=150)):
+    package, _ = evidence(request, experiment_id)
+    test = package["evaluation"]["test"]
+    config = package["experiment"]["config"]
+    if (test.get("split") != "test" or test.get("protocol_fingerprint") != config["protocol_fingerprint"]
+            or test.get("top_k") != config["top_k"]):
+        raise HTTPException(409, "测试榜单与保存的实验协议不一致。")
+    cases = test["per_user"]
+    hits = sum(row["hit_count"] > 0 for row in cases)
+    chosen = [row for row in cases if q in row["user_id"]
+              and (outcome == "all" or (row["hit_count"] > 0) == (outcome == "hit"))]
+    chosen.sort(key=lambda row: row["user_id"])
+    fields = ("user_id", "target_ids", "ranking", "hit_count", "recall", "ndcg")
+    return {"hits": hits, "misses": len(cases) - hits, "total": len(chosen), "page": page,
+            "item": {key: chosen[page - 1][key] for key in fields} if page <= len(chosen) else None}
 
 
 @router.get("/api/experiments/{experiment_id}/artifact")
@@ -87,7 +147,7 @@ def experiment_compare(request: Request, body: ExperimentComparison):
 
 
 @router.post("/api/experiment-jobs", status_code=202)
-def experiment_submit(request: Request, body: ExperimentInput):
+def experiment_submit(request: Request, body: JobInput):
     try:
         with request.app.state.lock:
             dataset = storage.get_dataset(request.app.state.engine, body.dataset_id)
@@ -96,6 +156,8 @@ def experiment_submit(request: Request, body: ExperimentInput):
             require_recommendation_protocol(dataset)
             if not dataset['capabilities'].get('precise_time'):
                 raise HTTPException(422, "严格时间评估需要精确曝光时间。")
+            if body.expected_version is not None and body.expected_version != dataset["version"]:
+                raise HTTPException(409, "样本已切换，未提交本次实验。请刷新并核对版本。")
             return request.app.state.experiment_jobs.submit(dataset, body.algorithm, body.top_k, body.seed)
     except (ValueError, OSError) as exc:
         raise HTTPException(422, str(exc)) from exc

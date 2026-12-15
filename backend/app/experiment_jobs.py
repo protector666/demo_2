@@ -18,7 +18,7 @@ def now():
     return datetime.now(timezone.utc).isoformat()
 
 
-def execute(engine, frame, dataset, config, cancel_check):
+def execute(engine, frame, dataset, config, cancel_check, *, progress=None):
     if not dataset.get('snapshot_sha256'):
         with engine.connect() as conn:
             manifest = conn.execute(select(storage.versions.c.manifest).where(
@@ -26,10 +26,17 @@ def execute(engine, frame, dataset, config, cancel_check):
         dataset = {**dataset, 'snapshot_sha256': manifest['snapshot_sha256']}
     if config['algorithm'] == 'bpr':
         from research.run_bpr import execute_bpr
-        result = execute_bpr(frame, dataset, config['top_k'], config['seed'], cancel_check=cancel_check)
+        def checkpoint(info):
+            if progress:
+                progress(f"BPR 验证 · 参数组 {info['trial']}/{info['trials']} · 第 {info['epoch']} 轮")
+
+        result = execute_bpr(frame, dataset, config['top_k'], config['seed'],
+                             cancel_check=cancel_check, progress=checkpoint)
+        if progress:
+            progress("保存测试结果与模型凭证")
         return recommendation.persist_result(engine, result, cancel_check=cancel_check)
     return recommendation.run_experiment(engine, frame, dataset, config['algorithm'],
-        config['top_k'], config['seed'], cancel_check=cancel_check)
+        config['top_k'], config['seed'], cancel_check=cancel_check, progress=progress)
 
 
 class ExperimentJobs:
@@ -125,6 +132,10 @@ class ExperimentJobs:
                            'vk_benchmark': vk_benchmark.run_study}
                 result = runners[config['kind']](self.engine, frame, dataset, config['top_k'], cancel_check=cancel_check,
                     progress=lambda message: self.log(job_id, message))
+            elif self.runner is execute:
+                self.log(job_id, "快照已核验，构建冻结时间划分与目标集合")
+                result = execute(self.engine, frame, dataset, config, cancel_check,
+                                 progress=lambda message: self.log(job_id, message))
             else:
                 result = self.runner(self.engine, frame, dataset, config, cancel_check)
             self.change(job_id, status='completed', experiment_id=result['id'], finished_at=now())
