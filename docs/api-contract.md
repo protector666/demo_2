@@ -16,6 +16,14 @@
 - 清华工作台可选 `popularity`、`itemknn`、`bpr`、`hybrid`、`diverse` 和 `lightgbm_rank`。`GET /api/recommendations` 的单用户解释入口限热门和 ItemKNN。`GET /api/ranking-study` 校验已打包研究的来源、版本及摘要。
 - `GET /api/experiments/{experiment_id}/cases` 接受 `outcome=all|hit|miss`、`q` 和 `page`，逐位返回已核验榜单。`POST /api/experiments/compare` 每次接受两个 `experiment_ids`，按第二项减第一项做配对。`GET /api/research/index` 返回可核对的证据索引。
 
+### 推荐效果诊断
+
+`POST /api/experiments/diagnostics` 是只读分析。提供 `expected_version` 和按基准、对比排序的 `experiment_ids`，接受 1 至 2 个不同实验。仅限当前 ShortVideo 版本的同快照、同协议、同 K 测试榜单。每次核验快照、实验文件、模型摘要与保存记录，按原评估器复算用户、目标时间、命中与指标。生产训练与数据写入路径不参与读取。
+
+- 省略 `focus` 时返回 `counts`、`catalog`、`overall`、`groups`。各群体按 `activity`、`history`、`interest` 分开，`index` 从 0 开始，`paired` 表示第二项减第一项。区间与差值均为比例，页面乘 100 显示百分点。样本不足 30 人或差值恒定时区间为 null。空组保留人数和空指标。
+- 传入 `focus` 对象可获得逐人案例。`axis` 和 `group` 成对提供。`q` 是用户编号子串，`page` 从 1 起。`outcome` 支持 `all`、`hit`（至少一组命中）、`miss`（均未命中）、`different`（仅一组命中，要求两项）。按用户编号排序，返回 `total`、`page` 和 `item`，无匹配项时 `item` 为 null。榜单名次从 1 起。
+- 两种响应均保留版本、协议指纹、实验编号和 K。记录不存在返回 404，版本变化、凭证缺失或复算失败返回 409，选择冲突或条件非法返回 422。详细口径参见[第七阶段](STAGE7.md)。
+
 ## 通用报表
 
 | 请求 | 约定 |

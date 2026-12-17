@@ -1,5 +1,6 @@
 <script setup>
 import { groupExperiments } from '../research-groups'
+import DiagnosisLab from '../components/research/DiagnosisLab.vue'
 import VariantChart from '../components/research/VariantChart.vue'
 import ResearchTabs from '../components/research/ResearchTabs.vue'
 
@@ -30,24 +31,47 @@ function showComparison() {
 const evaluation=computed(()=>evaluationAvailability(selectedDataset.value))
 const {data,loading,error,reload}=useQuery('/experiments',()=>({dataset_id:state.dataset}),false)
 const evidence=useQuery('/research/index',()=>({dataset_id:state.dataset}),false)
-const section=ref('results'), scope=ref('')
+const section=ref('diagnosis'), scope=ref('')
 const groups=computed(()=>groupExperiments(data.value||[],evidence.data.value))
 const active=computed(()=>groups.value.find(g=>g.id===scope.value)||groups.value[0])
 const rows=computed(()=>active.value?.rows||[])
 const labTabs=[
-  ['results','实验结果'],['ranking','统一排序'],['content','内容基线'],['diversity','多样性研究'],
-  ['prediction','行为预测'],['train','训练模型']
+  ['diagnosis','效果诊断'],['cohorts','群体分析'],['cases','推荐案例'],
+  ['results','实验对比'],['train','训练模型'],['studies','专项研究']
 ]
+const study=ref('ranking')
+const rootNav=ref(null)
+function revealLab() {
+  rootNav.value?.$el.scrollIntoView({block:'nearest'})
+}
+
+const studyTabs=[['ranking','统一排序'],['ablation','标签对照'],['content','内容基线'],['diversity','多样性研究'],['prediction','行为预测']]
+const inAnalysis=computed(()=>['diagnosis','cohorts','cases'].includes(section.value))
+const verified=computed(()=>groups.value.filter(group=>group.id!=='history'))
+const labGroup=computed(()=>verified.value.find(group=>group.id===scope.value)||verified.value[0])
+const pair=ref([])
+const preferred=computed(()=>pair.value.every(id=>labGroup.value?.rows.some(row=>row.id===id))?pair.value:[])
+function diagnose(ids) {
+  pair.value=ids.slice()
+  detail.value=null
+  section.value='diagnosis'
+  revealLab()
+}
+function reloadLab() {
+  reload()
+  evidence.reload()
+}
 const runner=ref(null)
 const defaults=()=>({algorithm:'',seed:'',query:'',order:'recent'})
 const filters=ref(defaults())
 const filteredRows=computed(()=>filterRecords(rows.value,filters.value))
 function choose(id) {
   scope.value=id
+  pair.value=[]
   selected.value=[]
   filters.value=defaults()
 }
-watch(()=>state.dataset,()=>{choose('');detail.value=null;section.value='results'})
+watch(()=>state.dataset,()=>{choose('');detail.value=null;section.value='diagnosis'})
 function reuse(row) {
   if (!runner.value?.reuse(row)) return
   detail.value=null
@@ -74,11 +98,45 @@ function protocolText(protocol){return typeof protocol==='string'?protocol:JSON.
 </script>
 <template>
 
- <ResearchTabs v-model="section" :items="labTabs" label="实验室分区"/>
- <ContentBenchmark v-if="section==='content'"/>
- <RankingStudy v-if="section==='ranking'"/>
+ <ResearchTabs ref="rootNav" v-model="section" :items="labTabs" label="实验室分区"/>
+ <template v-if="inAnalysis">
+   <DataState v-if="loading||error||evidence.loading.value||evidence.error.value"
+     :loading="loading||evidence.loading.value" :error="error||evidence.error.value" @retry="reloadLab"/>
+   <template v-else-if="labGroup">
+     <div v-if="verified.length>1" class="scope-tabs">
+       <button v-for="group in verified" :key="group.id" :aria-pressed="labGroup.id===group.id" @click="choose(group.id)">
+         Top {{group.rows[0].config.top_k}} · {{group.label}} <b>{{group.rows.length}}</b>
+       </button>
+     </div>
+     <DiagnosisLab :key="labGroup.id" :records="labGroup.rows" :version="labGroup.rows[0].config.dataset_version"
+       :section="section" :selection="preferred" @inspect="detail=$event" @section="section=$event; revealLab()" @pair="pair=$event"/>
+   </template>
+   <section v-else class="panel no-study">
+     <FlaskConical :size="28"/>
+     <h2>当前快照没有可核验的实验</h2>
+     <p>{{evaluation.supported?'训练一个基准模型即可查看诊断，增加同协议实验可以配对比较。':evaluation.reason}}</p>
+     <button v-if="evaluation.supported" class="btn primary" @click="section='train'">训练基准模型</button>
+     <button class="btn" @click="section='results'">查看实验记录</button>
+     <button class="text-btn" @click="reloadLab">重新核验</button>
+   </section>
+ </template>
+ <template v-if="section==='studies'">
+   <ResearchTabs v-model="study" :items="studyTabs" label="研究专题"/>
+   <ContentBenchmark v-if="study==='content'"/>
+   <RankingStudy v-if="study==='ranking'"/>
+   <DiversityStudy v-if="study==='diversity'"/>
+   <template v-if="study==='ablation'">
+     <div v-if="verified.length>1" class="scope-tabs">
+       <button v-for="group in verified" :key="group.id" :aria-pressed="labGroup.id===group.id" @click="choose(group.id)">
+         Top {{group.rows[0].config.top_k}} · {{group.label}}
+       </button>
+     </div>
+     <VariantChart v-if="labGroup?.rows.some(r=>r.algorithm==='bpr')" :key="labGroup.id" :rows="labGroup.rows" @inspect="detail=$event"/>
+     <p v-else class="panel no-study">当前快照暂无可核验的标签对照实验。</p>
+   </template>
+ </template>
  <ExperimentRunner ref="runner" v-show="section==='train'" @completed="completed"/>
- <DiversityStudy v-if="section==='diversity'"/>
+
  <template v-if="section==='results'">
    <div class="research-intro">
      <div><h2>同一测试集下的推荐效果</h2>
@@ -94,10 +152,11 @@ function protocolText(protocol){return typeof protocol==='string'?protocol:JSON.
        {{group.label}} <b>{{group.rows.length}}</b>
      </button>
    </div>
- <VariantChart v-if="active && active.id!=='history'" :key="active.id" :rows="rows" @inspect="detail=$event"/>
+
  <div class="selection-bar" v-if="compared.length">
    <span>已选 {{compared.length}} 项 · 基准 #{{compared[0].id.slice(0,8)}}{{compared.length===1?'，可再选一个实验进行比较':''}}</span>
    <button class="text-btn" @click="selected=[]">清空</button>
+   <button v-if="compared.length<=2" class="btn" @click="diagnose(selected)">诊断所选</button>
    <button class="btn primary" :disabled="compared.length<2" @click="showComparison">查看对比</button>
  </div>
  <section class="panel"><div class="panel-heading table-heading"><div><h2>实验记录 <span class="pill quiet">{{rows.length}} 次</span></h2><p>导出包含全部已保存实验，按快照、协议指纹和训练变体区分。</p></div><button class="btn" :disabled="state.exporting" @click="download('experiments','xlsx')"><Download :size="15"/>导出全部实验</button></div><DataState v-if="loading||error||evidence.loading.value" :loading="loading||evidence.loading.value" :error="error" @retry="reload"/><template v-else>
@@ -115,17 +174,21 @@ function protocolText(protocol){return typeof protocol==='string'?protocol:JSON.
  <section v-if="compared.length" class="panel" ref="comparison" tabindex="-1" style="scroll-margin-top:75px"><div class="panel-heading"><div><h2><GitCompareArrows :size="17"/>实验对比</h2><p>仅相同数据版本、Top-K和统一协议指纹的结果可共同比较</p></div><button class="text-btn" @click="selected=[]">清除选择</button></div><p v-if="comparisonMismatches.length" class="comparison-warning">无法共同比较：{{comparisonMismatches.join('、')}}。请选择保存了相同统一协议凭证的已完成实验。</p><Chart v-else-if="compared.length>=2" :option="comparisonOption" :height="285" label="所选推荐实验的召回率、NDCG与覆盖率对比"/><p v-else class="inline-empty">再选择至少一组实验，检查可比条件后生成对比图。</p><PairedComparison :experiments="compared"/><div class="panel-footnote"><Info :size="13"/>不同数据版本或评估协议下的结果不能直接解释为算法优劣。</div></section>
  <div class="note-box"><Info :size="17"/><span v-if="evaluation.supported">六种推荐算法使用统一评估器。BPR-MF在验证段选择参数后只评估一次测试段。SASRec、LightGCN尚未接入此协议；离线指标不能直接证明线上点击率提升。</span><span v-else>{{evaluation.reason}} 后续应先固定官方 split、候选集与已见过滤规则，再建立可比的实验。</span></div>
  </template>
- <template v-if="section==='prediction'">
+ <template v-if="section==='studies' && study==='prediction'">
    <DataState v-if="researchLoading" :loading="true"/>
  <section v-for="record in predictions" :key="record.filename" class="panel prediction-panel"><div class="panel-heading"><div><h2>LightGBM · 行为预测 <span class="pill teal">真实训练结果</span></h2><p>使用结果中保存的独立时间划分，与排序实验分别报告</p></div><span class="pill quiet">行为预测专题</span></div><div class="prediction-layout"><div class="prediction-summary"><div class="prediction-stats"><div><strong>{{record.metrics?.test?.auc==null?'—':Number(record.metrics.test.auc).toFixed(4)}}</strong><span>测试 AUC</span></div><div><strong>{{record.metrics?.test?.logloss==null?'—':Number(record.metrics.test.logloss).toFixed(4)}}</strong><span>测试 LogLoss</span></div><div><strong>{{number(record.metrics?.test?.rows)}}</strong><span>测试样本</span></div></div><p>预测标签：{{record.protocol?.label||'参见保存的实验协议'}}。输入范围以该实验的特征和历史策略为准。</p><small>数据版本 {{record.dataset_version||record.protocol?.source?.dataset_version}}</small><details class="prediction-protocol"><summary>查看实验配置与版本</summary><pre class="code-block">{{JSON.stringify({protocol:record.protocol,versions:record.versions},null,2)}}</pre></details></div><div class="feature-importance"><h4>特征重要性 · 训练增益占比</h4><Chart :option="featureOption(record)" :height="205" label="LightGBM 训练集特征增益占比"/><p>该图为树模型训练增益，未使用 SHAP，不代表因果贡献。</p></div></div><div class="panel-footnote">{{record.note}} 页面日期、分类与完播阈值不适用于该固定实验结果。</div></section>
  <section v-if="!researchLoading&&!predictions.length&&selectedDataset?.rows" class="panel"><div class="panel-heading"><div><h2>当前版本的行为预测结果</h2><p>只展示数据来源与版本均匹配的已完成结果</p></div></div><div class="research-unavailable">{{researchError||(!evaluation.supported?evaluation.reason:'当前版本尚无可核验的已完成预测实验。历史分数不会用于此版本；请在研究环境完成训练并保留来源凭证后重新读取。')}}</div></section>
  </template>
  <div v-if="detail" class="drawer-backdrop" @click.self="detail=null"><section class="drawer wide-drawer" role="dialog" aria-modal="true" aria-label="实验详情"><div class="drawer-heading"><div><span class="muted">实验凭证 #{{detail.id}}</span><h2>{{algorithmLabel(detail.algorithm)}}</h2><span v-if="trainingVariantLabel(detail)||detail.algorithm==='bpr'" class="pill purple">{{trainingVariantLabel(detail)||(active?.id==='history'?'未标记变体':'观看基线')}}</span></div><button class="icon-btn" @click="detail=null" aria-label="关闭实验详情"><X :size="20"/></button></div><div class="profile-stats"><div><strong>{{rankingPercent(detail.metrics?.recall)}}</strong><span>Recall@K</span></div><div><strong>{{rankingPercent(detail.metrics?.ndcg)}}</strong><span>NDCG@K</span></div><div><strong>{{rankingPercent(detail.metrics?.coverage)}}</strong><span>覆盖率</span></div></div><p :class="['note-box',experimentSource(detail,selectedDataset).tone]">{{experimentSource(detail,selectedDataset).label}}。{{experimentSource(detail,selectedDataset).detail}}</p><button v-if="reusable(detail)" class="btn" @click="reuse(detail)">复用算法、K 和种子</button>
- <ExperimentCases v-if="active?.id!=='history'" :key="detail.id" :id="detail.id"/>
+ <button v-if="section==='results' && active?.id!=='history'" class="btn" @click="diagnose([detail.id])">诊断此实验</button>
+ <ExperimentCases v-if="section!=='results'||active?.id!=='history'" :key="detail.id" :id="detail.id"/>
  <EvaluationEvidence :experiment="detail"/><h4>实验配置</h4><pre class="code-block">{{JSON.stringify(detail.config,null,2)}}</pre><h4>评估协议</h4><pre class="protocol-block">{{protocolText(detail.protocol)}}</pre><h4>运行日志</h4><pre class="code-block">{{Array.isArray(detail.logs)?detail.logs.join('\n'):detail.logs}}</pre><p class="note-box">零分也是有效实验结果。请结合暖用户覆盖、冷视频、训练已见目标和完整候选目录解读分数；公开历史日志不能证明线上CTR或因果收益。</p></section></div>
 </template>
 
 <style scoped>
+.no-study{text-align:center;padding:42px 18px;color:var(--muted)}
+.no-study h2{margin:12px 0;color:var(--text)}
+.no-study button{margin:14px 5px 0}
 .lab-filters{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:0 20px 18px;font-size:13px;color:var(--muted)}
 .lab-filters input,.lab-filters select{background:var(--surface);border:1px solid var(--border);color:var(--text);padding:8px 11px;border-radius:8px;min-width:0}
 .lab-filters input[type=search]{flex:1 1 190px}

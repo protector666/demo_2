@@ -1,6 +1,6 @@
 # 接手 PulseLens
 
-从 `demo_2/` 工作。先看[项目现状](PROJECT_STATUS.md)，再查[六阶段任务板](ROADMAP.md#当前进度)。产品与论文材料从[交付索引](delivery-index.md)进入。带日期的 `PROJECT_HANDOFF_2026-11-21.md`、`NEW_CHAT_PROMPT.md` 和 `.planning/` 保存历史背景，当前接管版本见项目现状。
+从 `demo_2/` 工作。先看[项目现状](PROJECT_STATUS.md)，再查[十三阶段任务板](ROADMAP.md#当前进度)。产品与论文材料从[交付索引](delivery-index.md)进入。带日期的 `PROJECT_HANDOFF_2026-11-21.md`、`NEW_CHAT_PROMPT.md` 和 `.planning/` 保存历史背景，当前接管版本见项目现状。
 
 ## 接续开发阶段
 

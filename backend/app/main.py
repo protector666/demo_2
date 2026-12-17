@@ -16,6 +16,7 @@ from sqlalchemy import select
 from . import analysis_routes, dataset_routes, experiment_jobs, experiment_routes, import_routes, storage
 from .analysis_scope import load, params
 from .export_control import ExportControl
+from .ranking_diagnostics import SnapshotReader
 from .report_routes import register_routes as register_report_routes
 from .report_writer import safe_cell
 from .workbench import VERSION, identify
@@ -32,6 +33,7 @@ def create_app(database_url=None):
         application.state.experiment_jobs = experiment_jobs.ExperimentJobs(application.state.engine)
         application.state.drafts = import_routes.Drafts()
         application.state.exports = ExportControl()
+        application.state.ranking_reader = SnapshotReader()
         try:
             yield
         finally:

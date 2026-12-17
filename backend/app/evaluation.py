@@ -170,7 +170,9 @@ def evaluate_rankings(plan, ranker, split="test", bootstrap_samples=1000, cancel
             raise ValueError("模型输出超过Top-K或含重复视频。")
         if set(ranking) - catalog or set(ranking) & plan.seen.get(user, frozenset()):
             raise ValueError("模型候选包含训练目录外或用户训练已曝光视频。")
-        expected_length = min(top_k, len(catalog - plan.seen.get(user, frozenset())))
+        # Avoid copying the entire candidate catalog for every user.
+        seen_count = len(catalog.intersection(plan.seen.get(user, ())))
+        expected_length = min(top_k, len(catalog) - seen_count)
         if len(ranking) != expected_length:
             raise ValueError("模型未返回完整可用Top-K；不能通过省略候选改变覆盖率。")
         target_ids = list(plan.targets[split][user])
