@@ -18,7 +18,7 @@ AXES = {
     "interest": ("低于 30%", "30% 至不足 60%", "60% 及以上", "分类未知"),
 }
 MIN_INTERVAL_USERS = 30
-FIELDS = ["user_id", "video_id", "event_time", "watch_time", "liked", "known_fields", "duration", "category"]
+FIELDS = ["user_id", "video_id", "event_time", "watch_time", "liked", "known_fields", "duration", "category", "period", "watch_ratio"]
 
 
 def require(condition, message):
@@ -144,6 +144,13 @@ def summarize(users, models, catalog_size):
                   if len(users) >= MIN_INTERVAL_USERS and len(set(differences)) > 1 else None)
             result["paired"][key] = dict(delta=sum(differences) / len(users), interval=ci)
     return result
+
+
+def training_summary(ref, models, rule):
+    members = rule.training_members(ref.plan.train)
+    eligible = [user for user in ref.plan.users["test"] if user in members]
+    return dict(scope="train_only", training_users=len(members),
+                **summarize(eligible, models, len(ref.catalog)))
 
 
 def overview(ref, models):

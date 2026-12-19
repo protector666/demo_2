@@ -11,6 +11,18 @@
 - 清华与 VK 上传使用 `POST /api/import/inspect` 检查表头，再向 `POST /api/import/drafts` 提交 multipart 表单 `file`、`dataset_id`、`limit`、`mapping` 和 `policy=isolate|strict`。`GET /api/import/drafts/{token}` 读取进度，追加 `/issues.csv` 下载隔离明细。对草稿执行 `POST /api/import/drafts/{token}/publish` 或 `POST /api/import/drafts/{token}/cancel`。`GET /api/datasets/{dataset_id}/versions` 列出版本，`POST /api/datasets/{dataset_id}/versions/{version}/restore` 激活对应快照。
 - 草稿状态附带 `elapsed_ms` 和 `server_rss_mib`。预览耗时从服务接收草稿开始，完成或失败后冻结。读取、校验、合并、来源指纹分别标记为 `reading`、`checking`、`merging`、`fingerprint`。确认后重新计时，`stage=publishing` 的 `phase` 依次为 `prepare`、`snapshot`、`activate`，此时取消返回 409。成功响应的 `publication` 保存本次写入耗时和结束时的内存读数。上述内存是整个服务进程的当前驻留内存（MiB），不可用时为 `null`。`processed/total` 仅反映当前阶段的行数，`total=0` 时不计算百分比。
 
+## 用户群体
+
+分析与普通报表查询可选 `cohort`，传 URL 编码的 JSON 字符串，上限 2,048 字符。省略时沿用原范围。下例中的 `version` 须替换为对应来源的实际版本。
+
+```json
+{"v":1,"dataset_id":"shortvideo","version":"v2-example","name":"深度观看","completion_threshold":0.9,"min_views":20,"segment":"deep"}
+```
+
+- 必填字段见示例。分群为 `all|deep|explore|light`，交互次数区间为闭区间，`min_views` 与可选 `max_views` 均为 1 至 200000 的整数。可选 `start`、`end`、`week`、`category`、`exposure_policy` 受同一数据源能力限制。用户 ID 列表和额外字段会被拒绝。定义无效或跨来源返回 422，版本不一致返回 409。
+- 先按定义内的时间、分类和曝光方式确定成员，再应用顶层筛选。顶层 `completion_threshold` 仅调整观察指标。用户接口 `matched_rows` 为全部匹配用户的交互行数。普通报表历史、CSV 的 `meta_cohort` 以及 Excel 的口径页保留选人规则。实验报表和独立 Parquet 查询不接受工作台群体。
+- `POST /api/experiments/diagnostics` 可另传 `training_cohort` 字符串，仅限当前 ShortVideo 快照且不能同时传 `focus`。响应增加 `training_cohort`，其中 `scope=train_only`、`training_users` 为训练期人数，`users` 为合格测试交集，`targets`、`metrics`、`paired` 按相同冻结榜单复算。原本的整体指标和常规分群不变。见[规则与数据边界](STAGE9.md#用户群体复用)。
+
 ## 推荐实验
 
 - `GET /api/experiments` 按来源列出实验。`POST /api/experiment-jobs` 提交 `dataset_id`、`algorithm`、`top_k`、`seed`，支持 `expected_version` 和 32 位小写十六进制 `submission_id`。同一编号及相同配置返回原任务，参数冲突返回 422，版本冲突返回 409。`GET /api/experiment-jobs/{job_id}` 查询，`POST /api/experiment-jobs/{job_id}/cancel` 请求取消。通用同步入口为 `POST /api/experiments`。

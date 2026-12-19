@@ -1,5 +1,5 @@
 <script setup>
-import { computed,ref,watch } from 'vue'
+import { computed,ref,watch,toRef } from 'vue'
 import { Download,FileSpreadsheet,SlidersHorizontal,Bookmark,Trash2,ImageDown } from 'lucide-vue-next'
 import { useQuery,state,selectedDataset,download,notify,params } from '../store'
 import { number } from '../api'
@@ -11,8 +11,11 @@ const props=defineProps({kind:{type:String,required:true},restored:Object})
 const format=defineModel('format',{type:String,required:true})
 const experiments=props.kind==='experiments', logs=props.kind==='behaviors'
 const initial=props.restored
-const q=ref(initial?.q||''),draft=ref(q.value)
-const sort=ref(initial?.sort||'time'),direction=ref(initial?.direction||'desc')
+const q=logs ? toRef(state,'query') : ref('')
+const draft=ref(q.value)
+const sort=logs ? toRef(state,'orderBy') : ref('time')
+const direction=logs ? toRef(state,'direction') : ref('desc')
+watch(q,value=>{draft.value=value})
 const fields=ref(initial?.fields?.slice()??null), chart=ref(null)
 const expected=ref(initial?.experiment_signature||'')
 const key=computed(()=>['pulselens-report-v1',state.dataset,selectedDataset.value?.version,props.kind].join('/'))
@@ -65,7 +68,7 @@ function apply(){
   const s=presets.value.find(p=>p.name===selected.value)?.settings
   const issue=settingsIssue(s,selectedDataset.value)
   if(issue||s.kind!==props.kind){notify(issue||'方案类型不匹配');return}
-  Object.assign(state,restoreFilters(s))
+  if (s.kind!=='experiments') Object.assign(state,{cohort:''},restoreFilters(s))
   fields.value=s.fields.slice()
   format.value=s.format
   draft.value=q.value=s.q||''

@@ -21,6 +21,8 @@ def register_routes(application, filters_dependency):
     def query(request: Request, filters: Filters,
               version: str | None = Query(None, pattern=r"^pq1-[0-9a-f]{24}$")):
         supported(filters["dataset_id"])
+        if "cohort" in filters:
+            raise HTTPException(422, "全量分析层不能复用工作台样本群体。")
         if filters["week"] is not None or (filters["start"] and filters["end"] and filters["start"] > filters["end"]):
             raise HTTPException(422, "全量分析使用东八区曝光日期；请检查日期范围，不支持周次筛选。")
         try:

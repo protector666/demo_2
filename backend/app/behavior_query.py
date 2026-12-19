@@ -29,7 +29,7 @@ def validate(dataset, start, end, category, week):
 
 
 def statement(engine, dataset_id, start, end, category, week, exposure_policy, *,
-              keyword="", user_id=None, user_search="", order=None, direction="desc"):
+              keyword="", user_id=None, user_search="", order=None, direction="desc", cohort=None):
     behaviors = storage.behaviors
     c = behaviors.c
     stmt = select(behaviors).where(behaviors.c.dataset_id == dataset_id)
@@ -51,6 +51,10 @@ def statement(engine, dataset_id, start, end, category, week, exposure_policy, *
     def exact(column):
         return cast(column, LargeBinary) if engine.dialect.name == "mysql" else column
 
+    if cohort is not None:
+        base = statement(engine, **cohort.population_filters())
+        user_key = exact(c.user_id)
+        stmt = stmt.where(user_key.in_(cohort.members(base, user_key, c.watch_ratio)))
     if keyword:
         stmt = stmt.where(or_(*(func.instr(exact(col), keyword) > 0 for col in (c.user_id, c.video_id, c.title))))
     if user_search:

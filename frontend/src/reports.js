@@ -1,3 +1,4 @@
+import { parseRule, describeRule } from './cohorts.js'
 import { EXPOSURE_LABELS } from './quality.js'
 
 export const fieldNames = {
@@ -21,17 +22,23 @@ export function describeScope(s) {
   const period=s.week!=null && s.week!==''?'第 '+s.week+' 周':
     s.start||s.end?(s.start||'起始')+' 至 '+(s.end||'末尾'):'全部时段'
   const order={time:'时间',duration:'视频时长',watch_time:'观看时长',watch_ratio:'观看比例'}
-  return [period,s.category,EXPOSURE_LABELS[s.exposure_policy],
+  const rule = parseRule(s.cohort)
+  return [s.cohort ? '群体「'+(rule?.name||'无效')+'」 · '+describeRule(rule)+' ｜ 报表范围' : '',
+    period,s.category,EXPOSURE_LABELS[s.exposure_policy],
     s.kind==='overview'?'完播阈值 '+Number((s.completion_threshold*100).toFixed(3))+'%':'',
     s.q?'关键词「'+s.q+'」':'',s.sort?order[s.sort]+(s.direction==='asc'?'升序':'降序'):''].filter(Boolean).join(' · ')
 }
 export function restoreFilters(s) {
   if(s.kind==='experiments')return {}
-  return {start:s.start??'',end:s.end??'',week:s.week??'',category:s.category??'',
+  return {...(s.cohort ? {cohort:s.cohort} : {}),start:s.start??'',end:s.end??'',week:s.week??'',category:s.category??'',
     exposurePolicy:s.exposure_policy??'',threshold:s.completion_threshold}
 }
 export function settingsIssue(s,dataset) {
   if(!s || !dataset || s.dataset_id!==dataset.id || s.dataset_version!==dataset.version)return '数据版本不匹配，请先回到原版本。'
+  if(s.cohort){
+    const rule=parseRule(s.cohort)
+    if(!rule||rule.version!==dataset.version||rule.dataset_id!==dataset.id||s.kind==='experiments')return '群体与当前版本或报表类型不匹配。'
+  }
   if(!['experiments','overview','behaviors'].includes(s.kind)||!Array.isArray(s.fields)||!s.fields.length||
     !s.fields.every(k=>typeof k==='string')||!['csv','xlsx'].includes(s.format))return '条件不完整，请重新配置。'
   if(s.kind!=='experiments'&&!(s.completion_threshold>=.5&&s.completion_threshold<=1))return '完播阈值缺失或无效。'

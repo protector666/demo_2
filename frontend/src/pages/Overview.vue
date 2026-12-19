@@ -24,15 +24,13 @@ function value(k){if(k.value==null)return '—'; if(k.key.includes('rate')) retu
 function kpiFoot(k){if(k.key==='like_rate')return `点赞 ${number(k.numerator)} / ${number(k.denominator)}`;if(k.key.includes('rate'))return `${number(k.denominator)} 条可计算`;return k.key==='users'?'去重匿名用户':k.key==='avg_watch_time'?(selectedDataset.value?.capabilities?.official_splits?'官方秒数；255 边界单独标记':'保留重播产生的观看时长'):'筛选后的曝光数'}
 const topCategories = computed(()=>[...(data.value?.categories||[])].sort((a,b)=>b.views-a.views).slice(0,7))
 function drill(name) {
-  state.category = name
-  navigateWorkspace('behaviors')
+  navigateWorkspace('behaviors', state.dataset, {category:name})
 }
 function inspectPeriod(index) {
   const period = data.value?.trend[index]?.period
   if (!period) return
-  if (period.startsWith('week_')) state.week = Number(period.slice(-2))
-  else state.start = state.end = period
-  navigateWorkspace('behaviors')
+  const scope = period.startsWith('week_') ? {week:Number(period.slice(-2))} : {start:period, end:period}
+  navigateWorkspace('behaviors', state.dataset, scope)
 }
 const trendOption = computed(() => {
   const rows = data.value?.trend || []

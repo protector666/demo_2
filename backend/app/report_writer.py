@@ -17,7 +17,7 @@ MEDIA = {"csv": "text/csv; charset=utf-8",
          "xlsx": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"}
 CSV_META = ("dataset_version", "source", "start", "end", "week", "time", "category", "completion_threshold",
             "effective_view", "completion_rate", "click_rate", "sampling", "deduplication", "filter_scope",
-            "precise_time", "source_quality_status", "upstream_verified", "exposure_policy", "query", "sort", "direction")
+            "precise_time", "source_quality_status", "upstream_verified", "exposure_policy", "query", "sort", "direction", "cohort")
 
 
 def safe_cell(value):

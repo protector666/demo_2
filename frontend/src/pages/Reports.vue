@@ -23,7 +23,10 @@ const restored=ref(null)
 function restore(settings){
   const issue=settingsIssue(settings,selectedDataset.value)
   if(issue){notify(issue);return}
-  Object.assign(state,restoreFilters(settings))
+  if (settings.kind!=='experiments') Object.assign(state,{cohort:''},restoreFilters(settings))
+  if (settings.kind==='behaviors') Object.assign(state,{
+    query:settings.q||'', orderBy:settings.sort||'time', direction:settings.direction||'desc',
+  })
   kind.value=settings.kind
   format.value=settings.format
   restored.value=settings

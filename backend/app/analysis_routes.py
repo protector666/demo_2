@@ -51,7 +51,7 @@ def users(request: Request, filters: Filters, page: int = Query(1, ge=1),
     dataset, frame = filtered(request, filters, user_search=q, projection="users")
     rows = analytics.user_rows(frame, filters["completion_threshold"])
     segments = Counter(row["segment"] for row in rows)
-    return capability_values({"items": rows[(page - 1) * page_size:page * page_size], "total": len(rows),
+    return capability_values({"items": rows[(page - 1) * page_size:page * page_size], "total": len(rows), "matched_rows": len(frame),
         "page": page, "page_size": page_size, "segments": [{"name": k, "value": v} for k, v in segments.items()]}, dataset)
 
 

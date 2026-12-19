@@ -2,10 +2,10 @@
 import BehaviorInsights from '../components/BehaviorInsights.vue'
 import ResearchTabs from '../components/research/ResearchTabs.vue'
 import { useDialogFocus } from "../components/dialog"
-import { computed, ref, watch } from 'vue'
+import { computed, ref, watch, toRef } from 'vue'
 import { useSearch } from '../composables/useSearch'
 import { X, ArrowDown, ArrowUp, Columns3, ChevronRight, Search, Download, Heart, MessageCircle, Share2, SlidersHorizontal, UserPlus, Bookmark, ThumbsDown } from 'lucide-vue-next'
-import { state,download,selectedDataset } from '../store'
+import { state,download,selectedDataset,navigateWorkspace } from '../store'
 import { number,percent } from '../api'
 import { exposureLabel,KUAIRAND_DATASET,recordPeriod,recordSource } from '../quality'
 import DataState from '../components/DataState.vue'
@@ -16,7 +16,7 @@ const kuairand=computed(()=>state.dataset===KUAIRAND_DATASET)
 const weekly=computed(()=>selectedDataset.value?.time_granularity==='week')
 function flagText(value){return value===true?'是':value===false?'否':'未知'}
 function feedbackLabel(row,feedback){if(!selectedDataset.value?.capabilities?.[feedback.capability])return `${feedback.label}字段不可用`;if(row[feedback.key]==null||row.known_fields?.[feedback.key]===false)return `${feedback.label}标签未知`;return `${row[feedback.key]?'有':'无'}${feedback.label}标记`}
-const sort = ref('time'), direction = ref('desc')
+const sort = toRef(state,'orderBy'), direction = toRef(state,'direction')
 const scope = () => ({sort:sort.value, direction:direction.value})
 const {page,q,query,data,loading,error,reload} = useSearch('/behaviors', scope)
 const options = {duration:'视频时长', watch_ratio:'观看比例', feedback:'互动行为', time:'曝光时间 / 周次'}
@@ -74,7 +74,8 @@ const pending = computed(() => loading.value || q.value !== query.value || !data
             <span><strong :title="row.title">{{row.title||'视频 '+row.video_id}}</strong>
               <small>{{row.title?row.video_id:'查看行为详情'}}</small></span><ChevronRight :size="15"/>
           </button></td>
-          <td class="id-text">{{row.user_id}}</td>
+          <td class="id-text"><button class="text-btn profile-link" :aria-label="'查看用户画像 '+row.user_id"
+            @click="navigateWorkspace('users',state.dataset,{profile:row.user_id})">{{ row.user_id }} <ChevronRight :size="13"/></button></td>
           <td v-if="hasCategory"><span class="pill quiet category-pill" :title="row.category">{{row.category||'未分类'}}</span></td>
           <td class="numeric">{{number(row.watch_time)}} s</td>
           <td v-if="columns.includes('duration')" class="numeric">{{row.duration==null?'未知':number(row.duration)+' s'}}</td>

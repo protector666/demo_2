@@ -5,6 +5,7 @@ import { experimentTitle, initialPair } from '../../diagnostics'
 import { useDiagnosis } from '../../composables/useDiagnosis'
 import DataState from '../DataState.vue'
 import TargetFlow from './TargetFlow.vue'
+import TrainingCohort from './TrainingCohort.vue'
 import CohortResults from './CohortResults.vue'
 import CaseComparison from './CaseComparison.vue'
 import './diagnosis.css'
@@ -58,6 +59,7 @@ function option(row) {
     <div v-else-if="data&&!data.overall.users&&section!=='diagnosis'" class="panel dx-empty">没有合格测试用户，请核对训练历史和候选目录。</div>
     <template v-else-if="data">
       <TargetFlow v-if="section==='diagnosis'" :data="data" @section="emit('section',$event)" @cases="showCases()"/>
+      <TrainingCohort v-if="section==='cohorts'" :key="ids.join(',')" :query="query"/>
       <CohortResults v-if="section==='cohorts'" v-model:axis="axis" :data="data" @cases="showCases"/>
       <CaseComparison v-if="section==='cases'" :key="ids.join(',')" :query="query" :data="data"
                       :models="chosen" :focus="focus" @clear="focus=null" @back="emit('section','cohorts')"/>

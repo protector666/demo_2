@@ -9,7 +9,7 @@ from fastapi.responses import JSONResponse, StreamingResponse
 from pydantic import BaseModel, Field
 from sqlalchemy import select
 
-from . import ablation_study, experiment_artifacts, experiment_jobs, ranking_diagnostics, recommendation, storage
+from . import ablation_study, cohorts, experiment_artifacts, experiment_jobs, ranking_diagnostics, recommendation, storage
 from .analysis_scope import DatasetId, load
 
 
@@ -105,6 +105,7 @@ class CaseFocus(BaseModel):
 
 
 class DiagnosticInput(BaseModel):
+    training_cohort: str | None = Field(None, max_length=2048)
     experiment_ids: list[str] = Field(min_length=1, max_length=2)
     expected_version: str = Field(min_length=1, max_length=80)
     focus: CaseFocus | None = None
@@ -113,6 +114,8 @@ class DiagnosticInput(BaseModel):
 @router.post("/api/experiments/diagnostics")
 def diagnostics(request: Request, body: DiagnosticInput):
     focus = body.focus
+    if focus and body.training_cohort is not None:
+        raise HTTPException(422, "训练期群体仅用于独立汇总，不能套用到案例列表。")
     if len(set(body.experiment_ids)) != len(body.experiment_ids):
         raise HTTPException(422, "请选择不同实验。")
     if focus:
@@ -125,6 +128,7 @@ def diagnostics(request: Request, body: DiagnosticInput):
         dataset = storage.get_dataset(state.engine, "shortvideo")
         if not dataset or dataset["status"] != "ready" or dataset["version"] != body.expected_version:
             raise HTTPException(409, "数据版本已改变，请刷新实验室。")
+        rule = cohorts.resolve(body.training_cohort, dataset) if body.training_cohort is not None else None
         dataset = recommendation.snapshot_dataset(state.engine, dataset)
         packages = [evidence(request, key)[0] for key in body.experiment_ids]
         experiments = [p["experiment"] for p in packages]
@@ -142,6 +146,8 @@ def diagnostics(request: Request, body: DiagnosticInput):
             result = ranking_diagnostics.cases(ref, models, packages, focus)
         else:
             result = ranking_diagnostics.overview(ref, models)
+            if rule:
+                result["training_cohort"] = ranking_diagnostics.training_summary(ref, models, rule)
         if storage.get_dataset(state.engine, "shortvideo")["version"] != body.expected_version:
             raise HTTPException(409, "分析期间数据版本已改变，请重新读取。")
         return dict(version=dataset["version"], fingerprint=ref.plan.fingerprint, top_k=config["top_k"],

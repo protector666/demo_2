@@ -5,6 +5,7 @@ import { ChevronDown, ShieldCheck, Activity, LayoutDashboard, Database, MousePoi
 import { state, selectedDataset, refreshDatasets, refreshAll, useQuery, download, cancelDownload, notify, resetFilters, navigateWorkspace } from './store'
 import { workspaceHref } from './workspace-route'
 import { number } from './api'
+import CohortPanel from './components/CohortPanel.vue'
 import TaskProgress from './components/TaskProgress.vue'
 import DataState from './components/DataState.vue'
 import Overview from './pages/Overview.vue'
@@ -27,6 +28,7 @@ const nav = [
   {id:'reports',label:'报表中心',icon:Files,description:'下载筛选后的数据或核验独立研究结果。'},
 ]
 const components = {overview:Overview,data:Data,behaviors:Behaviors,users:Users,experiments:Experiments,bias:Bias}
+const cohortPanel = ref()
 const activePage = computed(() => nav.find(x => x.id === state.page))
 const datasetChoice = computed({
   get: () => state.dataset,
@@ -41,12 +43,12 @@ watch(()=>[state.page,state.dataset],()=>{showSource.value=false})
 const desktopMedia=window.matchMedia('(min-width:801px)')
 const desktopLayout=ref(desktopMedia.matches)
 const closeDesktopMenu=()=>{desktopLayout.value=desktopMedia.matches;if(desktopMedia.matches)mobileMenu.value=false}
-const filtersChanged = computed(() => state.start || state.end || state.category || state.exposurePolicy || state.week!=='')
-const reportSection = ref('export'), reportKind = ref('overview')
-watch(()=>[state.dataset,state.page],()=>{
-  reportKind.value='overview'
-  reportSection.value=state.dataset===KUAIRAND_DATASET?'evidence':'export'
-},{immediate:true})
+const filtersChanged = computed(() => state.threshold!==.9 || state.start || state.end || state.category || state.exposurePolicy || state.week!=='')
+const reportSection = computed({
+  get:()=>state.reportTab || (state.dataset===KUAIRAND_DATASET?'evidence':'export'),
+  set:value=>{state.reportTab=value},
+})
+const reportKind = computed({get:()=>state.reportKind,set:value=>{state.reportKind=value}})
 const frozen = computed(()=>state.page==='experiments'||(state.page==='reports'&&(
   reportSection.value==='evidence'||(reportSection.value==='export'&&reportKind.value==='experiments')
 )))
@@ -65,7 +67,7 @@ function navigate(page){navigateWorkspace(page);mobileMenu.value=false}
   <div class="app" :data-page="state.page" :class="{dark:state.dark,presentation:state.presentation}">
     <aside class="sidebar" :class="{open:mobileMenu}" :inert="!desktopLayout&&!mobileMenu" :aria-hidden="!desktopLayout&&!mobileMenu?'true':undefined" :role="mobileMenu?'dialog':undefined" :aria-modal="mobileMenu?'true':undefined" aria-label="工作台导航">
       <div class="sidebar-heading">
-        <a class="brand" :href="workspaceHref('overview',state.dataset)" @click="mobileMenu=false">
+        <a class="brand" :href="workspaceHref('overview',state.dataset,state)" @click="mobileMenu=false">
           <svg viewBox="0 0 40 40" width="38" height="38" fill="none" aria-hidden="true">
             <rect width="40" height="40" rx="12" fill="#2857E5"/>
             <path d="M9 23V17M16 30V10M23 25V14M30 22V18" stroke="white" stroke-width="4.2" stroke-linecap="round"/>
@@ -135,11 +137,12 @@ function navigate(page){navigateWorkspace(page);mobileMenu.value=false}
             <ShieldCheck :size="15"/>{{sourceQuality(selectedDataset).label}}<ChevronDown :size="14"/>
           </button>
         </section>
+        <CohortPanel v-if="filterable && selectedDataset?.status==='ready'" ref="cohortPanel" :key="state.dataset"/>
         <SourceQuality v-if="showSource||state.metadata_error"/>
         <DataState v-if="selectedDataset?.status==='unavailable' && ['overview','behaviors','users','bias'].includes(state.page)"
           empty @retry="refresh"/>
         <Reports v-else-if="state.page==='reports'" v-model:section="reportSection" v-model:kind="reportKind" :key="state.dataset"/>
-        <component v-else :is="components[state.page]" :key="state.page+':'+state.dataset"/>
+        <component v-else :is="components[state.page]" @segment="cohortPanel?.create($event)" :key="state.page+':'+state.dataset"/>
         <footer class="page-footer"><span><Activity :size="13"/>PulseLens 脉镜</span><span>{{selectedDataset?.version}}</span></footer>
       </div>
     </main>

@@ -1,5 +1,5 @@
 <script setup>
-import { computed,ref } from 'vue'
+import { computed,ref,watch } from 'vue'
 import { SlidersHorizontal, Info, ArrowUpRight, Timer, FlaskConical } from 'lucide-vue-next'
 import {state,useQuery} from '../store'
 import {number,percent} from '../api'
@@ -11,6 +11,7 @@ import MatchedStudy from '../components/MatchedStudy.vue'
 import { KUAIRAND_DATASET } from '../quality'
 const {data,loading,error,reload}=useQuery('/bias')
 const threshold=ref(Math.round(state.threshold*100))
+watch(()=>state.threshold,value=>{threshold.value=Math.round(value*100)})
 const focus = ref('')
 const groups = computed(()=>data.value?.groups||[])
 const focused = computed(()=>groups.value.find(g=>g.name===focus.value)||groups.value.find(g=>g.count>0))

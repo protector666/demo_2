@@ -157,3 +157,30 @@ def test_empty_and_duplicate_user_lists_are_rejected(client):
         package["evaluation"]["test"]["per_user"] = bad
         with pytest.raises(ValueError, match="用户"):
             lab.verified_rows(ref.plan, package)
+
+
+def test_saved_cohort_is_rebuilt_before_intersection_with_test(client):
+    experiment = train(client)
+    version = experiment["config"]["dataset_version"]
+    base = dict(v=1, name="三人", dataset_id="shortvideo", version=version,
+                completion_threshold=.9, segment="all", min_views=10)
+
+    def analyze(**updates):
+        raw = json.dumps({**base, **updates})
+        return client.post(URL, json=query(experiment, training_cohort=raw))
+
+    # All three users have 10 rows across the whole observation period, but
+    # only seven each before the validation boundary.
+    assert client.get("/api/users", params={"cohort":json.dumps(base)}).json()["total"] == 3
+    result = analyze().json()
+    assert result["training_cohort"]["training_users"] == 0
+    assert result["training_cohort"]["metrics"][0]["ndcg"] is None
+    assert result["overall"]["users"] > 0
+    all_train = analyze(min_views=7).json()
+    assert all_train["training_cohort"]["training_users"] == 3
+    assert all_train["training_cohort"]["metrics"] == result["overall"]["metrics"]
+    assert all_train["overall"] == result["overall"]
+    assert analyze(min_views=1, start="2099-01-01").json()["training_cohort"]["users"] == 0
+    assert analyze(version="old").status_code == 409
+    assert analyze(dataset_id="vk_lsvd").status_code == 422
+    assert analyze(user_ids=["a"]).status_code == 422

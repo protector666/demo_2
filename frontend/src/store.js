@@ -1,32 +1,47 @@
 import { reactive, computed, onScopeDispose, ref, watch } from 'vue'
+import { trail } from './cohorts'
 import { followTask } from './task-poll'
 import { reportBlob } from './report-download'
 import { request, queryString, responseError, operationId } from './api'
 import { KUAIRAND_DATASET } from './quality'
-import { readWorkspaceRoute, workspaceHref } from './workspace-route'
+import { defaultFilters, defaultView, routeState, workspaceHref } from './workspace-route'
 
 export const state = reactive({
-  ...readWorkspaceRoute(location.hash),
-  start: '', end: '', week: '', category: '', exposurePolicy: '', threshold: 0.9,
+  ...routeState(location.hash),
   dark: localStorage.getItem('pulselens-dark') === 'true', presentation: false,
   revision: 0, exporting: false, exportProgress: null, exportSeconds: 0, exportJob: null, datasets: [], metadata_loading:false, metadata_error:'', metric: null, toast: '', toastError:false, exportError:'',
 })
+let restoring = false
+const currentHref = () => workspaceHref(state.page, state.dataset, state)
 function syncWorkspaceRoute() {
-  const route = readWorkspaceRoute(location.hash)
-  if (route.dataset !== state.dataset) resetFilters()
-  Object.assign(state, route)
+  restoring = true
+  try { Object.assign(state, routeState(location.hash)) }
+  finally { restoring = false }
 }
 window.addEventListener('hashchange', syncWorkspaceRoute)
+window.addEventListener('popstate', syncWorkspaceRoute)
+watch(() => [...Object.keys(defaultFilters).map(key=>state[key]), state.query, state.orderBy, state.direction], () => {
+  if (!restoring) state.pageNumber = 1
+}, {flush:'sync'})
+watch(currentHref, href => {
+  if (href !== location.hash) history.replaceState(history.state, '', href)
+}, {flush:'post'})
 
-export function navigateWorkspace(page, dataset = state.dataset) {
-  if (page === state.page && dataset === state.dataset) return
-  location.hash = workspaceHref(page, dataset)
+export function navigateWorkspace(page, dataset = state.dataset, changes = {}, steps = null) {
+  const sameSource = dataset === state.dataset
+  const scope = sameSource ? {...state, ...(page === state.page ? {} : defaultView), ...changes} : {}
+  if (page === 'reports' && scope.cohort && !scope.reportTab) scope.reportTab = 'export'
+  const target = workspaceHref(page, dataset, scope)
+  if (target === location.hash) return
+  // Preserve the exact origin, even when a drill-down happens in the same tick.
+  history.replaceState(history.state, '', currentHref())
+  history.pushState({steps: steps ?? (sameSource ? trail(history.state?.steps, state) : [])}, '', target)
   syncWorkspaceRoute()
 }
 watch(() => state.dark, dark => localStorage.setItem('pulselens-dark', String(dark)))
 export const selectedDataset = computed(() => state.datasets.find(x => x.id === state.dataset))
 export function resetFilters() {
-  Object.assign(state, {start:'', end:'', week:'', category:'', exposurePolicy:''})
+  Object.assign(state, defaultFilters)
 }
 export function params(extra = {}) {
   const weekly=state.dataset==='vk_lsvd'
@@ -38,6 +53,7 @@ export function params(extra = {}) {
     category:state.category,
     exposure_policy:state.dataset===KUAIRAND_DATASET?state.exposurePolicy:'',
     completion_threshold:state.threshold,
+    ...(state.cohort && extra.kind !== 'experiments' ? {cohort:state.cohort} : {}),
     ...extra,
   }
 }

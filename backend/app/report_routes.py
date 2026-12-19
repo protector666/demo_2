@@ -40,6 +40,9 @@ def metadata(dataset, filters, kind, count, q, sort, direction):
     if kind == "behaviors":
         notes.update(query=q, sort=sort, direction=direction)
         notes["filter_scope"] += " 关键词按用户 ID、视频 ID 或标题字面匹配，包含全部匹配页。"
+    if "cohort" in filters:
+        notes["cohort"] = filters["cohort"]
+        notes["filter_scope"] += " 先按群体定义确定用户，再应用报表筛选。"
     return notes
 
 
@@ -60,6 +63,8 @@ def columns(kind, dataset, fields):
 
 def summary(request, filters, version, kind):
     if kind == "experiments":
+        if "cohort" in filters:
+            raise HTTPException(422, "实验报告按冻结协议生成，不能使用观察期群体。")
         engine = request.app.state.engine
         with request.app.state.lock:
             dataset = storage.get_dataset(engine, filters["dataset_id"])
