@@ -29,13 +29,22 @@ def safe_cell(value):
     return value
 
 
-def behavior_batches(result, dataset):
+# Direct SQL columns only. Event timestamps, source context and nested fields
+# must go through the full normalization and capability checks below.
+DIRECT_FIELDS = {"id", "dataset_id", "user_id", "video_id", "category", "period", "watch_time",
+                 "duration", "watch_ratio", "title", "tags"}
+
+
+def behavior_batches(result, dataset, direct=False):
     # Keep the same headers for empty results and across batch boundaries.
     schema = as_table([], "behaviors", dataset)
     found = False
     for chunk in result.partitions(BATCH_SIZE):
         found = True
         frame = pd.DataFrame.from_records(chunk, columns=list(result.keys()))
+        if direct:
+            yield frame
+            continue
         rows = behavior_query.records(storage.normalize_behaviors(frame), dataset)
         table = pd.DataFrame(rows, columns=schema.columns)
         if "source_context" in table:

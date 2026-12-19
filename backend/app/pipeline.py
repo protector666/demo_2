@@ -44,7 +44,11 @@ def snapshot_directory(dataset_id, version):
     return version_root() / dataset_id / version
 
 
-def csv_frame(frame):
+SNAPSHOT_BATCH = 10000
+SORT_KEYS = ["user_id", "video_id", "event_time"]
+
+
+def csv_frame(frame, *, ordered=False):
     result = event_schema.defaults(frame).drop(columns=["id"], errors="ignore")
     columns = [column.name for column in storage.behaviors.columns if column.name != "id"]
     result = result.reindex(columns=columns)
@@ -55,7 +59,7 @@ def csv_frame(frame):
         result[name] = pd.to_numeric(result[name], errors="coerce").astype(float)
     for name in event_schema.ACTIONS:
         result[name] = result[name].fillna(False).astype(bool)
-    return result.sort_values(["user_id", "video_id", "event_time"], kind="stable").reset_index(drop=True)
+    return result if ordered else result.sort_values(SORT_KEYS, kind="stable").reset_index(drop=True)
 
 
 def deserialize(frame):
@@ -80,34 +84,48 @@ def register(engine, manifest):
             conn.execute(storage.versions.insert().values(**{key: manifest[key] for key in ["dataset_id", "version", "created_at", "rows", "users", "items", "source"]}, manifest=manifest))
 
 
-def save_snapshot(engine, frame, dataset_id, source, quality, capabilities, *, version=None):
-    serialized = csv_frame(frame)
-    data = serialized.to_csv(index=False, lineterminator="\n", float_format="%.17g").encode("utf-8")
-    snapshot_hash = hashlib.sha256(data).hexdigest()
-    config = {"schema": event_schema.SCHEMA_VERSION, "evidence": quality, "sampling": quality.get("sampling_config", {}),
-        "source_identity": {key: quality.get("source_quality", {}).get(key) for key in ["status", "source_sha256", "recovery_id"]}}
-    identity = hashlib.sha256(data + json.dumps(config, sort_keys=True, ensure_ascii=False).encode()).hexdigest()[:24]
-    version = version or f"v2-{identity}"
-    target = snapshot_directory(dataset_id, version)
-    manifest = {"dataset_id": dataset_id, "version": version, "created_at": datetime.now(timezone.utc).isoformat(),
-        "rows": len(frame), "users": int(frame.user_id.nunique()), "items": int(frame.video_id.nunique()), "source": source,
-        "quality": quality, "source_quality": quality.get("source_quality", {}), "sampling": quality.get("sampling_config", {}),
-        "capabilities": capabilities, "snapshot_sha256": snapshot_hash, "config": config, "upstream_verified": False}
-    if target.exists():
-        existing = json.loads((target / "manifest.json").read_text(encoding="utf-8"))
-        if existing["snapshot_sha256"] != snapshot_hash or sha256_file(target / "data.csv") != snapshot_hash:
-            raise ValueError("不可变版本已存在但指纹不一致，禁止覆盖。")
-        manifest = existing
-    else:
-        target.parent.mkdir(parents=True, exist_ok=True)
-        temporary = artifact_paths.staging_directory(target.parent, '.snapshot-')
-        try:
-            (temporary / "data.csv").write_bytes(data)
+def save_snapshot(engine, frame, dataset_id, source, quality, capabilities, *, version=None, progress=None):
+    # Validate the destination before creating any directories.
+    parent = snapshot_directory(dataset_id, version or "pending").parent
+    parent.mkdir(parents=True, exist_ok=True)
+    temporary = artifact_paths.staging_directory(parent, ".snapshot-")
+    try:
+        path = temporary / "data.csv"
+        # Sort the narrow key index once. Serialize JSON only for the current block.
+        keys = frame.reindex(columns=SORT_KEYS).reset_index(drop=True)
+        keys["event_time"] = pd.to_numeric(keys.event_time, errors="coerce").astype(float)
+        order = keys.sort_values(SORT_KEYS, kind="stable").index
+        del keys
+        with path.open("w", encoding="utf-8", newline="") as stream:
+            for offset in range(0, max(1, len(frame)), SNAPSHOT_BATCH):
+                chunk = csv_frame(frame.iloc[order[offset:offset + SNAPSHOT_BATCH]], ordered=True)
+                chunk.to_csv(stream, index=False, header=offset == 0, lineterminator="\n", float_format="%.17g")
+                if progress:
+                    progress("snapshot", offset + len(chunk), len(frame))
+        with path.open("rb") as stream:
+            digest = hashlib.file_digest(stream, "sha256")
+        snapshot_hash = digest.hexdigest()
+        config = {"schema": event_schema.SCHEMA_VERSION, "evidence": quality, "sampling": quality.get("sampling_config", {}),
+            "source_identity": {key: quality.get("source_quality", {}).get(key) for key in ["status", "source_sha256", "recovery_id"]}}
+        digest.update(json.dumps(config, sort_keys=True, ensure_ascii=False).encode())
+        identity = digest.hexdigest()[:24]
+        version = version or f"v2-{identity}"
+        target = snapshot_directory(dataset_id, version)
+        manifest = {"dataset_id": dataset_id, "version": version, "created_at": datetime.now(timezone.utc).isoformat(),
+            "rows": len(frame), "users": int(frame.user_id.nunique()), "items": int(frame.video_id.nunique()), "source": source,
+            "quality": quality, "source_quality": quality.get("source_quality", {}), "sampling": quality.get("sampling_config", {}),
+            "capabilities": capabilities, "snapshot_sha256": snapshot_hash, "config": config, "upstream_verified": False}
+        if target.exists():
+            existing = json.loads((target / "manifest.json").read_text(encoding="utf-8"))
+            if existing["snapshot_sha256"] != snapshot_hash or sha256_file(target / "data.csv") != snapshot_hash:
+                raise ValueError("不可变版本已存在但指纹不一致，禁止覆盖。")
+            manifest = existing
+        else:
             (temporary / "manifest.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=2, allow_nan=False), encoding="utf-8")
             temporary.rename(target)
-        finally:
-            if temporary.exists():
-                shutil.rmtree(temporary)
+    finally:
+        if temporary.exists():
+            shutil.rmtree(temporary)
     register(engine, manifest)
     return manifest
 
@@ -126,7 +144,7 @@ def preserve_current(engine, dataset_id):
     save_snapshot(engine, frame, dataset_id, current["source"], quality, current["capabilities"], version=current["version"])
 
 
-def activate(engine, manifest):
+def activate(engine, manifest, progress=None):
     path = snapshot_directory(manifest["dataset_id"], manifest["version"]) / "data.csv"
     if sha256_file(path) != manifest["snapshot_sha256"]:
         raise ValueError("版本文件指纹校验失败，当前数据保持不变。")
@@ -134,9 +152,15 @@ def activate(engine, manifest):
         raise ValueError("交互式数据上限 200,000 条；此离线版本不能直接恢复至工作台。")
     with engine.begin() as conn:
         conn.execute(delete(storage.behaviors).where(storage.behaviors.c.dataset_id == manifest["dataset_id"]))
-        for chunk in pd.read_csv(path, dtype=str, chunksize=2000, keep_default_na=False):
+        written = 0
+        for chunk in pd.read_csv(path, dtype=str, chunksize=5000, keep_default_na=False):
             records = deserialize(chunk).replace({np.nan: None}).to_dict("records")
             conn.execute(storage.behaviors.insert(), records)
+            written += len(records)
+            if progress:
+                progress("activate", written, manifest["rows"])
+        if written != manifest["rows"]:
+            raise ValueError("版本行数与清单不符，当前数据保持不变。")
         description = "本地版本化研究数据，保留完整分类、行为与质量标记。"
         if manifest["dataset_id"] == "vk_lsvd":
             description = ("官方周次观测样本，保留来源索引与行为标记，未提供内容分类或精确时间。"
@@ -148,7 +172,7 @@ def activate(engine, manifest):
             capabilities=manifest["capabilities"], quality=manifest["quality"], description=description))
 
 
-def publish_frame(engine, frame, dataset_id, source, quality, capabilities, *, snapshot_only=False):
+def publish_frame(engine, frame, dataset_id, source, quality, capabilities, *, snapshot_only=False, progress=None):
     if not snapshot_only and len(frame) > 200000:
         raise ValueError("完整用户窗口超过 200,000 条事件，请减少用户数；不会截断用户历史。")
     preserve_current(engine, dataset_id)
@@ -157,9 +181,9 @@ def publish_frame(engine, frame, dataset_id, source, quality, capabilities, *, s
     sq = dict(quality.get("source_quality") or source_quality("unverified_upload"))
     sq.update(quarantine_rows=quality.get("quarantine_rows", 0), quarantine_events=quality.get("quarantine_events", 0), unknown_fields=quality.get("missing_fields", []))
     quality["source_quality"] = sq
-    manifest = save_snapshot(engine, frame, dataset_id, source, quality, capabilities)
+    manifest = save_snapshot(engine, frame, dataset_id, source, quality, capabilities, progress=progress)
     if not snapshot_only:
-        activate(engine, manifest)
+        activate(engine, manifest, progress=progress)
     return {"status": "snapshot_created" if snapshot_only else "completed", "dataset_id": dataset_id,
         **quality, "source_quality": sq, "sampling": quality.get("sampling_config", {}),
         "version": manifest["version"], "message": f"已保存不可变版本，共 {len(frame):,} 条事件。"}

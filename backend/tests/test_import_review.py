@@ -104,3 +104,24 @@ def test_activation_write_failure_rolls_back_deleted_rows(client, monkeypatch):
     assert active(client) == version
     assert client.get("/api/behaviors").json() == before
     assert client.post(path + "/publish").status_code == 404
+
+
+def test_task_timings_and_non_cancellable_publication(client, monkeypatch):
+    path, ready = draft(client)
+    assert ready["elapsed_ms"] >= 0 and "server_rss_mib" in ready
+    assert client.get(path).json()["elapsed_ms"] == ready["elapsed_ms"]
+    original = pipeline.activate
+
+    def checked(engine, manifest, progress):
+        status = client.get(path).json()
+        assert status["stage"] == "publishing" and status["phase"] == "snapshot"
+        assert status["processed"] == status["total"] == 1
+        assert client.post(path + "/cancel").status_code == 409
+        original(engine, manifest, progress)
+        assert client.get(path).json()["phase"] == "activate"
+
+    monkeypatch.setattr(pipeline, "activate", checked)
+    result = client.post(path + "/publish")
+    assert result.status_code == 200
+    assert result.json()["publication"]["elapsed_ms"] >= 0
+    assert client.get(path).status_code == 404

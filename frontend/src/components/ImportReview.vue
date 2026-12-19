@@ -1,6 +1,8 @@
 <script setup>
 import { computed, onBeforeUnmount, ref } from 'vue'
-import { FileUp, ArrowRight, Download, LoaderCircle, CheckCircle2 } from 'lucide-vue-next'
+import { FileUp, ArrowRight, Download, CheckCircle2 } from 'lucide-vue-next'
+import TaskProgress from './TaskProgress.vue'
+import { followTask } from '../task-poll'
 import { validateMapping, required } from '../import-mapping.js'
 import { number, request } from '../api'
 import { state, resetFilters, refreshAll, notify, selectedDataset } from '../store'
@@ -13,13 +15,17 @@ const summary = computed(() => draft.value?.summary)
 const labels = {user_id:'用户 ID', video_id:'视频 ID', watch_time:'观看秒数', duration:'视频秒数',
   period:source==='vk_lsvd'?'周次':'日期', event_time:'时间戳', category:'分类', title:'标题', tags:'标签',
   liked:'点赞', commented:'评论', shared:'转发', followed:'关注', collected:'收藏', disliked:'负反馈'}
-const stages = {reading:'读取文件', checking:'校验字段与时间', merging:'合并事件并检查反馈', publishing:'写入新版本'}
+const stages = {reading:'读取文件', checking:'校验字段与时间', merging:'合并事件并检查反馈', fingerprint:'核对来源指纹', publishing:'写入新版本'}
+const phases = {prepare:'准备版本快照', snapshot:'保存版本快照', activate:'写入并核对事件'}
+const publishing = computed(() => draft.value?.stage === 'publishing')
+const progressLabel = computed(() => publishing.value ? phases[draft.value.phase] || stages.publishing :
+  busy.value || stages[draft.value?.stage])
 const mappingError = computed(() => validateMapping(fields.value, source))
 const flagLabels = {date_epoch_mismatch:'日期与时间戳不符',hour_epoch_mismatch:'小时与时间戳不符',
   unverified_event_order:'缺少精确事件顺序',multiple_root_categories:'多个一级分类',
   author_fans_time_unverified:'作者粉丝数采样时间未核验'}
-let timer, alive = true
-onBeforeUnmount(() => { alive = false; clearTimeout(timer) })
+let timer, stopTracking, alive = true
+onBeforeUnmount(() => { alive = false; clearTimeout(timer); stopTracking?.() })
 function pickFile() { input.value?.click() }
 defineExpose({ pickFile })
 async function inspect(event) {
@@ -83,6 +89,13 @@ async function finish(action) {
   const id=draft.value.id
   error.value=''
   busy.value=action==='cancel'?'取消检查':'写入新版本'
+  if (action==='publish') {
+    draft.value={...draft.value,stage:'publishing',phase:'prepare',processed:0,total:0,elapsed_ms:0,server_rss_mib:null}
+    stopTracking=followTask(
+      signal=>request('/import/drafts/'+id,{signal,timeoutMs:3000}),
+      job=>{if(job.stage==='publishing') draft.value=job},
+    )
+  }
   try {
     const data=await request('/import/drafts/'+id+'/'+action,{method:'POST'})
     sessionStorage.removeItem(key)
@@ -97,12 +110,20 @@ async function finish(action) {
     }
   } catch(e) {
     error.value=e.message
-    if (e.status===404 || e.status===410 || e.message.includes('过期')) {
+    if (e.status===404 || e.status===410 || e.message.includes('过期') ||
+        (action==='publish' && [409,422,500].includes(e.status))) {
       sessionStorage.removeItem(key)
       draft.value=null
       await refreshAll().catch(()=>{})
     }
-  } finally { busy.value='' }
+    else if (action==='publish') {
+      timer=setTimeout(()=>poll(id), 650)
+    }
+  } finally {
+    stopTracking?.()
+    stopTracking=undefined
+    busy.value=''
+  }
 }
 </script>
 
@@ -132,11 +153,13 @@ async function finish(action) {
         <div class="review-steps"><span class="field-help">{{mappingError||'按文件顺序取样，普通上传不会获得官方核验标记。'}}</span>
           <button class="btn primary" :disabled="!!busy||!!mappingError">检查数据 <ArrowRight :size="15"/></button></div>
       </form>
-      <p class="field-help" role="status" v-if="busy||stages[draft?.stage]">
-        <LoaderCircle class="spinning" :size="15"/> {{busy||stages[draft.stage]}}…
-        <template v-if="draft?.total&&!busy">{{number(draft.processed)}} / {{number(draft.total)}}<progress :value="draft.processed" :max="draft.total"/></template>
-      </p>
-      <template v-if="summary">
+      <TaskProgress v-if="progressLabel && !error" class="review-progress" :label="progressLabel" :job="draft">
+        <button v-if="!busy&&!publishing" class="btn" @click="finish('cancel')">取消检查</button>
+      </TaskProgress>
+      <template v-if="summary&&!publishing">
+        <p v-if="draft.elapsed_ms!=null" class="review-complete">
+          <CheckCircle2 :size="16"/>检查完成 · 用时 {{ (draft.elapsed_ms / 1000).toFixed(1) }} 秒
+        </p>
         <div class="review-stats">
           <div v-for="(label,k) in {raw_rows:'读取记录',clean_rows:'有效事件',duplicates:'合并行',invalid_rows:'无效行',quarantine_rows:'隔离行',replayed_rows:'超时长观看'}" :key="k">
             <span>{{label}}</span><strong>{{number(summary[k])}}</strong></div>
@@ -157,12 +180,13 @@ async function finish(action) {
         <p v-else class="field-help">将替换 {{selectedDataset?.name}} 的当前版本 {{draft.base_version||'空版本'}}。预览保留 30 分钟，开始写入后不可中止。</p>
       </template>
       <p v-if="error" class="error-message" role="alert">{{error}}</p>
-      <div v-if="draft&&!busy&&draft.stage!=='publishing'" class="actions wrap">
-        <button class="btn" @click="finish('cancel')">{{summary||draft.stage==='failed'?'返回调整':'取消检查'}}</button>
+      <div v-if="draft&&!busy&&(error||!progressLabel)" class="actions wrap">
+        <button v-if="!publishing" class="btn" @click="finish('cancel')">{{summary||draft.stage==='failed'?'返回调整':'取消检查'}}</button>
         <button v-if="error&&stages[draft.stage]" class="btn" @click="error='';poll(draft.id)">重试</button>
-        <button v-if="summary&&!summary.blocked" class="btn primary" @click="finish('publish')">确认并激活 {{number(summary.clean_rows)}} 条事件</button>
+        <button v-if="summary&&!summary.blocked&&!publishing" class="btn primary" @click="finish('publish')">确认并激活 {{number(summary.clean_rows)}} 条事件</button>
       </div>
-      <p v-if="completed" role="status"><CheckCircle2 :size="16"/> 已激活 {{completed.version}} · {{number(completed.clean_rows)}} 条事件</p>
+      <p v-if="completed" role="status"><CheckCircle2 :size="16"/> 已激活 {{completed.version}} · {{number(completed.clean_rows)}} 条事件
+        <template v-if="completed.publication"> · 写入用时 {{ (completed.publication.elapsed_ms / 1000).toFixed(1) }} 秒</template></p>
     </div>
   </section>
 </template>
@@ -178,6 +202,7 @@ async function finish(action) {
 .review-stats span,small {font-size:12px;color:var(--muted)}
 .review-stats strong {display:block;font-size:21px;margin-top:4px;font-variant-numeric:tabular-nums}
 td,th {max-width:200px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-progress {accent-color:var(--teal);max-width:100%}
+.review-progress {background:var(--subtle);border:1px solid var(--border);border-radius:10px;padding:16px 18px;margin-top:14px}
+.review-complete {display:flex;gap:6px;align-items:center;color:var(--accent);font-size:13px;margin:12px 0}
 @media(max-width:780px){.review-stats{grid-template-columns:repeat(2,1fr)}.review-body{padding:0 14px 16px}}
 </style>

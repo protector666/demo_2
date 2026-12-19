@@ -157,3 +157,20 @@ def test_readonly_api_capability_version_filters_and_report_history(parquet_sour
     assert client.get('/api/analysis/parquet/query?version=../../x').status_code == 422
     with client.app.state.engine.connect() as connection:
         assert list(connection.execute(select(storage.reports)).mappings()) == before
+
+
+def test_projection_matches_full_scan_with_tiny_batches(parquet_source, monkeypatch):
+    args, _ = parquet_source
+    version = build.build(**args)["version"]
+    expected = layer.query(version, threshold=.5)
+    original = layer.batches
+
+    def tiny(*args, **kwargs):
+        assert "title" not in kwargs["columns"] and "source_row_ids" not in kwargs["columns"]
+        kwargs["batch_rows"] = 3
+        yield from original(*args, **kwargs)
+
+    monkeypatch.setattr(layer, "batches", tiny)
+    assert layer.query(version, threshold=.5) == expected
+    assert expected["summary"]["videos"] == 108
+    assert expected["summary"]["completion_rate"] == 1

@@ -1,4 +1,5 @@
 import { reactive, computed, onScopeDispose, ref, watch } from 'vue'
+import { followTask } from './task-poll'
 import { reportBlob } from './report-download'
 import { request, queryString, responseError, operationId } from './api'
 import { KUAIRAND_DATASET } from './quality'
@@ -8,7 +9,7 @@ export const state = reactive({
   ...readWorkspaceRoute(location.hash),
   start: '', end: '', week: '', category: '', exposurePolicy: '', threshold: 0.9,
   dark: localStorage.getItem('pulselens-dark') === 'true', presentation: false,
-  revision: 0, exporting: false, exportProgress: null, exportSeconds: 0, datasets: [], metadata_loading:false, metadata_error:'', metric: null, toast: '', toastError:false, exportError:'',
+  revision: 0, exporting: false, exportProgress: null, exportSeconds: 0, exportJob: null, datasets: [], metadata_loading:false, metadata_error:'', metric: null, toast: '', toastError:false, exportError:'',
 })
 function syncWorkspaceRoute() {
   const route = readWorkspaceRoute(location.hash)
@@ -87,16 +88,23 @@ export async function download(kind, format = 'xlsx', q = '', options = {}) {
   state.exportError=''
   state.exportProgress=null
   state.exportSeconds=0
+  state.exportJob=null
   const started=Date.now()
   let expired=false, generated=false
   const timer=setTimeout(()=>{expired=true;controller.abort()},180000)
   const clock=setInterval(()=>{state.exportSeconds=Math.floor((Date.now()-started)/1000)},1000)
   const dataset=state.dataset
+  const stopTracking=followTask(
+    signal=>request('/reports/exports/'+id,{signal,timeoutMs:3000}),
+    job=>{if(job.stage==='writing')state.exportJob=job},
+  )
   const exportParams=params({...options,kind,format,q,dataset_version:selectedDataset.value?.version,export_id:id})
   try {
     const response=await fetch('/api/reports/export?'+queryString(exportParams),{signal:controller.signal})
     if(!response.ok)throw await responseError(response)
     generated=true
+    stopTracking()
+    state.exportJob=null
     const blob=await reportBlob(response,percent=>{state.exportProgress=percent})
     if(controller.signal.aborted)throw new DOMException('已取消','AbortError')
     const url=URL.createObjectURL(blob)
@@ -124,6 +132,8 @@ export async function download(kind, format = 'xlsx', q = '', options = {}) {
   }finally{
     clearTimeout(timer)
     clearInterval(clock)
+    stopTracking()
+    state.exportJob=null
     transfer=null
     state.exporting=false
     if(state.page==='reports'&&dataset===state.dataset)state.revision+=1

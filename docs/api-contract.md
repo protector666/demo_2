@@ -9,6 +9,7 @@
 - `GET /api/overview`、`GET /api/actions`、`GET /api/bias` 和 `GET /api/metrics` 分别提供概览、反馈分母、时长分析和口径。时长散点按事件 ID 升序对齐，排除缺少时长、观看秒数或观看比例的记录后，超过 700 条时用种子 42 抽取 700 条。抽样只用于散点图。`GET /api/behavior-insights` 支持 `comparison=halves|previous`。
 - `GET /api/behaviors` 支持 `q` 字面匹配，`sort=time|duration|watch_time|watch_ratio`，`direction=asc|desc`，`page` 从 1 开始，`page_size` 上限 100。`GET /api/users`、`GET /api/user-profile` 和 `GET /api/profile-insights` 用于用户列表和画像，后两者用 `user_id` 查询。ID 保留为字符串。
 - 清华与 VK 上传使用 `POST /api/import/inspect` 检查表头，再向 `POST /api/import/drafts` 提交 multipart 表单 `file`、`dataset_id`、`limit`、`mapping` 和 `policy=isolate|strict`。`GET /api/import/drafts/{token}` 读取进度，追加 `/issues.csv` 下载隔离明细。对草稿执行 `POST /api/import/drafts/{token}/publish` 或 `POST /api/import/drafts/{token}/cancel`。`GET /api/datasets/{dataset_id}/versions` 列出版本，`POST /api/datasets/{dataset_id}/versions/{version}/restore` 激活对应快照。
+- 草稿状态附带 `elapsed_ms` 和 `server_rss_mib`。预览耗时从服务接收草稿开始，完成或失败后冻结。读取、校验、合并、来源指纹分别标记为 `reading`、`checking`、`merging`、`fingerprint`。确认后重新计时，`stage=publishing` 的 `phase` 依次为 `prepare`、`snapshot`、`activate`，此时取消返回 409。成功响应的 `publication` 保存本次写入耗时和结束时的内存读数。上述内存是整个服务进程的当前驻留内存（MiB），不可用时为 `null`。`processed/total` 仅反映当前阶段的行数，`total=0` 时不计算百分比。
 
 ## 推荐实验
 
@@ -30,6 +31,7 @@
 | --- | --- |
 | `GET /api/reports/preview` | 传入分析条件、`kind=overview|behaviors|experiments` 和可选 `dataset_version`。返回 `fields`、`total`、`items`、`trend`、`experiment_signature`。概览显示全部指标，其他类型最多预览前五行。 |
 | `GET /api/reports/export` | 兼容旧下载入口。`format=csv|xlsx`，`fields` 可省略或传入按顺序用逗号连接的列名。空字段、重复字段和跨来源字段返回 422。仅明细使用 `q`、`sort`、`direction`。实验集合变化时带旧 `experiment_signature` 的请求返回 409。响应含 `X-Report-ID`。此 GET 会保存生成记录，客户端不自动重试。 |
+| `GET /api/reports/exports/{token}` | 只读，不创建导出。进程内无状态为 `pending`，生成时 `writing` 或 `cancelling`，附已写完的主表行数 `processed`、`elapsed_ms` 和 `server_rss_mib`。最近 512 个离开生成阶段的令牌返回 `finished`，包含取消和失败。是否已登记以导出记录为准。 |
 | `POST /api/reports/exports/{token}/cancel` | `token` 为下载请求的 `export_id`，32 位小写十六进制。生成中返回 `cancelling`，先于生成到达返回 `cancelled`，已进入发布或已结束返回 `finished`。生成阶段在批次边界与发布前检查取消。 |
 | `GET /api/reports` | 按 `dataset_id` 读取历史。每项有 `id`、`name`、`kind`、`dataset_id`、`created_at`、`row_count`、`settings` 及 `reason`。`settings` 缺失时不可还原。概览的 `row_count` 是指标行数，`total` 是筛选观测数。 |
 

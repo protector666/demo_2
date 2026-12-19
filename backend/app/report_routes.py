@@ -6,7 +6,7 @@ import json
 from contextlib import ExitStack
 from typing import Literal
 
-from fastapi import HTTPException, Path, Query, Request
+from fastapi import HTTPException, Path, Query, Request, Response
 from fastapi.responses import StreamingResponse
 from sqlalchemy import select
 from starlette.background import BackgroundTask
@@ -92,9 +92,12 @@ def config(filters, kind, dataset, fmt, fields, q, sort, direction, signature):
 
 
 def project(batches, selected, checkpoint):
+    processed = 0
     for table in batches:
         checkpoint()
         yield table.reindex(columns=selected)
+        processed += len(table)
+        checkpoint(processed)
 
 
 def generate(request, stream, filters, version, fmt, kind, fields, q, sort, direction, signature, checkpoint):
@@ -107,9 +110,13 @@ def generate(request, stream, filters, version, fmt, kind, fields, q, sort, dire
                                            sort=sort, direction=direction)
                 check_version(dataset, version)
                 stmt = behavior_query.statement(engine, **query)
+                selected = columns(kind, dataset, fields)
+                direct = set(selected) <= report_writer.DIRECT_FIELDS
+                if direct:
+                    stmt = stmt.with_only_columns(*(storage.behaviors.c[name] for name in selected))
                 conn = resources.enter_context(engine.connect())
                 result = resources.enter_context(conn.execution_options(yield_per=report_writer.BATCH_SIZE).execute(stmt))
-            batches = report_writer.behavior_batches(result, dataset)
+            batches = report_writer.behavior_batches(result, dataset, direct)
             total = 0
         else:
             dataset, rows, total, overview = summary(request, filters, version, kind)
@@ -119,7 +126,7 @@ def generate(request, stream, filters, version, fmt, kind, fields, q, sort, dire
                     raise HTTPException(409, "实验记录已变化，请更新预览后再导出。")
                 signature = actual
             batches = [as_table(rows, kind, dataset)]
-        selected = columns(kind, dataset, fields)
+            selected = columns(kind, dataset, fields)
         notes = metadata(dataset, filters, kind, total, q, sort, direction)
         notes["fields"] = ",".join(selected)
         if signature:
@@ -161,6 +168,11 @@ def register_routes(application):
         return dict(fields=columns(kind, dataset, None), dataset_version=dataset["version"], total=total,
                     items=rows if overview else rows[:5], trend=overview["trend"] if overview else [],
                     experiment_signature=experiment_signature(rows) if kind == "experiments" else None)
+
+    @application.get("/api/reports/exports/{token}")
+    def export_status(request: Request, response: Response, token: str = Path(pattern="^[a-f0-9]{32}$")):
+        response.headers["Cache-Control"] = "no-store"
+        return request.app.state.exports.status(token)
 
     @application.post("/api/reports/exports/{token}/cancel")
     def cancel_export(request: Request, token: str = Path(pattern="^[a-f0-9]{32}$")):

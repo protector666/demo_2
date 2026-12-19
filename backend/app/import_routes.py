@@ -12,6 +12,7 @@ from starlette.concurrency import run_in_threadpool
 from . import import_review, pipeline, storage
 from .analysis_scope import UploadDatasetId
 from .upload_files import upload_stream
+from .task_metrics import TaskMeter
 
 router = APIRouter(prefix="/api/import")
 logger = logging.getLogger(__name__)
@@ -32,6 +33,7 @@ class Drafts:
         with self.lock:
             for item in self.items.values():
                 item["timer"].cancel()
+                item["job"].cancel()
             self.items.clear()
         self.pool.shutdown(wait=True)
 
@@ -40,6 +42,7 @@ class Drafts:
             item = self.items.get(token)
             if item is not None and item["info"]["stage"] != "publishing":
                 item["timer"].cancel()
+                item["job"].cancel()
                 del self.items[token]
 
     def get(self, token):
@@ -59,10 +62,13 @@ class Drafts:
                         filename=filename, processed=0, total=0)
             timer = threading.Timer(1800, self.discard, args=(token,))
             timer.daemon = True
-            self.items[token] = dict(info=info, timer=timer)
+            # The worker acquires this lock at its first checkpoint. Queued
+            # cancellations must close the upload even when run() never starts.
+            job = self.pool.submit(self.run, token, stream, filename, dataset["id"], limit, mapping, policy)
+            job.add_done_callback(lambda future: stream.close() if future.cancelled() else None)
+            self.items[token] = dict(info=info, timer=timer, meter=TaskMeter(), job=job)
             timer.start()
-            self.pool.submit(self.run, token, stream, filename, dataset["id"], limit, mapping, policy)
-            return dict(info)
+            return {**info, **self.items[token]["meter"].sample()}
 
     def run(self, token, stream, *args):
         def checkpoint(stage, processed=0, total=0):
@@ -79,6 +85,7 @@ class Drafts:
                     item = self.items[token]
                     item.update(csv=csv, prepared=prepared)
                     item["info"].update(stage="ready", summary=summary)
+                    item["meter"].finish()
         except Cancelled:
             return
         except Exception as exc:
@@ -86,6 +93,7 @@ class Drafts:
             with self.lock:
                 if token in self.items:
                     self.items[token]["info"].update(stage="failed", error=message)
+                    self.items[token]["meter"].finish()
 
 
 @router.post("/inspect")
@@ -116,10 +124,12 @@ async def create_draft(request: Request, file: UploadFile = File(...), dataset_i
 
 
 @router.get("/drafts/{token}")
-def status(request: Request, token: str):
+def status(request: Request, token: str, response: Response):
+    response.headers["Cache-Control"] = "no-store"
     drafts = request.app.state.drafts
     with drafts.lock:
-        return dict(drafts.get(token)["info"])
+        item = drafts.get(token)
+        return {**item["info"], **item["meter"].sample()}
 
 
 @router.get("/drafts/{token}/issues.csv")
@@ -152,14 +162,22 @@ def publish(request: Request, token: str):
         info = item["info"]
         if info["stage"] != "ready" or info["summary"]["blocked"]:
             raise HTTPException(409, "预览尚未通过，不能激活。")
-        info["stage"] = "publishing"
+        item["meter"] = TaskMeter()
+        info.update(stage="publishing", phase="prepare", processed=0, total=0)
+
+    def progress(phase, processed, total):
+        with drafts.lock:
+            info.update(phase=phase, processed=processed, total=total)
+
     key = info["dataset_id"]
     try:
         with state.lock:
             if storage.get_dataset(state.engine, key)["version"] != info["base_version"]:
                 raise HTTPException(409, "当前版本已变更，请重新检查文件。")
             frame, quality, capabilities = item["prepared"]
-            result = pipeline.publish_frame(state.engine, frame, key, f"上传 {info['filename']}", quality, capabilities)
+            result = pipeline.publish_frame(state.engine, frame, key, f"上传 {info['filename']}", quality, capabilities,
+                                            progress=progress)
+            result["publication"] = item["meter"].finish()
     except HTTPException:
         raise
     except ValueError as exc:

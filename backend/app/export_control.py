@@ -5,6 +5,8 @@ from threading import Event, Lock
 
 from fastapi import HTTPException
 
+from .task_metrics import TaskMeter
+
 
 class ExportControl:
     def __init__(self):
@@ -18,9 +20,13 @@ class ExportControl:
         with self.lock:
             if token in self.active or token in self.finished:
                 raise HTTPException(409, "该次导出已提交或已取消，请核对导出记录。")
-            self.active[token] = stop
+            item = dict(stop=stop, meter=TaskMeter(), processed=0)
+            self.active[token] = item
 
-        def checkpoint():
+        def checkpoint(processed=None):
+            if processed is not None:
+                with self.lock:
+                    item["processed"] = processed
             if stop.is_set():
                 raise HTTPException(409, "导出已取消，未新增记录。")
 
@@ -31,11 +37,19 @@ class ExportControl:
                 if self.active.pop(token, None) is not None:
                     self.finished.append(token)
 
+    def status(self, token):
+        with self.lock:
+            item = self.active.get(token)
+            if item is None:
+                return {"stage": "finished" if token in self.finished else "pending"}
+            return {"stage": "cancelling" if item["stop"].is_set() else "writing",
+                    "processed": item["processed"], **item["meter"].sample()}
+
     def cancel(self, token):
         with self.lock:
-            stop = self.active.get(token)
-            if stop is not None:
-                stop.set()
+            item = self.active.get(token)
+            if item is not None:
+                item["stop"].set()
                 return {"status": "cancelling"}
             if token not in self.finished:
                 # A cancellation can arrive ahead of the request it refers to.

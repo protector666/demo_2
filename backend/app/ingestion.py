@@ -96,13 +96,13 @@ def normalize(frame, dataset_id, category_source=CATEGORY_SOURCE, *, row_offset=
     if audit is not None:
         original = work
     work = work.loc[valid & ~quarantine].copy()
-    accepted_counts = work.groupby(["user_id", "video_id", "event_time"]).size().to_dict()
-    key = ["user_id", "video_id", "event_time"]
+    keys = work[["user_id", "video_id", "event_time"]]
     # Boolean aggregation avoids losing a positive signal in expanded rows.
     work = event_schema.merge(work, checkpoint)
     conflicts = work.quality_flags.map(event_schema.feedback_conflict)
     conflict_keys = set(map(tuple, work.loc[conflicts, ["user_id", "video_id", "event_time"]].itertuples(index=False, name=None)))
-    quarantine_rows += sum(int(accepted_counts[key]) for key in conflict_keys)
+    if conflict_keys:
+        quarantine_rows += sum(key in conflict_keys for key in keys.itertuples(index=False, name=None))
     if audit is not None:
         audit(original, valid, quarantine, conflict_keys)
     bad_keys.update(conflict_keys)
@@ -139,10 +139,17 @@ def prepare_frame(frame, dataset_id, *, source_quality=None, sampling=None, audi
     if clean.empty and audit is None:
         raise ValueError("清洗后没有有效样本，请检查 ID、观看时长、视频时长与时间字段。")
     from . import pipeline
-    raw_canonical = frame.reindex(columns=sorted(frame.columns)).to_csv(index=False, lineterminator="\n", float_format="%.17g")
+    digest = hashlib.sha256()
+    ordered = sorted(frame.columns)
+    for offset in range(0, max(1, len(frame)), 10000):
+        chunk = frame.iloc[offset:offset + 10000].reindex(columns=ordered)
+        text = chunk.to_csv(index=False, header=offset == 0, lineterminator="\n", float_format="%.17g")
+        digest.update(text.encode("utf-8"))
+        if checkpoint:
+            checkpoint("fingerprint", offset + len(chunk), len(frame))
     if source_quality is None:
         quality["import_recipe"] = RECIPE
-    quality["input_sha256"] = hashlib.sha256(raw_canonical.encode("utf-8")).hexdigest()
+    quality["input_sha256"] = digest.hexdigest()
     quality["source_quality"] = source_quality or pipeline.source_quality("unverified_upload")
     quality["sampling_config"] = sampling or {"method": "prefix", "window_complete": False}
     return clean, quality, capabilities

@@ -5,6 +5,7 @@ import { ChevronDown, ShieldCheck, Activity, LayoutDashboard, Database, MousePoi
 import { state, selectedDataset, refreshDatasets, refreshAll, useQuery, download, cancelDownload, notify, resetFilters, navigateWorkspace } from './store'
 import { workspaceHref } from './workspace-route'
 import { number } from './api'
+import TaskProgress from './components/TaskProgress.vue'
 import DataState from './components/DataState.vue'
 import Overview from './pages/Overview.vue'
 import Data from './pages/Data.vue'
@@ -142,14 +143,11 @@ function navigate(page){navigateWorkspace(page);mobileMenu.value=false}
         <footer class="page-footer"><span><Activity :size="13"/>PulseLens 脉镜</span><span>{{selectedDataset?.version}}</span></footer>
       </div>
     </main>
-    <div v-if="state.exporting" class="toast export-status" role="status">
-      <template v-if="state.exportProgress === null">
-        <RotateCw :size="16" class="spinning"/>正在生成报表<span aria-hidden="true">已用 {{state.exportSeconds}} 秒</span>
-      </template>
-      <template v-else>
-        正在下载报表 <progress aria-label="报表下载进度" max="100" :value="state.exportProgress"/>{{state.exportProgress}}%
-      </template>
-      <button class="stop-export" @click="cancelDownload">取消导出</button>
+    <div v-if="state.exporting" class="toast export-status">
+      <TaskProgress :label="state.exportProgress === null ? '正在生成报表' : '正在下载报表'"
+                    :job="state.exportJob" :seconds="state.exportSeconds" :percent="state.exportProgress">
+        <button class="stop-export" @click="cancelDownload">{{ state.exportProgress === null ? '取消导出' : '停止下载' }}</button>
+      </TaskProgress>
     </div>
     <div v-else-if="state.toast" class="toast" :role="state.toastError?'alert':'status'"><AlertCircle v-if="state.toastError" :size="17"/><Check v-else :size="17"/>{{state.toast}}<button aria-label="关闭提示" @click="state.toast=''" class="icon-btn"><X :size="15"/></button></div>
     <div v-if="state.metric" class="drawer-backdrop" @click.self="state.metric=null"><section class="drawer" role="dialog" aria-modal="true" aria-label="指标口径" @keydown.esc="state.metric=null"><div class="drawer-heading"><div><span class="muted">指标透视</span><h2>{{activeMetric?.name||activeMetric?.label}}</h2></div><button class="icon-btn" @click="state.metric=null" aria-label="关闭指标详情"><X :size="20"/></button></div><span class="pill purple"><BookOpen :size="13"/>可追溯的计算口径</span><h4>计算公式</h4><div class="formula">{{activeMetric?.formula||activeMetric?.description||'按当前筛选条件聚合有效交互记录'}}</div><h4>指标说明</h4><p>{{activeMetric?.description||state.metric.description}}</p><template v-if="state.metric.denominator!=null"><h4>当前筛选样本</h4><dl class="definition-list"><div><dt>分子</dt><dd>{{number(state.metric.numerator)}}</dd></div><div><dt>分母</dt><dd>{{number(state.metric.denominator)}}</dd></div></dl></template><h4>依赖字段</h4><div class="actions wrap"><code v-for="field in activeMetric?.required_fields||[]" :key="field">{{field}}</code></div><p class="note-box">完播率按观看比例达到 {{Math.round(state.threshold*100)}}% 定义。观看超过视频长度可能来自重播，不能据此推断真实点击率或因果关系。</p><button class="btn full-width" @click="state.metric=null">返回分析</button></section></div>
@@ -157,6 +155,7 @@ function navigate(page){navigateWorkspace(page);mobileMenu.value=false}
 </template>
 
 <style scoped>
-.stop-export{background:transparent;color:inherit;border:1px solid currentColor;border-radius:6px;padding:5px 8px;cursor:pointer;white-space:nowrap}
-.export-status{max-width:calc(100vw - 28px);flex-wrap:wrap}
+.stop-export{background:transparent;color:inherit;border:1px solid var(--border);border-radius:6px;padding:6px 10px;cursor:pointer;white-space:nowrap}
+.stop-export:hover{background:var(--subtle)}
+.toast.export-status{width:396px;max-width:calc(100vw - 28px);padding:16px 18px;border-radius:12px}
 </style>

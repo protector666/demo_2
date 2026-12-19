@@ -1,6 +1,7 @@
 """Full-field event enrichment and conservative source-quality handling."""
 import json
 import re
+from itertools import groupby
 
 import numpy as np
 import pandas as pd
@@ -113,16 +114,37 @@ def enrich(work, frame, precise, dataset_id, row_offset=0):
 
 
 def merge(frame, checkpoint=None):
-    groups = {}
+    """Keep first-occurrence order while holding only one event's sets at a time."""
+    keys = ["user_id", "video_id", "event_time"]
+    if frame.duplicated(keys).any():
+        groups = frame.groupby(keys, sort=False, dropna=False).ngroup().to_numpy()
+        frame = frame.iloc[np.argsort(groups, kind="stable")]
+    columns = list(frame.columns)
+    positions = [columns.index(key) for key in keys]
+    result = {key: [] for key in columns}
+
+    def records():
+        for i, values in enumerate(frame.itertuples(index=False, name=None)):
+            if checkpoint and i % 2048 == 0:
+                checkpoint("merging", i, len(frame))
+            yield values
+
+    for _, group in groupby(records(), key=lambda values: tuple(values[i] for i in positions)):
+        row = _merge_event(dict(zip(columns, values)) for values in group)
+        for name in columns:
+            result[name].append(row[name])
+    if checkpoint:
+        checkpoint("merging", len(frame), len(frame))
+    return pd.DataFrame(result, columns=columns)
+
+
+def _merge_event(records):
     conflict_fields = ["watch_time", "duration", "title", "period", *TEXT_FIELDS, *NUMBER_FIELDS]
-    for i, value in enumerate(frame.to_dict("records")):
-        if checkpoint and i % 2048 == 0:
-            checkpoint("merging", i, len(frame))
-        key = (value["user_id"], value["video_id"], value["event_time"])
-        if key not in groups:
-            groups[key] = {"row": value.copy(), "flags": set(), "seen": {}, "actions": {name: set() for name in ACTIONS},
-                "sets": {name: set() for name in ["category_ids", "root_ids", "source_row_ids"]}, "paths": {}, "tags": {}, "raw_click_known": False}
-        state = groups[key]
+    state = {"flags": set(), "seen": {}, "actions": {name: set() for name in ACTIONS},
+             "sets": {name: set() for name in ["category_ids", "root_ids", "source_row_ids"]},
+             "paths": {}, "tags": {}, "raw_click_known": False}
+    for value in records:
+        state.setdefault("row", value)
         state["flags"].update(value["quality_flags"])
         state["raw_click_known"] |= bool(value["known_fields"].get("raw_click"))
         for field in conflict_fields:
@@ -139,25 +161,22 @@ def merge(frame, checkpoint=None):
         for path in value["category_paths"]:
             state["paths"][json.dumps(path, sort_keys=True, ensure_ascii=False)] = path
         state["tags"].update(dict.fromkeys(tag for tag in str(value["tags"]).split("、") if tag))
-    rows = []
-    for state in groups.values():
-        row, flags = state["row"], state["flags"]
-        row["known_fields"] = {}
-        row["known_fields"]["raw_click"] = state["raw_click_known"]
-        for field, values in state["actions"].items():
-            row["known_fields"][field] = bool(values)
-            row[field] = True in values
-            if len(values) > 1:
-                flags.add(f"conflicting_{field}")
-        for field, values in state["sets"].items():
-            row[field] = sorted(values)
-        row["category_paths"] = [state["paths"][key] for key in sorted(state["paths"])]
-        row["tags"] = "、".join(state["tags"])
-        if len(row["root_ids"]) > 1:
-            flags.add("multiple_root_categories")
-        row["quality_flags"] = sorted(flags)
-        rows.append(row)
-    return pd.DataFrame(rows, columns=frame.columns)
+    row, flags = state["row"], state["flags"]
+    row["known_fields"] = {}
+    row["known_fields"]["raw_click"] = state["raw_click_known"]
+    for field, values in state["actions"].items():
+        row["known_fields"][field] = bool(values)
+        row[field] = True in values
+        if len(values) > 1:
+            flags.add(f"conflicting_{field}")
+    for field, values in state["sets"].items():
+        row[field] = sorted(values)
+    row["category_paths"] = [state["paths"][key] for key in sorted(state["paths"])]
+    row["tags"] = "、".join(state["tags"])
+    if len(row["root_ids"]) > 1:
+        flags.add("multiple_root_categories")
+    row["quality_flags"] = sorted(flags)
+    return row
 
 
 def defaults(frame):

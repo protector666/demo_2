@@ -6,6 +6,7 @@ from collections import defaultdict
 
 import pyarrow as pa
 import pyarrow.dataset as ds
+import pyarrow.compute as pc
 
 from . import category_analysis
 from .parquet_build import RECIPE, analysis_root, digest, event_schema_arrow
@@ -54,7 +55,7 @@ def status():
         return {"available": False, "reason": "全量分析层未就绪或文件元信息不符；请核对独立构建与校验记录。"}
 
 
-def batches(version=None, *, start=None, end=None, category=None, users=None, batch_rows=2000):
+def batches(version=None, *, start=None, end=None, category=None, users=None, batch_rows=2000, columns=None):
     if not 1 <= batch_rows <= 10000 or (start and end and start > end):
         raise ValueError("分析筛选或批次预算不合法。")
     folder, manifest = load(version)
@@ -85,7 +86,7 @@ def batches(version=None, *, start=None, end=None, category=None, users=None, ba
         if len(users) > 10000:
             raise ValueError("用户筛选超过预算。")
         predicate = predicate & ds.field("user_id").isin(pa.array(sorted(users), type=pa.string()))
-    yield from dataset.scanner(filter=predicate, batch_size=batch_rows, batch_readahead=1, fragment_readahead=1, use_threads=False).to_batches()
+    yield from dataset.scanner(columns=columns, filter=predicate, batch_size=batch_rows, batch_readahead=1, fragment_readahead=1, use_threads=False).to_batches()
 
 
 def query(version=None, *, start=None, end=None, category=None, threshold=.9, users=None, max_unique=1000000):
@@ -100,29 +101,43 @@ def query(version=None, *, start=None, end=None, category=None, threshold=.9, us
     feedback = {key: {"known": 0, "positive": 0} for key in category_analysis.ACTIONS}
     categories = {}
     scanned = 0
-    for batch in batches(manifest["version"], start=start, end=end, category=category, users=users):
-        frame = batch.to_pandas()
-        scanned += len(frame)
-        unique_users.update(frame.user_id)
-        unique_items.update(frame.video_id)
+    columns = ["user_id", "video_id", "watch_time", "watch_ratio", "known_fields", "root_ids", *feedback]
+    for batch in batches(manifest["version"], start=start, end=end, category=category, users=users,
+                         columns=columns, batch_rows=10000):
+        if not len(batch):
+            continue
+        scanned += len(batch)
+        unique_users.update(pc.unique(batch.column("user_id")).to_pylist())
+        unique_items.update(pc.unique(batch.column("video_id")).to_pylist())
         if len(unique_users) > max_unique or len(unique_items) > max_unique:
             raise ValueError("精确去重集合超过查询预算，未返回抽样结果。")
-        frame["known_fields"] = frame.known_fields.map(json.loads)
-        frame["root_ids"] = frame.root_ids.map(json.loads)
-        totals["watch_seconds"] += float(frame.watch_time.sum())
-        totals["effective_events"] += int(frame.watch_time.gt(3).sum())
-        totals["completion_events"] += int(frame.watch_ratio.ge(threshold).sum())
-        totals["over_duration_events"] += int(frame.watch_ratio.gt(1).sum())
-        for key in feedback:
-            known = frame.known_fields.map(lambda value: value.get(key) is True)
-            feedback[key]["known"] += int(known.sum())
-            feedback[key]["positive"] += int(frame.loc[known, key].sum())
-        summary = category_analysis.aggregate(frame, roots)
-        totals["unresolved_events"] += summary["summary"]["unresolved_events"]
-        for row in summary["rows"]:
-            bucket = categories.setdefault(row["category_id"], {"category_id": row["category_id"], "name": row["name"], "event_count": 0, "contribution": 0.0})
-            bucket["event_count"] += row["event_count"]
-            bucket["contribution"] += row["contribution"]
+        watch, ratio = batch.column("watch_time"), batch.column("watch_ratio")
+        totals["watch_seconds"] += pc.sum(watch).as_py() or 0
+        totals["effective_events"] += pc.sum(pc.greater(watch, 3)).as_py() or 0
+        totals["completion_events"] += pc.sum(pc.greater_equal(ratio, threshold)).as_py() or 0
+        totals["over_duration_events"] += pc.sum(pc.greater(ratio, 1)).as_py() or 0
+
+        # Decode each distinct flag combination once, preserving false vs missing.
+        codes = pc.dictionary_encode(batch.column("known_fields"))
+        flags = [json.loads(text) for text in codes.dictionary.to_pylist()]
+        for key, item in feedback.items():
+            lookup = pa.array([value.get(key) is True for value in flags], type=pa.bool_())
+            known = pc.take(lookup, codes.indices)
+            item["known"] += pc.sum(known).as_py() or 0
+            item["positive"] += pc.sum(pc.and_(known, batch.column(key))).as_py() or 0
+
+        # Only counts and fractional contributions are exposed by this endpoint.
+        for group in pc.value_counts(batch.column("root_ids")).to_pylist():
+            ids, _, incomplete = category_analysis.resolve_roots(json.loads(group["values"]), roots)
+            count = group["counts"]
+            if incomplete:
+                totals["unresolved_events"] += count
+            for key in ids:
+                if key not in categories:
+                    name = "未知分类" if key == category_analysis.UNKNOWN else roots[key]
+                    categories[key] = dict(category_id=key, name=name, event_count=0, contribution=0.0)
+                categories[key]["event_count"] += count
+                categories[key]["contribution"] += count / len(ids)
     for item in feedback.values():
         item["unknown"] = scanned - item["known"]
         item["rate"] = item["positive"] / item["known"] if item["known"] else None

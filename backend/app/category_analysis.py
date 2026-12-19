@@ -51,6 +51,17 @@ def root_taxonomy():
         raise ValueError("根分类字典不可用，请核对来源审计。") from error
 
 
+def resolve_roots(ids, roots):
+    """One unknown share per event, including partly resolvable multi-label rows."""
+    ids = ids if isinstance(ids, list) else []
+    valid = {value for value in ids if isinstance(value, str) and value in roots}
+    unknown = not valid
+    incomplete = unknown or any(not isinstance(value, str) or value not in roots for value in ids)
+    if incomplete:
+        valid.add(UNKNOWN)
+    return valid, unknown, incomplete
+
+
 def aggregate(frame, roots):
     buckets = {}
     fully_unknown = unresolved = 0
@@ -58,14 +69,9 @@ def aggregate(frame, roots):
     # storage.read_behaviors already returns parsed JSON and boolean feedback.
     for values in frame.reindex(columns=columns).itertuples(index=False, name=None):
         ids, known, *feedback = values
-        ids = ids if isinstance(ids, list) else []
-        valid = {value for value in ids if isinstance(value, str) and value in roots}
-        invalid = any(not isinstance(value, str) or value not in roots for value in ids)
-        if not valid:
-            fully_unknown += 1
-        if invalid or not valid:
-            valid.add(UNKNOWN)
-            unresolved += 1
+        valid, unknown, incomplete = resolve_roots(ids, roots)
+        fully_unknown += unknown
+        unresolved += incomplete
         weight = 1 / len(valid)
         known = known if isinstance(known, dict) else {}
         for key in sorted(valid):
