@@ -107,8 +107,8 @@ function drill(page){
     <button v-if="state.cohort" class="text-btn" @click="leave">退出群体</button>
     <button v-else class="text-btn" @click="create()"><Plus :size="15"/>新建群体</button>
     <nav aria-label="沿用筛选分析">
-      <span>沿用筛选</span>
-      <button v-for="key in links" :key="key" @click="drill(key)">{{pages[key]}}<ArrowRight :size="13"/></button>
+      <span>沿用筛选 <ArrowRight :size="13"/></span>
+      <button v-for="key in links" :key="key" @click="drill(key)">{{pages[key]}}</button>
     </nav>
   </section>
   <Teleport to=".app" v-if="opened">
@@ -181,8 +181,10 @@ function drill(page){
 
 <style scoped>
 .cohort-line,.cohort-line nav,.cohort-line button,.cohort-tabs,.cohort-tabs button,.snapshot-title,.saved-cohort header,.steps,.match {display:flex;align-items:center}
-.cohort-line {gap:14px;margin:-8px 0 18px;flex-wrap:wrap;font-size:13px}
-.cohort-line nav {margin-left:auto;gap:15px;flex-wrap:wrap}
+.cohort-line {gap:14px;margin:-8px 0 12px;flex-wrap:wrap;font-size:13px}
+.cohort-line nav {margin-left:auto;gap:18px;flex-wrap:wrap}
+.cohort-line nav span {display:flex;align-items:center;gap:5px}
+.cohort-line nav button {min-height:32px}
 .cohort-line nav span,.scope-caption,.hint,.cohort-drawer small {color:var(--muted);font-size:12px}
 .scope-caption {max-width:36%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .cohort-line button,.steps button,.cohort-tabs button {gap:5px;color:var(--accent);border:0;background:none;padding:5px 0;font-size:13px;cursor:pointer;font-weight:500}

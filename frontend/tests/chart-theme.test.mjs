@@ -28,9 +28,10 @@ test('meaningful custom colors and readable sizes remain intact in light and dar
   }
 })
 test('chart colors come from inherited workspace tokens',()=>{
-  const values={'--chart-1':' #16776b ','--chart-2':' #4383b6 ','--chart-3':'#aa7428','--chart-4':'#b26483','--text':'#203640','--muted':'#5d707b','--border':'#dce5e9','--surface':'#fff','--subtle':'#edf3f5','--chart-area':'rgba(22,119,107,.09)','--chart-secondary-area':'rgba(67,131,182,.1)'}
+  const values={'--chart-1':' #16776b ','--chart-2':' #4383b6 ','--chart-3':'#aa7428','--chart-4':'#b26483','--chart-volume':' #dbe5ff ','--text':'#203640','--muted':'#5d707b','--border':'#dce5e9','--surface':'#fff','--subtle':'#edf3f5','--chart-area':'rgba(22,119,107,.09)','--chart-secondary-area':'rgba(67,131,182,.1)'}
   const palette=chartPalette({getPropertyValue:name=>values[name]})
   assert.equal(palette.primary,'#16776b');assert.equal(palette.secondary,'#4383b6')
+  assert.equal(palette.volume,'#dbe5ff')
   assert.equal(palette.text,'#203640');assert.equal(palette.surface,'#fff')
 })
 test('raw chart observations are preserved even when their fields resemble appearance options',()=>{
@@ -52,4 +53,23 @@ test('both axes have readable defaults including secondary scales',()=>{
   assert.equal(result.yAxis[0].nameTextStyle.color,dark.muted)
   assert.equal(result.yAxis[1].axisLabel.color,'#abc')
   assert.deepEqual(raw.xAxis,{})
+})
+
+test('partial chart configuration keeps the workspace tooltip, axis and legend contrast',()=>{
+  const formatter = value => String(value)
+  const option = {legend:[{}, {textStyle:{fontSize:15}}],tooltip:{trigger:'item',formatter},
+    series:[{itemStyle:{color:'var(--chart-volume)'}}],
+    yAxis:[{splitLine:{show:false}},{axisLine:{lineStyle:{width:2}}}]}
+  const themed = themeChartOption(option,{...dark,volume:'#31456a'})
+  assert.equal(themed.series[0].itemStyle.color,'#31456a')
+  assert.equal(themed.tooltip.backgroundColor,dark.surface)
+  assert.equal(themed.tooltip.textStyle.color,dark.text)
+  assert.equal(themed.tooltip.trigger,'item')
+  assert.equal(themed.tooltip.formatter,formatter)
+  assert.equal(themed.legend[1].textStyle.color,dark.text)
+  assert.equal(themed.legend[1].textStyle.fontSize,15)
+  assert.equal(themed.yAxis[0].splitLine.show,false)
+  assert.equal(themed.yAxis[1].axisLine.lineStyle.color,dark.border)
+  assert.equal(themed.yAxis[1].axisLine.lineStyle.width,2)
+  assert.equal(option.legend[0].textStyle,undefined)
 })

@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readWorkspaceRoute, routeState, workspaceHref } from '../src/workspace-route.js'
-import { definition, describeRule, parseRule, readShelf, step, trail } from '../src/cohorts.js'
+import { segmentStyle, definition, describeRule, parseRule, readShelf, step, trail } from '../src/cohorts.js'
 import { describeScope, restoreFilters, settingsIssue } from '../src/reports.js'
 
 const form = {name:'深度观看',min:10,max:'',segment:'deep'}
@@ -69,4 +69,11 @@ test('a detail report keeps keyword and ordering across reload and covers all ma
   assert.equal(report.direction,'asc')
   assert.equal(report.pageNumber,1)
   assert.equal(routeState(step(report)).query,'')
+})
+
+test('segment colors and display order are stable for filtered user lists',()=>{
+  const ordered = ['轻度浏览','深度观看','高频探索'].map(segmentStyle).sort((a,b)=>a.order-b.order)
+  assert.deepEqual(ordered.map(group=>group.color),['var(--chart-1)','var(--chart-2)','var(--chart-3)'])
+  assert.deepEqual(['轻度浏览'].map(segmentStyle),[ordered[2]])
+  assert.equal(segmentStyle('未提供').color,'var(--muted)')
 })

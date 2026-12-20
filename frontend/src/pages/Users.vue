@@ -1,18 +1,19 @@
 <script setup>
 import { useSearch } from '../composables/useSearch'
 import { ref,computed,watch,onBeforeUnmount } from 'vue'
-import { Search, ChevronRight, UsersRound, X, Heart, Sparkles, LoaderCircle } from 'lucide-vue-next'
+import { Search, ChevronRight, ChevronLeft, X, Heart, Sparkles, LoaderCircle } from 'lucide-vue-next'
 import { state,params,notify,selectedDataset,navigateWorkspace } from '../store'
 import { request,queryString,number,percent } from '../api'
 import { evaluationAvailability,exposureLabel,EXPOSURE_LABELS,KUAIRAND_DATASET,recordPeriod,recordSource } from '../quality'
 import DataState from '../components/DataState.vue'
 import ProfileInsights from '../components/ProfileInsights.vue'
 import ResearchTabs from '../components/research/ResearchTabs.vue'
-import Chart from '../components/Chart.vue'
+import AudienceSummary from '../components/AudienceSummary.vue'
+import { segmentStyle } from '../cohorts'
 import Pagination from '../components/Pagination.vue'
 import { useDialogFocus } from '../components/dialog'
 const emit=defineEmits(['segment'])
-const {page,q,data,loading,error,reload} = useSearch('/users')
+const {page,q,query,data,loading,error,reload} = useSearch('/users')
 const detail=ref(null),detailLoading=ref(false),recommendations=ref(null),recommendLoading=ref(false);let detailToken=0,recommendToken=0
 const hasCategory=computed(()=>!!selectedDataset.value?.capabilities?.category)
 const weekly=computed(()=>selectedDataset.value?.time_granularity==='week')
@@ -26,7 +27,7 @@ const profileDistribution=computed(()=>{
   if (hasCategory.value) return detail.value?.categories || []
   return detail.value?.duration_bands || []
 })
-const visibleDistribution=computed(()=>kuairand.value && !showAllCategories.value
+const visibleDistribution=computed(()=>hasCategory.value && !showAllCategories.value
   ? profileDistribution.value.slice(0,categoryPreviewSize)
   : profileDistribution.value)
 const distributionMax=computed(()=>weekly.value
@@ -41,20 +42,68 @@ watch(()=>[state.profile,JSON.stringify(params()),state.revision],()=>{
   clearDetail()
   if (state.page==='users' && state.profile) open({user_id:state.profile})
 },{immediate:true})
-const segmentOption=computed(()=>({tooltip:{trigger:'item',renderMode:'richText'},series:[{type:'pie',radius:['63%','84%'],center:['50%','50%'],avoidLabelOverlap:true,label:{show:false},data:data.value?.segments||[],itemStyle:{borderWidth:4,borderColor:state.dark?'#1c253d':'#fff',borderRadius:5}}]}))
+const currentIndex = computed(()=>data.value?.items.findIndex(user=>user.user_id===state.profile) ?? -1)
+function viewProfile(user) {
+  if (user) navigateWorkspace('users',state.dataset,{profile:user.user_id})
+}
 async function open(user){section.value='history';historyLimit.value=10;showAllCategories.value=false;const token=++detailToken,dataset=state.dataset;recommendToken++;recommendLoading.value=false;detailLoading.value=true;detail.value=null;recommendations.value=null;try{const result=await request(`/user-profile?${queryString(params({user_id:user.user_id}))}`);if(token===detailToken&&dataset===state.dataset)detail.value=result}catch(e){if(token===detailToken){state.profile="";notify(e.message,true)}}finally{if(token===detailToken)detailLoading.value=false}}
 async function recommend(){if(!detail.value||!evaluation.value.supported||recommendLoading.value)return;const token=++recommendToken,dataset=state.dataset,user=detail.value.user_id;recommendLoading.value=true;try{const result=await request(`/recommendations?${queryString({dataset_id:dataset,user_id:user,top_k:6})}`);if(token===recommendToken&&dataset===state.dataset&&user===detail.value?.user_id)recommendations.value=result}catch(e){if(token===recommendToken)notify(e.message)}finally{if(token===recommendToken)recommendLoading.value=false}}
 </script>
 <template>
  <DataState v-if="error||!data" :loading="loading" :error="error" @retry="reload"/>
- <template v-else><section class="panel user-segments"><div><span class="metric-icon purple"><UsersRound :size="22"/></span><h2 v-if="loading">正在匹配用户…</h2><h2 v-else>{{number(data.total)}} <span class="user-count-label">位匿名用户</span></h2><p>分群结合当前样本的观看深度与频次，<br>不等同于平台完整用户画像。</p></div><Chart v-if="data.total&&!loading" :option="segmentOption" :height="180" label="当前样本的用户活跃度分群"/><div v-else class="inline-empty">{{loading?'读取分群中…':'没有匹配的用户'}}</div><div v-if="!loading" class="segment-legend"><div v-for="(segment,index) in data.segments" :key="segment.name"><span><i :style="{background:['var(--chart-1)','var(--chart-2)','var(--chart-3)','var(--chart-4)'][index%4]}"></i>{{segment.name}}</span><button class="text-btn" :aria-label="'创建群体 '+segment.name" @click="emit('segment',segment.name)">{{number(segment.value)}} <small>人 · {{percent(segment.value/data.total)}}</small><ChevronRight :size="14"/></button></div></div></section><section class="panel"><div class="panel-heading table-heading"><div><h2>匿名用户列表</h2><p>{{evaluation.supported?'查看已观测内容、观看轨迹与离线推荐':'查看已观测交互与观看记录'}}</p></div><label class="search-input"><Search :size="16"/><input v-model="q" maxlength="150" placeholder="搜索匿名用户 ID" aria-label="搜索用户"/></label></div><DataState v-if="loading" :loading="true"/><div v-else class="table-scroll"><table><thead><tr><th>匿名用户</th><th>活跃度分群</th><th class="numeric">交互量</th><th class="numeric">平均观看</th><th class="numeric">近似完播率</th><th class="numeric">点赞率</th><th v-if="hasCategory">主要已观测内容</th><th></th></tr></thead><tbody><tr v-for="user in data.items" :key="user.user_id"><td><span class="user-id"><span class="user-avatar">{{String(user.user_id).slice(-2)}}</span>{{user.user_id}}</span></td><td><span class="pill purple">{{user.segment}}</span></td><td class="numeric">{{number(user.views)}}</td><td class="numeric">{{number(user.avg_watch_time)}} s</td><td class="numeric">{{percent(user.completion_rate)}}</td><td class="numeric">{{percent(user.like_rate)}}</td><td v-if="hasCategory">{{user.top_category||'未分类'}}</td><td><button class="text-btn" @click="navigateWorkspace('users',state.dataset,{profile:user.user_id})">查看画像 <ChevronRight :size="14"/></button></td></tr><tr v-if="!data.items.length"><td class="table-empty" :colspan="hasCategory?8:7">未找到符合条件的用户。</td></tr></tbody></table></div><Pagination v-model:page="page" :total="data.total"/></section></template>
+ <template v-else>
+   <AudienceSummary :total="data.total" :segments="data.segments" :loading="loading"
+     :search="query" @segment="emit('segment',$event)"/>
+   <section class="panel people">
+     <div class="panel-heading table-heading">
+       <div><h2>匿名用户列表</h2><p>按交互量从高到低排列，{{evaluation.supported?'可查看观看轨迹与离线推荐':'可查看已观测交互与观看记录'}}</p></div>
+       <label class="search-input"><Search :size="16"/><input v-model="q" type="search" maxlength="150" placeholder="搜索匿名用户 ID" aria-label="搜索用户"/></label>
+     </div>
+     <DataState v-if="loading" :loading="true"/>
+     <div v-else class="table-scroll" tabindex="0" role="region" aria-label="匿名用户列表">
+       <table>
+         <thead><tr>
+           <th>匿名用户</th><th>活跃度分群</th><th class="numeric" aria-sort="descending">交互量</th>
+           <th class="numeric">平均观看</th><th class="numeric">近似完播率</th><th class="numeric">点赞率</th>
+           <th v-if="hasCategory">主要已观测内容</th><th>操作</th>
+         </tr></thead>
+         <tbody>
+           <tr v-for="user in data.items" :key="user.user_id">
+             <td><span class="user-id"><span class="user-avatar" aria-hidden="true">{{String(user.user_id).slice(-2)}}</span>{{user.user_id}}</span></td>
+             <td><span class="group-name"><i :style="{background:segmentStyle(user.segment).color}"/>{{user.segment}}</span></td>
+             <td class="numeric"><b>{{number(user.views)}}</b></td>
+             <td class="numeric">{{user.avg_watch_time==null?'—':number(user.avg_watch_time)+' s'}}</td>
+             <td class="numeric"><span class="completion-value">
+               <span v-if="user.completion_rate!=null" class="meter" aria-hidden="true"><i :style="{width:user.completion_rate*100+'%'}"/></span>
+               {{percent(user.completion_rate)}}
+             </span></td>
+             <td class="numeric">{{percent(user.like_rate)}}</td>
+             <td v-if="hasCategory">{{user.top_category||'未分类'}}</td>
+             <td><button class="text-btn" @click="viewProfile(user)">查看画像 <ChevronRight :size="14"/></button></td>
+           </tr>
+           <tr v-if="!data.items.length">
+             <td class="table-empty" :colspan="hasCategory?8:7">未找到符合条件的用户。
+               <button v-if="q" class="text-btn" @click="q=''">清空搜索</button>
+             </td>
+           </tr>
+         </tbody>
+       </table>
+     </div>
+     <Pagination v-model:page="page" :total="data.total"/>
+   </section>
+ </template>
  <div v-if="detail || detailLoading" class="drawer-backdrop" @click.self="closeDetail">
-   <section class="drawer wide-drawer" role="dialog" aria-modal="true" aria-label="用户画像">
+   <section class="drawer wide-drawer profile-drawer" role="dialog" aria-modal="true" aria-label="用户画像">
      <div class="drawer-heading">
-       <div><span class="muted">匿名用户画像</span><h2>{{ detail?.user_id || '读取中…' }}</h2><span v-if="kuairand && state.exposurePolicy" class="pill quiet">{{ EXPOSURE_LABELS[state.exposurePolicy] }}</span></div>
+       <div class="identity" aria-live="polite"><span class="muted">匿名用户画像</span><h2>{{ detail?.user_id || state.profile }}</h2><span v-if="kuairand && state.exposurePolicy" class="pill quiet">{{ EXPOSURE_LABELS[state.exposurePolicy] }}</span></div>
+       <template v-if="currentIndex>=0">
+         <button class="icon-btn" :disabled="currentIndex===0" aria-label="上一位用户" @click="viewProfile(data.items[currentIndex-1])"><ChevronLeft :size="17"/></button>
+         <span class="muted">本页 {{currentIndex+1}} / {{data.items.length}}</span>
+         <button class="icon-btn" :disabled="currentIndex===data.items.length-1" aria-label="下一位用户" @click="viewProfile(data.items[currentIndex+1])"><ChevronRight :size="17"/></button>
+       </template>
        <button class="icon-btn" @click="closeDetail" aria-label="关闭用户画像"><X :size="20"/></button>
      </div>
-     <div v-if="detailLoading" class="inline-loading"><LoaderCircle class="spinning" :size="20"/>正在读取用户轨迹</div>
+     <div v-if="detailLoading" class="inline-loading" role="status"><LoaderCircle class="spinning" :size="20"/>正在读取用户轨迹</div>
      <template v-if="detail">
        <div class="profile-stats">
          <div><strong>{{ number(detail.views) }}</strong><span>观看交互</span></div>
@@ -62,7 +111,7 @@ async function recommend(){if(!detail.value||!evaluation.value.supported||recomm
          <div><strong>{{ percent(detail.completion_rate) }}</strong><span>近似完播率</span></div>
        </div>
        <ResearchTabs v-model="section" :items="[['history','观看轨迹'],['analysis','兴趣与相似用户']]" label="画像分区"/>
-       <ProfileInsights v-if="section==='analysis'" :user-id="detail.user_id" @open="open"/>
+       <ProfileInsights v-if="section==='analysis'" :user-id="detail.user_id" @open="viewProfile"/>
        <template v-else>
        <template v-if="hasCategory || profileDistribution.length">
          <h4>{{ hasCategory ? '已观测内容分布' : '所看视频时长分布' }}</h4>
@@ -75,7 +124,7 @@ async function recommend(){if(!detail.value||!evaluation.value.supported||recomm
              <strong>{{ number(group.value) }}</strong>
            </div>
          </div>
-         <button v-if="kuairand && profileDistribution.length>categoryPreviewSize" class="text-btn" :aria-expanded="showAllCategories" @click="showAllCategories=!showAllCategories">
+         <button v-if="hasCategory && profileDistribution.length>categoryPreviewSize" class="text-btn" :aria-expanded="showAllCategories" @click="showAllCategories=!showAllCategories">
            {{ showAllCategories ? '收起其余类别' : `展开其余 ${profileDistribution.length-categoryPreviewSize} 类` }}
          </button>
        </template>
@@ -136,12 +185,17 @@ async function recommend(){if(!detail.value||!evaluation.value.supported||recomm
 .timeline-actions {display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:8px 0 22px;color:var(--muted);font-size:13px}
 .history-list article {position:relative}
 .history-list article:not(:last-child):before {content:"";position:absolute;left:4px;top:23px;bottom:-12px;width:1px;background:var(--border)}
-</style>
 
-<style scoped>
-.user-count-label{white-space:nowrap}
-@media(max-width:520px){
-  .user-segments .user-count-label{display:block;font-size:14px;color:var(--muted);font-weight:500}
-  .user-segments p br{display:none}
-}
+.people .group-name,.people .completion-value {display:inline-flex;align-items:center;gap:8px}
+.group-name i {width:8px;height:8px;border-radius:50%}
+.people .user-avatar {color:var(--accent);background:var(--accent-soft);border-radius:8px}
+.meter,.meter i {display:block;height:5px;border-radius:4px;background:var(--border)}
+.meter {width:52px}
+.meter i {background:var(--chart-2)}
+.profile-drawer .identity {margin-right:auto}
+.profile-drawer .drawer-heading {flex-wrap:wrap;font-size:13px}
+.profile-drawer .profile-stats {background:var(--subtle);border-radius:10px;margin:0 0 16px}
+.profile-drawer .profile-stats strong {font-size:23px;color:var(--text)}
+.profile-drawer .interest-list i {background:var(--chart-1)}
+@media(max-width:1310px){.people :is(td,th) {padding-inline:10px}.meter {display:none}}
 </style>

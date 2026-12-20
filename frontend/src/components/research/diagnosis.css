@@ -3,7 +3,7 @@
   container-type:inline-size;
   font-variant-numeric:tabular-nums;
   min-width:0;
-  --dx-pad:clamp(18px,2vw,28px);
+  --dx-pad:var(--panel-pad);
 }
 .app .diagnosis .panel { padding:var(--dx-pad); margin:0; min-width:0 }
 .diagnosis :is(p,small) {font-size:13px; color:var(--muted); line-height:1.65}
@@ -24,7 +24,7 @@
 .pick-field {display:flex;align-items:center;position:relative;min-width:0}
 .diagnosis .pick-field select {
   padding:0 39px 0 45px;font-size:14px;width:100%;height:46px;
-  text-overflow:ellipsis;appearance:none;border-radius:11px;transition:border-color .16s;
+  text-overflow:ellipsis;appearance:none;border-radius:var(--field-radius);transition:border-color .16s;
 }
 .pick-field select:hover {border-color:var(--accent)}
 .pick-field svg,.pick-field .model-key {position:absolute;pointer-events:none}
@@ -36,8 +36,10 @@
   border-radius:6px;background:var(--accent-soft);color:var(--accent);
 }
 .diagnosis .key-b {background:color-mix(in srgb,var(--teal) 12%,var(--surface));color:var(--teal)}
-.diagnosis .swap {display:grid;place-items:center;color:var(--muted);background:none;border:0;border-radius:8px;width:34px;height:34px}
-.diagnosis .swap:hover {background:var(--accent-soft);color:var(--accent)}
+.diagnosis .swap {display:grid;place-items:center;border-radius:8px;width:34px;height:34px;background:var(--surface);border:1px solid var(--border);color:var(--accent)}
+.diagnosis .swap:disabled,.diagnosis .model-picker .text-btn:disabled {opacity:.5;cursor:not-allowed}
+.diagnosis .model-picker .pick-field:focus-within .model-key {outline:1px solid currentColor}
+.diagnosis .swap:enabled:hover {background:var(--accent-soft);color:var(--accent)}
 .dx-heading {display:flex;align-items:flex-start;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:20px}
 .diagnosis .dx-heading h2 {font-size:18px;letter-spacing:-.35px}
 .dx-heading h2+p {padding-top:4px}

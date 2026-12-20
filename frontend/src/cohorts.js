@@ -2,6 +2,12 @@ import { EXPOSURE_LABELS } from './quality.js'
 import { routeState, workspaceHref } from './workspace-route.js'
 
 export const segments = {all:'全部分群', deep:'深度观看', explore:'高频探索', light:'轻度浏览'}
+// Keep the band, legend and table in sync even when a segment is missing.
+export function segmentStyle(name) {
+  const index = [segments.deep,segments.explore,segments.light].indexOf(name)
+  const order = index < 0 ? 3 : index
+  return {order,color:order===3?'var(--muted)':`var(--chart-${order+1})`}
+}
 export const pages = {overview:'概览', behaviors:'行为明细', users:'用户画像', bias:'时长分析', reports:'报表'}
 export const shelfKey = dataset => 'pulselens-cohorts-v1/' + dataset
 

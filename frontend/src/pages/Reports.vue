@@ -16,7 +16,7 @@ const section=defineModel('section',{type:String,required:true})
 const sections=[['export','数据导出'],['evidence','研究凭证'],['history','导出记录']]
 const format=ref('xlsx')
 const kind=defineModel('kind',{type:String,required:true})
-const types=[{kind:'overview',title:'行为分析报告',description:'导出当前核心指标，附数据来源、筛选条件和计算口径。',icon:FileChartColumn,color:'purple'},{kind:'behaviors',title:'行为日志明细',description:'搜索用户、视频或标题，选择排序和导出字段。',icon:Table2,color:'teal'},{kind:'experiments',title:'推荐实验报告',description:'包括当前与历史实验、种子、训练标签、协议指纹和置信区间，不受日期筛选影响。',icon:FlaskConical,color:'blue'}]
+const types=[{kind:'overview',title:'行为分析报告',description:'导出当前核心指标，附数据来源、筛选条件和计算口径。',icon:FileChartColumn,color:'purple'},{kind:'behaviors',title:'行为日志明细',description:'搜索用户、视频或标题，选择排序和导出字段。',icon:Table2,color:'teal'},{kind:'experiments',title:'推荐实验报告',description:'含当前与历史实验、协议指纹和置信区间。日期筛选不适用。',icon:FlaskConical,color:'blue'}]
 const visibleTypes=computed(()=>state.dataset===KUAIRAND_DATASET ? types.filter(type=>type.kind!=='experiments') : types)
 function label(kind){return types.find(t=>t.kind===kind)?.title||kind}
 const restored=ref(null)
@@ -45,7 +45,7 @@ function choose(type){
  </template>
  <template v-else-if="section==='export'">
  <div class="export-grid">
-   <div class="export-options">
+   <div class="export-options" role="group" aria-label="报表类型">
      <button v-for="type in visibleTypes" :key="type.kind" :aria-pressed="kind===type.kind"
        @click="choose(type.kind)">
        <span :class="['report-icon',type.color]"><component :is="type.icon" :size="22"/></span>
@@ -85,14 +85,14 @@ function choose(type){
 .history-row{display:flex;flex-wrap:wrap;gap:12px;align-items:center;padding:18px 22px;border-top:1px solid var(--border)}
 .history-row div{flex:1 1 270px;overflow-wrap:anywhere}
 .history-row p{margin:5px 0 0;font-size:13px;color:var(--muted);line-height:1.65}
-.export-grid {display:grid;grid-template-columns:minmax(252px,32%) minmax(0,1fr);gap:22px;align-items:start}
-.export-options {display:grid;gap:12px}
-.export-options button {display:flex;align-items:flex-start;gap:14px;text-align:left;
- background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:20px;color:var(--text)}
+.export-grid {display:grid;grid-template-columns:minmax(0,1fr);gap:var(--gap);align-items:start}
+.export-options {display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:12px}
+.export-options button {display:flex;align-items:flex-start;gap:12px;text-align:left;
+ background:var(--surface);border:1px solid var(--border);border-radius:var(--round);padding:15px;color:var(--text)}
 .export-options button:hover {border-color:var(--accent)}
-.export-options button[aria-pressed=true] {background:var(--accent-soft);border-color:var(--accent);box-shadow:inset 3px 0 var(--accent)}
+.export-options button[aria-pressed=true] {background:var(--accent-soft);border-color:var(--accent);box-shadow:inset 0 3px var(--accent)}
 .export-options strong {font-size:15px}
-.export-options small {display:block;font-size:13px;line-height:1.7;margin-top:7px;color:var(--muted)}
+.export-options small {display:block;font-size:12px;line-height:1.6;margin-top:5px;color:var(--muted)}
 .export-options .report-icon {margin:0;width:40px;height:40px;flex:none;border-radius:12px;background:var(--subtle);color:var(--accent)}
 @media(max-width:1050px) {
  .export-grid {grid-template-columns:minmax(0,1fr);gap:14px}

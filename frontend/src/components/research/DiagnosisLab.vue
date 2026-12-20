@@ -40,20 +40,20 @@ function option(row) {
 
 <template>
   <div class="diagnosis">
-    <div class="model-picker">
+    <div class="model-picker" role="group" aria-label="选择对比实验">
       <template v-for="(label,i) in ['基准实验','对比实验']" :key="label">
         <button v-if="i" class="swap" :disabled="chosen.length<2" aria-label="交换基准和对比实验"
                 title="交换基准和对比实验" @click="ids=ids.slice().reverse()"><ArrowLeftRight :size="16"/></button>
         <div class="pick-field">
           <b :class="['model-key',{'key-b':i}]">{{i?'B':'A'}}</b>
-          <select :aria-label="label" :value="ids[i]||''" @change="select(i,$event.target.value)">
+          <select :aria-label="label" :title="chosen[i]?option(chosen[i]):'仅分析基准实验'" :value="ids[i]||''" @change="select(i,$event.target.value)">
             <option v-if="i" value="">仅分析基准实验</option>
             <option v-for="row in records" :key="row.id" :value="row.id" :disabled="ids[1-i]===row.id">{{option(row)}}</option>
           </select>
           <ChevronDown :size="15"/>
         </div>
       </template>
-      <button class="text-btn" aria-label="查看基准凭证" title="查看基准凭证" @click="emit('inspect',chosen[0])"><FlaskConical :size="15"/> 基准凭证</button>
+      <button class="text-btn" aria-label="查看基准凭证" :disabled="!chosen[0]" title="查看基准凭证" @click="emit('inspect',chosen[0])"><FlaskConical :size="15"/> 基准凭证</button>
     </div>
     <DataState v-if="loading||error" :loading="loading" :error="error" @retry="reload"/>
     <div v-else-if="data&&!data.overall.users&&section!=='diagnosis'" class="panel dx-empty">没有合格测试用户，请核对训练历史和候选目录。</div>

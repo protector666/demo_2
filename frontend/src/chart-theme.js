@@ -5,13 +5,14 @@ export function chartPalette(style) {
     primary: token('--chart-1'), secondary: token('--chart-2'),
     third: token('--chart-3'), fourth: token('--chart-4'),
     text: token('--text'), muted: token('--muted'), border: token('--border'),
-    surface: token('--surface'), subtle: token('--subtle'),
+    volume: token('--chart-volume'), surface: token('--surface'), subtle: token('--subtle'),
     area: token('--chart-area'), secondaryArea: token('--chart-secondary-area'),
   }
 }
 
 export function themeChartOption(option, palette) {
   const colors = new Map([
+    ['var(--chart-volume)',palette.volume],
     ...['#6860ef','#8983f4','#8179ef','#7569ed','#7564e9','#9c98df'].map(c => [c,palette.primary]),
     ...['#21a995','#29b6a0'].map(c => [c,palette.secondary]),
     ...['#e4a545','#d29a45','#c89539'].map(c => [c,palette.third]),
@@ -35,11 +36,24 @@ export function themeChartOption(option, palette) {
     return value
   }
   const result = visit(option,'')
+  // Merge partial options without losing the tooltip trigger or formatter.
+  const tooltip = result.tooltip || {}
+  result.tooltip = {
+    trigger:'axis', backgroundColor:palette.surface, borderColor:palette.border,
+    ...tooltip, renderMode:'richText', textStyle:{color:palette.text,...tooltip.textStyle},
+  }
+  for (const legend of [result.legend].flat()) {
+    if (legend) legend.textStyle = {color:palette.text,...legend.textStyle}
+  }
   // ECharts defaults axis labels to gray even with an explicit textStyle.
   for (const key of ['xAxis','yAxis']) {
     for (const axis of [result[key]].flat()) {
       if (!axis || typeof axis !== 'object') continue
-      axis.axisLabel = {color:palette.muted,...axis.axisLabel}
+      for (const part of ['axisLine','axisTick','splitLine']) {
+        const style = axis[part] ||= {}
+        style.lineStyle = {color:palette.border,...style.lineStyle}
+      }
+      axis.axisLabel = {color:palette.muted,hideOverlap:true,...axis.axisLabel}
       axis.nameTextStyle = {color:palette.muted,...axis.nameTextStyle}
     }
   }

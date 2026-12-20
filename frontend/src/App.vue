@@ -1,6 +1,6 @@
 <script setup>
 import { version } from "../package.json"
-import { computed, ref, onMounted, onBeforeUnmount, watch } from 'vue'
+import { computed, ref, onMounted, onBeforeUnmount, watch, nextTick } from 'vue'
 import { ChevronDown, ShieldCheck, Activity, LayoutDashboard, Database, MousePointer2, UsersRound, FlaskConical, ChartNoAxesCombined, Files, Moon, Sun, Maximize2, Minimize2, Download, ChevronRight, RotateCw, X, BookOpen, CircleHelp, Check, AlertCircle, Menu } from 'lucide-vue-next'
 import { state, selectedDataset, refreshDatasets, refreshAll, useQuery, download, cancelDownload, notify, resetFilters, navigateWorkspace } from './store'
 import { workspaceHref } from './workspace-route'
@@ -19,13 +19,13 @@ import { useDialogFocus } from './components/dialog'
 import SourceQuality from './components/SourceQuality.vue'
 import { EXPOSURE_LABELS,KUAIRAND_DATASET,sourceQuality } from './quality'
 const nav = [
-  {id:'overview',label:'分析概览',icon:LayoutDashboard,description:'当前样本的观看趋势、互动表现与内容分布'},
-  {id:'data',label:'数据管理',icon:Database,description:'核对数据来源，管理导入记录和样本版本。'},
-  {id:'behaviors',label:'行为探索',icon:MousePointer2,description:'查询行为日志，比较活跃、留存和重复观看。'},
-  {id:'users',label:'用户画像',icon:UsersRound,description:'查看观看轨迹、兴趣变化和行为相似的用户。'},
-  {id:'experiments',label:'推荐实验室',icon:FlaskConical,description:'在同一评估协议下，检验推荐算法的表现。'},
+  {id:'overview',label:'分析概览',icon:LayoutDashboard,description:'查看观看趋势、互动表现与内容分布'},
+  {id:'data',label:'数据管理',icon:Database,description:'核对数据来源，管理导入记录和样本版本'},
+  {id:'behaviors',label:'行为探索',icon:MousePointer2,description:'查询行为日志，比较活跃、留存和重复观看'},
+  {id:'users',label:'用户画像',icon:UsersRound,description:'根据观看频次与完播率探索用户群体'},
+  {id:'experiments',label:'推荐实验室',icon:FlaskConical,description:'在同一评估协议下，检验推荐算法的表现'},
   {id:'bias',label:'时长偏差研究',icon:ChartNoAxesCombined,description:'观看得更久，是否意味着更感兴趣？'},
-  {id:'reports',label:'报表中心',icon:Files,description:'下载筛选后的数据或核验独立研究结果。'},
+  {id:'reports',label:'报表中心',icon:Files,description:'下载筛选后的数据或核验独立研究结果'},
 ]
 const components = {overview:Overview,data:Data,behaviors:Behaviors,users:Users,experiments:Experiments,bias:Bias}
 const cohortPanel = ref()
@@ -55,7 +55,13 @@ const frozen = computed(()=>state.page==='experiments'||(state.page==='reports'&
 const filterable = computed(() => state.page!=='data' && !frozen.value)
 const dateFilterable = computed(() => filterable.value && selectedDataset.value?.time_granularity!=='week')
 watch(() => [state.dataset,state.start,state.end,state.week,state.category,state.exposurePolicy,state.threshold,state.revision], () => {state.metric=null})
-watch(() => state.page, () => window.scrollTo({top:0,left:0,behavior:'auto'}), {flush:'post'})
+const pageTitle = ref(null)
+watch(() => state.page, async (_,previous) => {
+  document.title = activePage.value.label + ' · PulseLens 脉镜'
+  await nextTick()
+  if(previous && !state.profile) pageTitle.value?.focus({preventScroll:true})
+  window.scrollTo({top:0,left:0,behavior:'auto'})
+}, {immediate:true})
 useDialogFocus(() => !!state.metric, () => {state.metric=null})
 useDialogFocus(() => mobileMenu.value, () => {mobileMenu.value=false}, '.sidebar[role="dialog"]')
 async function refresh(){refreshing.value=true;try{await refreshAll();notify('数据源已更新，正在重载分析')}catch(e){notify(e.message)}finally{refreshing.value=false}}
@@ -65,6 +71,7 @@ function navigate(page){navigateWorkspace(page);mobileMenu.value=false}
 </script>
 <template>
   <div class="app" :data-page="state.page" :class="{dark:state.dark,presentation:state.presentation}">
+    <a class="skip-main" href="#main-content" @click.prevent="pageTitle?.focus()">跳到当前页面</a>
     <aside class="sidebar" :class="{open:mobileMenu}" :inert="!desktopLayout&&!mobileMenu" :aria-hidden="!desktopLayout&&!mobileMenu?'true':undefined" :role="mobileMenu?'dialog':undefined" :aria-modal="mobileMenu?'true':undefined" aria-label="工作台导航">
       <div class="sidebar-heading">
         <a class="brand" :href="workspaceHref('overview',state.dataset,state)" @click="mobileMenu=false">
@@ -73,7 +80,7 @@ function navigate(page){navigateWorkspace(page);mobileMenu.value=false}
             <path d="M9 23V17M16 30V10M23 25V14M30 22V18" stroke="white" stroke-width="4.2" stroke-linecap="round"/>
             <path d="M23 25V20M30 22V18" stroke="#6BF1D4" stroke-width="4.2" stroke-linecap="round"/>
           </svg>
-          <span>PulseLens<small>脉镜 · 行为分析</small></span>
+          <span>PulseLens<small>脉镜</small></span>
         </a>
         <button v-if="mobileMenu" class="icon-btn mobile-nav-close" aria-label="关闭导航" @click="mobileMenu=false"><X :size="19"/></button>
       </div>
@@ -95,12 +102,37 @@ function navigate(page){navigateWorkspace(page);mobileMenu.value=false}
       <div class="rail-foot"><Activity :size="15"/> PulseLens <span>v{{version}}</span></div>
     </aside>
     <div v-if="mobileMenu" class="mobile-backdrop" @click="mobileMenu=false"></div>
-    <main class="workspace">
-      <header class="topbar"><div class="breadcrumb"><button class="icon-btn mobile-menu" aria-label="打开导航" @click="mobileMenu=true"><Menu :size="20"/></button><span>工作台</span><ChevronRight :size="13"/><strong>{{activePage.label}}</strong></div><div class="topbar-actions"><span class="local-status"><i v-if="selectedDataset?.status==='ready'" class="status-dot"></i>{{selectedDataset?.status==='ready'?selectedDataset.name:state.metadata_error?'读取失败':'等待数据'}}</span><span class="topbar-divider"></span><button class="icon-btn" :aria-label="state.dark?'切换浅色模式':'切换深色模式'" :title="state.dark?'浅色模式':'深色模式'" @click="state.dark=!state.dark"><Sun v-if="state.dark" :size="18"/><Moon v-else :size="18"/></button><button class="icon-btn" :aria-label="state.presentation?'退出展示模式':'进入展示模式'" title="展示模式" @click="state.presentation=!state.presentation"><Minimize2 v-if="state.presentation" :size="18"/><Maximize2 v-else :size="18"/></button><button class="icon-btn" aria-label="查看指标口径" title="指标口径" @click="state.metric={key:'effective_rate',name:'有效观看率'}"><CircleHelp :size="18"/></button></div></header>
+    <main class="workspace" id="main-content">
+      <header class="topbar">
+        <div class="breadcrumb">
+          <button class="icon-btn mobile-menu" aria-label="打开导航" @click="mobileMenu=true"><Menu :size="20"/></button>
+          <div>
+            <h1 tabindex="-1" ref="pageTitle">{{activePage.label}}</h1>
+            <p>{{activePage.description}}</p>
+          </div>
+        </div>
+        <div class="topbar-actions">
+          <button class="icon-btn" :aria-label="state.dark?'切换浅色模式':'切换深色模式'" :title="state.dark?'浅色模式':'深色模式'" @click="state.dark=!state.dark">
+            <Sun v-if="state.dark" :size="18"/><Moon v-else :size="18"/>
+          </button>
+          <button class="icon-btn" :aria-label="state.presentation?'退出展示模式':'进入展示模式'" :title="state.presentation?'退出展示模式':'展示模式'" @click="state.presentation=!state.presentation">
+            <Minimize2 v-if="state.presentation" :size="18"/><Maximize2 v-else :size="18"/>
+          </button>
+          <button class="icon-btn" aria-label="查看指标口径" title="指标口径" @click="state.metric={key:'effective_rate',name:'有效观看率'}">
+            <CircleHelp :size="18"/>
+          </button>
+          <span class="topbar-divider"></span>
+          <button class="btn" title="刷新分析结果" @click="refresh" :disabled="refreshing">
+            <RotateCw :size="16" :class="{spinning:refreshing}"/>{{refreshing?'刷新中':'刷新'}}
+          </button>
+          <button v-if="state.page==='overview'" class="btn primary" :disabled="state.exporting||!selectedDataset?.version||selectedDataset.status!=='ready'" @click="download('overview')">
+            <Download :size="16"/>导出概览
+          </button>
+        </div>
+      </header>
       <div class="page-content">
-        <div class="page-heading"><div><h1>{{activePage.label}}</h1><p>{{activePage.description}}</p></div><div class="actions"><button class="btn" title="刷新分析结果" @click="refresh" :disabled="refreshing"><RotateCw :size="15" :class="{spinning:refreshing}"/>刷新</button><button v-if="state.page==='overview'" class="btn primary" :disabled="state.exporting||!selectedDataset?.version||selectedDataset.status!=='ready'" @click="download('overview')"><Download :size="16"/>导出概览</button></div></div>
         <section class="filterbar" aria-label="全局筛选">
-          <label class="dataset-control">
+          <label class="dataset-control" :class="{ready:selectedDataset?.status==='ready'}">
             <Database :size="16" aria-hidden="true"/>
             <select v-model="datasetChoice" aria-label="选择数据集">
               <option v-for="source in state.datasets" :value="source.id" :key="source.id">{{ source.name }}{{ source.status === 'unavailable' ? ' · 未导入' : '' }}</option>

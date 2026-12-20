@@ -21,6 +21,8 @@ const scope = () => ({sort:sort.value, direction:direction.value})
 const {page,q,query,data,loading,error,reload} = useSearch('/behaviors', scope)
 const options = {duration:'视频时长', watch_ratio:'观看比例', feedback:'互动行为', time:'曝光时间 / 周次'}
 const columns = ref(Object.keys(options))
+const columnTrigger = ref(null)
+function closeColumns() {showColumns.value=false;columnTrigger.value?.focus()}
 const showColumns = ref(false), detail = ref(null)
 useDialogFocus(()=>!!detail.value, ()=>{detail.value=null})
 watch(loading,()=>{detail.value=null})
@@ -35,7 +37,7 @@ const pending = computed(() => loading.value || q.value !== query.value || !data
  <ResearchTabs v-model="section" :items="[['logs','行为日志'],['insights','行为洞察']]" label="行为探索分区"/>
  <BehaviorInsights v-if="section==='insights'"/>
  <template v-else>
- <section class="panel"><div class="panel-heading table-heading"><div><h2>行为日志</h2><p>{{pending ? "按用户 ID、视频 ID 或标题搜索" : "共 " + number(data.total) + " 条匹配记录，导出包含全部匹配页"}}</p></div><div class="actions"><label class="search-input"><Search :size="16"/><input v-model="q" maxlength="150" placeholder="搜索用户、视频或标题" aria-label="搜索行为日志"/></label><button v-for="fmt in ['csv','xlsx']" :key="fmt" class="btn" :disabled="pending||state.exporting||!data?.total||!selectedDataset?.version" @click="download('behaviors',fmt,query,scope())"><Download :size="15"/>{{fmt.toUpperCase()}}</button></div></div>
+ <section class="panel"><div class="panel-heading table-heading"><div><h2>行为日志</h2><p>{{pending ? "按用户 ID、视频 ID 或标题搜索" : "共 " + number(data.total) + " 条匹配记录，导出包含全部匹配页"}}</p></div><div class="actions"><label class="search-input"><Search :size="16"/><input v-model="q" type="search" maxlength="150" placeholder="搜索用户、视频或标题" aria-label="搜索行为日志"/></label><button v-for="fmt in ['csv','xlsx']" :key="fmt" class="btn" :disabled="pending||state.exporting||!data?.total||!selectedDataset?.version" @click="download('behaviors',fmt,query,scope())"><Download :size="15"/>{{fmt.toUpperCase()}}</button></div></div>
  <div class="list-controls">
    <label>排序
      <select v-model="sort" aria-label="行为排序">
@@ -48,11 +50,12 @@ const pending = computed(() => loading.value || q.value !== query.value || !data
      <ArrowDown v-if="direction==='desc'" :size="15"/><ArrowUp v-else :size="15"/>
      {{direction==='desc'?'降序':'升序'}}
    </button>
-   <button class="text-btn choose-columns" :aria-expanded="showColumns" @click="showColumns=!showColumns">
+   <button ref="columnTrigger" class="text-btn choose-columns" :aria-expanded="showColumns" @click="showColumns=!showColumns">
      <Columns3 :size="15"/>显示列
    </button>
  </div>
- <div class="list-controls" v-if="showColumns">
+ <div class="list-controls visible-columns" v-if="showColumns" role="group" aria-label="选择显示列" @keydown.esc="closeColumns">
+   <button class="text-btn" :disabled="columns.length===Object.keys(options).length" @click="columns=Object.keys(options)">全部显示</button>
    <label v-for="(label,key) in options" :key="key"><input type="checkbox" v-model="columns" :value="key"/>{{label}}</label>
    <small>只改变页面显示，导出保留所有字段。</small>
  </div>
@@ -135,10 +138,18 @@ const pending = computed(() => loading.value || q.value !== query.value || !data
 
 <style scoped>
 .list-controls,.list-controls label {display:flex;align-items:center;gap:12px;flex-wrap:wrap}
-.list-controls {padding:10px 20px 14px;font-size:13px;color:var(--muted);border-top:1px solid var(--border)}
+.list-controls {padding:8px var(--panel-pad);font-size:13px;color:var(--muted);border-top:1px solid var(--border)}
 .list-controls label {gap:6px}
 .list-controls select {color:var(--text);background:var(--surface);border:1px solid var(--border);border-radius:7px;padding:7px}
-.choose-columns {margin-left:auto}
+.choose-columns {margin-left:auto;min-height:32px}
+.visible-columns {background:var(--accent-soft)}
+.visible-columns label {color:var(--text);cursor:pointer;min-height:30px}
+.visible-columns input {accent-color:var(--accent)}
+.visible-columns small {margin-left:auto;font-size:12px}
+.visible-columns button:disabled {color:var(--muted);cursor:default}
+.log-table tbody td {padding-block:12px}
+.log-table .open-log strong {color:var(--text)}
+.log-table .open-log:hover strong {color:var(--accent)}
 .open-log {border:0;background:transparent;display:flex;align-items:center;justify-content:space-between;gap:6px;
  width:100%;padding:0;text-align:left;color:var(--accent)}
 .open-log strong,.open-log small {display:block;max-width:clamp(120px,13vw,230px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}

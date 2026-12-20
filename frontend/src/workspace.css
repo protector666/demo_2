@@ -4,110 +4,27 @@
   background:#f5f8fa;
 }
 
-.app {
-  --bg:#f5f8fa;
-  --surface:#ffffff;
-  --subtle:#edf3f5;
-  --text:#203640;
-  --muted:#5d707b;
-  --border:#dce5e9;
-  --accent:#16776b;
-  --accent-soft:#e5f1ed;
-  --purple:var(--accent);
-  --blue:#4383b6;
-  --teal:#17877c;
-  --amber:#98651a;
-  --rose:#b26483;
-  --sidebar-bg:#edf2f5;
-  --chart-1:var(--accent);
-  --chart-2:var(--blue);
-  --chart-3:var(--amber);
-  --chart-4:var(--rose);
-  --chart-area:rgba(22,119,107,.09);
-  --chart-secondary-area:rgba(67,131,182,.1);
-  font-size:14px;
-  line-height:1.65;
-}
-
-.app.dark {
-  --bg:#111d2c;
-  --surface:#18283a;
-  --subtle:#203247;
-  --text:#edf3f8;
-  --muted:#adbfce;
-  --border:#304357;
-  --accent:#80cbed;
-  --purple:var(--accent);
-  --accent-soft:#203e52;
-  --blue:#79b6dc;
-  --teal:#77cabc;
-  --amber:#edbc70;
-  --rose:#e0a0ba;
-  --sidebar-bg:#0f1b29;
-  --chart-area:rgba(128,203,237,.12);
-  --chart-secondary-area:rgba(121,182,220,.1);
-}
-
-.app :is(button,a,input,select,summary):focus-visible {
-  outline:3px solid var(--accent);
-  outline-offset:3px;
-}
-.app h1 {font-size:28px;font-weight:650;letter-spacing:-.6px}
-.app h2 {font-size:16px;font-weight:600}
+/* Shared tokens and focus styles live in workbench.css. */
+.app {font-size:14px;line-height:1.65}
 .app h3 {font-size:14px;font-weight:600}
 .app p {line-height:1.8}
 .app code,.app pre {font-size:12px;line-height:1.8}
 .app pre {border-color:var(--border);color:var(--text);background:var(--subtle)}
 
-/* Navigation stays legible while leaving more space for evidence. */
-.app .sidebar {
-  width:196px;
-  padding:27px 13px 0;
-  background:var(--sidebar-bg);
-  color:var(--muted);
-  border-right:1px solid var(--border);
-  overflow-y:auto;
-}
-.app .brand {font-size:21px;color:var(--text);margin:0 3px 32px;gap:9px;letter-spacing:-.7px}
-.app .brand-symbol {width:35px;height:35px;border-radius:9px;background:var(--accent-soft);color:var(--accent)}
-.app .brand-symbol svg {width:23px;height:23px}
-.app .brand small {font-size:12px;letter-spacing:0;color:var(--muted);margin-top:3px}
 .app .sidebar-heading {position:relative}
 .app .mobile-nav-close {position:absolute;top:0;right:0}
-.app .workspace-label {padding:0 10px;font-size:12px;color:var(--muted);margin-bottom:13px;letter-spacing:0}
-.app .workspace-label span {display:none}
-.app .sidebar nav {gap:6px}
-.app .sidebar nav button {font-size:13px;padding:0 11px;gap:10px;height:43px;color:var(--muted);border-radius:6px}
-.app .sidebar nav button svg {color:inherit;width:18px;height:18px}
-.app .sidebar nav button:hover {background:var(--accent-soft);color:var(--accent)}
-.app .sidebar nav button.active {background:var(--surface);color:var(--accent);box-shadow:0 1px 3px #1432410a}
-.app.dark .sidebar nav button.active {background:var(--accent-soft);box-shadow:none}
-.app .sidebar nav button.active svg {color:inherit}
-.app .active-dot {background:var(--accent);width:4px;height:4px}
-.app .sidebar-research {margin:30px 6px 24px;padding:18px 3px 0;background:transparent;border:0;border-top:1px solid var(--border);border-radius:0}
-.app .sidebar-research>svg {color:var(--accent);margin-bottom:10px;width:18px;height:18px}
-.app .sidebar-research strong {color:var(--text);font-size:12px;font-weight:500}
-.app .sidebar-research p {font-size:12px;color:var(--muted);margin:7px 0 10px}
-.app .sidebar-research button {font-size:12px;color:var(--accent);gap:7px;min-height:32px}
-.app .sidebar-bottom {min-height:78px;border-color:var(--border);padding:12px 2px;gap:8px}
-.app .sidebar-bottom strong {color:var(--text);font-size:12px}
-.app .sidebar-bottom small {color:var(--muted);font-size:12px;margin-top:3px}
-.app .avatar {width:29px;height:29px;border-radius:7px;background:var(--accent-soft);color:var(--accent);font-size:12px}
-.app .sidebar-bottom>.status-dot {display:none}
+.app .sidebar nav button svg {flex:none;color:inherit}
 .app .workspace {margin-left:196px}
 
 /* Stable header and filter hierarchy across all seven pages. */
 .app .topbar {height:64px;padding:0 30px;border-color:var(--border)}
 .app .breadcrumb {font-size:12px;gap:11px}
-.app .breadcrumb>svg {color:var(--muted)}
 .app .topbar-actions {gap:10px}
 .app .local-status {font-size:12px}
 .app .icon-btn {width:34px;height:34px;border-radius:6px}
 .app .icon-btn:hover {background:var(--accent-soft);color:var(--accent)}
 .app .top-avatar {width:29px;height:29px;background:var(--accent-soft);color:var(--accent);font-size:12px}
 .app .page-content {max-width:1600px;padding:28px 30px 0}
-.app .page-heading {margin-bottom:23px;gap:18px}
-.app .page-heading p {font-size:13px;letter-spacing:0;max-width:680px}
 .app .heading-context {display:none}
 .app .btn {font-size:13px;min-height:38px;padding:8px 13px;border-radius:6px;box-shadow:none}
 .app .btn:hover {border-color:var(--accent);background:var(--accent-soft)}
@@ -292,9 +209,6 @@
   .app .workspace {margin-left:0}
   .app .topbar {height:62px;padding:0 20px}
   .app .page-content {padding:24px 20px 0}
-  .app .page-heading h1 {font-size:27px}
-  .app .page-heading p {font-size:13px;max-width:400px}
-  .app .page-heading .actions>.btn:first-child {display:inline-flex}
   .app .topbar-actions {gap:6px}
   .app .local-status,.app .topbar-divider {display:none}
   .app .mobile-menu {display:inline-grid}
@@ -310,12 +224,6 @@
   .app .topbar-actions {gap:3px}
   .app .topbar-actions .icon-btn {width:31px;height:35px}
   .app .top-avatar {display:none}
-  .app .page-heading {align-items:flex-start;gap:12px;margin-bottom:18px}
-  .app .page-heading h1 {font-size:25px}
-  .app .page-heading p {font-size:12px;max-width:220px}
-  .app .page-heading .actions {gap:5px;flex-shrink:0}
-  .app .page-heading .actions>.btn:first-child {display:none}
-  .app .page-heading .actions>.btn {font-size:12px!important;padding:8px 10px!important;min-height:36px}
   .app .filterbar {padding:11px 13px;gap:9px;border-radius:7px}
   .app .filterbar select {font-size:14px;max-width:100%;min-height:35px}
   .app .dataset-control,.app .date-control,.app .week-control,.app .category-control,.app .exposure-control {width:100%;margin:0}
@@ -373,7 +281,6 @@
   .app .source-card-version {max-width:100%}
 }
 @media(max-width:380px) {
-  .app .breadcrumb>span,.app .breadcrumb>svg {display:none}
 }
 @media(pointer:coarse) {
   .app .icon-btn {width:42px;height:42px}

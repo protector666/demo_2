@@ -1,10 +1,22 @@
 <script setup>
 defineProps({items:Array,label:String})
 const model = defineModel({type:String, required:true})
+function move(event) {
+  if (event.altKey || event.metaKey || event.ctrlKey) return
+  const buttons = [...event.currentTarget.querySelectorAll('button:enabled')]
+  const current = buttons.indexOf(event.target)
+  if (current < 0) return
+  const length = buttons.length
+  const next = {ArrowRight:(current+1)%length, ArrowLeft:(current+length-1)%length, Home:0, End:length-1}[event.key]
+  if (next === undefined) return
+  event.preventDefault()
+  buttons[next].focus()
+  buttons[next].click()
+}
 </script>
 
 <template>
-  <div class="research-tabs" :class="{dense:items.length===6}" role="group" :aria-label="label">
+  <div class="research-tabs" :class="{dense:items.length===6}" role="group" @keydown="move" :aria-label="label">
     <button v-for="[id,name] in items" :key="id" type="button" :aria-pressed="id===model"
       @click="model=id">{{name}}</button>
   </div>

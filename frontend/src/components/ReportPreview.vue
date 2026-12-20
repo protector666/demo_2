@@ -9,6 +9,7 @@ import Chart from './Chart.vue'
 
 const props=defineProps({kind:{type:String,required:true},restored:Object})
 const format=defineModel('format',{type:String,required:true})
+const numericFields = ['numerator','denominator','value']
 const experiments=props.kind==='experiments', logs=props.kind==='behaviors'
 const initial=props.restored
 const q=logs ? toRef(state,'query') : ref('')
@@ -128,10 +129,10 @@ function run(){
       <div class="summary"><strong>{{number(data.total)}} {{experiments?'次实验':'条观测'}}</strong>
         <span v-if="data.total">{{experiments||logs?'预览前 '+data.items.length+' 行':'汇总为 '+data.items.length+' 项指标'}}</span>
       </div>
-      <div v-if="data.total&&!invalid" class="table-scroll" tabindex="0" aria-label="报表样本">
-        <table><thead><tr><th v-for="k in chosen" :key="k" :title="k">{{fieldNames[k]||k}}</th></tr></thead>
+      <div v-if="data.total&&!invalid" class="table-scroll" :class="{metrics:kind==='overview'}" tabindex="0" role="region" aria-label="报表样本">
+        <table><thead><tr><th v-for="k in chosen" :key="k" :class="{numeric:numericFields.includes(k)}" :title="k">{{fieldNames[k]||k}}</th></tr></thead>
           <tbody><tr v-for="(row,index) in data.items" :key="index">
-            <td v-for="k in chosen" :key="k" :title="String(row[k]??'—')">{{display(row[k],k,row)}}</td>
+            <td v-for="k in chosen" :key="k" :class="{definition:k==='description',numeric:numericFields.includes(k)}" :title="String(row[k]??'—')">{{display(row[k],k,row)}}</td>
           </tr></tbody>
         </table>
       </div>
@@ -173,6 +174,9 @@ details form,.field-actions{margin-top:11px}
 .summary,footer{color:var(--muted)}
 .summary strong{font-size:18px;color:var(--text)}
 .table-scroll table{min-width:100%;white-space:nowrap}
+.preview .metrics :is(td,th) {padding:12px 14px}
+.preview .metrics td.definition {min-width:180px;max-width:46ch;white-space:normal;line-height:1.55;color:var(--muted)}
+@media(max-width:1320px){.preview .metrics :is(td,th) {padding:10px 8px}}
 .preview td{max-width:245px;overflow:hidden;text-overflow:ellipsis}
 .csv-note{margin:10px 20px;color:var(--muted)}
 .notice{background:var(--accent-soft);color:var(--text)}
