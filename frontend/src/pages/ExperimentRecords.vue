@@ -1,5 +1,6 @@
 <script setup>
 import { groupExperiments } from '../research-groups'
+import ExplorationStudy from '../components/research/ExplorationStudy.vue'
 import DiagnosisLab from '../components/research/DiagnosisLab.vue'
 import VariantChart from '../components/research/VariantChart.vue'
 import ResearchTabs from '../components/research/ResearchTabs.vue'
@@ -37,7 +38,7 @@ const active=computed(()=>groups.value.find(g=>g.id===scope.value)||groups.value
 const rows=computed(()=>active.value?.rows||[])
 const labTabs=[
   ['diagnosis','效果诊断'],['cohorts','群体分析'],['cases','推荐案例'],
-  ['results','实验对比'],['train','训练模型'],['studies','专项研究']
+  ['results','实验对比'],['exploration','冷启动与长尾'],['train','训练模型'],['studies','专项研究']
 ]
 const study=ref('ranking')
 const rootNav=ref(null)
@@ -120,6 +121,7 @@ function protocolText(protocol){return typeof protocol==='string'?protocol:JSON.
      <button class="text-btn" @click="reloadLab">重新核验</button>
    </section>
  </template>
+ <ExplorationStudy v-if="section==='exploration'"/>
  <template v-if="section==='studies'">
    <ResearchTabs v-model="study" :items="studyTabs" label="研究专题"/>
    <ContentBenchmark v-if="study==='content'"/>

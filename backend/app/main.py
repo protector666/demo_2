@@ -16,6 +16,7 @@ from sqlalchemy import select
 from . import analysis_routes, dataset_routes, experiment_jobs, experiment_routes, import_routes, storage
 from .analysis_scope import load, params
 from .export_control import ExportControl
+from .exploration_routes import ExplorationReader, router as exploration_router
 from .ranking_diagnostics import SnapshotReader
 from .report_routes import register_routes as register_report_routes
 from .report_writer import safe_cell
@@ -34,6 +35,7 @@ def create_app(database_url=None):
         application.state.drafts = import_routes.Drafts()
         application.state.exports = ExportControl()
         application.state.ranking_reader = SnapshotReader()
+        application.state.exploration_reader = ExplorationReader()
         try:
             yield
         finally:
@@ -97,6 +99,7 @@ def create_app(database_url=None):
     application.include_router(import_routes.router)
     application.include_router(analysis_routes.router)
     application.include_router(experiment_routes.router)
+    application.include_router(exploration_router)
     register_report_routes(application)
 
     from .research_index import router as research_index

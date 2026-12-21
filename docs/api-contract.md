@@ -29,6 +29,13 @@
 - 清华工作台可选 `popularity`、`itemknn`、`bpr`、`hybrid`、`diverse` 和 `lightgbm_rank`。`GET /api/recommendations` 的单用户解释入口限热门和 ItemKNN。`GET /api/ranking-study` 校验已打包研究的来源、版本及摘要。
 - `GET /api/experiments/{experiment_id}/cases` 接受 `outcome=all|hit|miss`、`q` 和 `page`，逐位返回已核验榜单。`POST /api/experiments/compare` 每次接受两个 `experiment_ids`，按第二项减第一项做配对。`GET /api/research/index` 返回可核对的证据索引。
 
+### 冷启动与长尾
+
+`GET /api/exploration-study?dataset_id=shortvideo` 接受可选的 `expected_version`。实验按当前完整快照和独立的[滚动窗口协议](STAGE11.md)计算，忽略常规页面筛选。仅支持有精确时间且不超过 20 万行、3,000 位用户的 ShortVideo 版本。
+
+- 成功时 `available=true`，返回 `source`、`fingerprint`、`rules`、`starts` 及 `windows`。每窗 `cells` 按反馈规模和种子区分，`models` 包含五种策略的指标、分组、榜单摘要与相对热门基线的配对差值。比率与区间为原值，展示为百分点时乘 100。缺少分母返回 `null`。
+- 样本不适用时返回 `available=false` 和原因。版本冲突或快照校验失败返回 409，其他数据源参数返回 422。每次请求核对快照字节，进程内复用同版本结果。导出仅在浏览器保存聚合 JSON，无单用户 ID 或数据库写入。
+
 ### 推荐效果诊断
 
 `POST /api/experiments/diagnostics` 是只读分析。提供 `expected_version` 和按基准、对比排序的 `experiment_ids`，接受 1 至 2 个不同实验。仅限当前 ShortVideo 版本的同快照、同协议、同 K 测试榜单。每次核验快照、实验文件、模型摘要与保存记录，按原评估器复算用户、目标时间、命中与指标。生产训练与数据写入路径不参与读取。
