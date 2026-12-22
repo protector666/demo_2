@@ -60,6 +60,14 @@
 - `known_users` 是该模型有至少两个已知分类位置的人数，`diversity_users` 取各行的交集。交集为空时 `diversity` 为 null。`seconds` 只读凭证中有效的正耗时，`same_environment` 仅核对平台、Python 与依赖记录。
 - 浏览器按选中的目标求非支配集合，导出 `pulselens-matrix-v1`，包括全组结果、A/B、目标方向、支配来源与实验摘要。可用[第十五阶段的复算命令](STAGE15.md#导出与复算)核对。
 
+### 稳定性复核
+
+`GET /api/experiments/reliability` 只读。参数为 `dataset_id`（默认 `shortvideo`）、可选的 `expected_version` 和布尔值 `download`。读取匹配当前清华开发版本的固定研究。每次读取及下载都校验[预设方案](reliability-plan.json)、[报告](reliability-results.json)、开发快照和六份旧实验凭证，并复查活动版本。服务不会训练模型，也不读取本机留出用户明细。
+
+- 匹配时返回 `{available:true,sha256,report}`。摘要为 `evaluation.digest(report)`。其他来源、未就绪或无配套版本返回 `{available:false,reason}`。版本冲突或凭证不符返回 409。指定 `download=1` 时以 JSON 附件直接返回 `report`，不可用时返回 409。
+- `report.holdout` 和 `report.development` 各有独立的样本、协议、候选和目标指纹。每个 `comparisons` 项按 `b − a` 计算。`seeds[].metrics` 为单种子结果，`metrics` 为逐人合并后的统计。差值、区间和标准差为比例值，乘以 100 得百分点。区间在少于 30 人或差值恒定时为空。`supported` 记录该项数值是否满足同向和区间门槛，仅 `plan.primary` 指定的独立留出比较用于决策。
+- `timing.rounds` 按执行顺序保存纳秒值和榜单指纹，`timing.summary` 使用毫秒。只比较该批测量，不与历史矩阵的 `seconds` 拼接。边界及重放命令见[第十六阶段](STAGE16.md)。
+
 ### 推荐效果诊断
 
 `POST /api/experiments/diagnostics` 是只读分析。提供 `expected_version` 和按基准、对比排序的 `experiment_ids`，接受 1 至 2 个不同实验。仅限当前 ShortVideo 版本的同快照、同协议、同 K 测试榜单。每次核验快照、实验文件、模型摘要与保存记录，按原评估器复算用户、目标时间、命中与指标。生产训练与数据写入路径不参与读取。

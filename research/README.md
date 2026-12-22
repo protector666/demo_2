@@ -1,5 +1,9 @@
 # 可选的真实算法训练
 
+## 独立留出复核
+
+推荐实验室直接读取[匿名汇总](../docs/reliability-results.json)。在独立研究环境中重放或测量时，另安装 `research/requirements-reliability.txt`，按[第十六阶段复算步骤](../docs/STAGE16.md#复算步骤)核对输入与输出目录。`reliability_data.py` 生成独立样本，`run_reliability.py` 支持校验下载文件或在新目录重新计时。原有报告、榜单与当前数据库均不需要覆盖。
+
 ## 1.6：冻结结果的分组诊断与论文报告
 
 `robustness.py`只用训练段拟合活跃度/视频时长分位，保留同边界与空组；`run_robustness.py`从1.5保存的Top10列表计算用户队列或目标子集Recall/NDCG、逐种子配对区间与三种子汇总，没有新的模型训练、推理或测试选参。目标数量分组是事后诊断，时长组用户可重叠，不能沿用原全目标分母。空组为null，n<30、无观察命中和退化区间分别提示。
