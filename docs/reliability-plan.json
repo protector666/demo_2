@@ -1,0 +1,96 @@
+{
+  "schema": "shortvideo-reliability-v1",
+  "development_version": "v2-94db86a7e0a9738b389eb196",
+  "development_protocol": "690793b0b1b3dfb9140023daf3fe8fa5aaa586f53fccf341892d58a6e9ad2005",
+  "exclude_snapshots": {
+    "sample-100000-9dba3949a677726d": "deb3dcaa982e2bfd2c839c98a13e6b649d93e4816895a012f9d114c127716373",
+    "v2-57ec7d02dcba49166e6fe5c5": "bd87234affd731ee6155fcb959bcf8642ac12e915202db199a925bb89bcd26e1",
+    "v2-94db86a7e0a9738b389eb196": "b8dd294ee985bbc6e28efc109d401b20a040f13a57bae0655892666e9fe9fb3a",
+    "v2-cda89c3eff19a7f4b7716ef6": "b8dd294ee985bbc6e28efc109d401b20a040f13a57bae0655892666e9fe9fb3a",
+    "v2-f5bf1b1cce26aa95c35d801d": "30dae440a8d5f3339e0bdab9c3aa72c2a9bfaf96ca38d274f52b561dbd6007da"
+  },
+  "development_records": [
+    {
+      "seed": 7,
+      "variant": "raw",
+      "id": "2a71baa776c04afc8fb289a2c1911ef5",
+      "sha256": "b1b569f8f7b668a0d15fba3d28edbd13f16b223db67c4bc9bfa487b30075ca09"
+    },
+    {
+      "seed": 7,
+      "variant": "multi",
+      "id": "03a7339649b14890ac4e7e1ac525ee29",
+      "sha256": "dc2ffbf311da9938cf09b955cab95df891c06459e3eeed67cf6e08d221f5e4e4"
+    },
+    {
+      "seed": 42,
+      "variant": "raw",
+      "id": "55283571fdef401aa394f03e187813a9",
+      "sha256": "7cddfa8612c1cff5631f52077330134912dff63a6869f257ba08b6cf8d66f216"
+    },
+    {
+      "seed": 42,
+      "variant": "multi",
+      "id": "87ffe39e43ba47219edde9c6af07a714",
+      "sha256": "152177f33c8daa2d6d9a3cc29f9e6bb719b1a7dc6a358a636e98a09f675b54a2"
+    },
+    {
+      "seed": 2026,
+      "variant": "raw",
+      "id": "fa9f9b53b1c84f6ebcab370581244c08",
+      "sha256": "a7d26a8ff8ce9c7b86d32d7de424841673633c5e53fdcbb527ca43209f06a4dd"
+    },
+    {
+      "seed": 2026,
+      "variant": "multi",
+      "id": "551adbc0ee37451481acb6f193da5e74",
+      "sha256": "44ffb36f7c70b3080dfb5ab30a24e0c05391489581b98b8972949e05eab7d740"
+    }
+  ],
+  "recovered_sha256": "3f1b717bcd085d4fbfe53cac1772cffc0c6fd5ee01d377bad0712602bfd8efe8",
+  "sample": {
+    "seed": 16042,
+    "pool": 1400,
+    "users": 1000,
+    "order": "ascending SHA256(seed:user_id), exclude all named snapshot users before final cut"
+  },
+  "protocol": "ranking-protocol-v1",
+  "split": "distinct timestamps 70/15/15 within new cohort, fit train only, validation unused, evaluate test once per configuration",
+  "top_k": 10,
+  "seeds": [
+    7,
+    42,
+    2026
+  ],
+  "bpr": {
+    "factors": 32,
+    "regularization": 0.002,
+    "batch_size": 256,
+    "learning_rate": 0.03,
+    "epochs": 30
+  },
+  "models": [
+    "popularity",
+    "raw",
+    "multi"
+  ],
+  "primary": "multi - popularity, NDCG@10",
+  "secondary": "multi - raw and raw - popularity, Recall and Precision exploratory",
+  "rule": "Require all three primary point differences strictly positive and lower bound above zero for user-paired mean across fixed seeds. Descriptive only, no automatic model change.",
+  "interval": {
+    "samples": 2000,
+    "seed": 1729,
+    "minimum_users": 30,
+    "level": 0.95,
+    "unit": "paired user after averaging seeds"
+  },
+  "timing": {
+    "seed": 42,
+    "warmup": 1,
+    "repeats": 6,
+    "order": "cycle through all six permutations",
+    "threads": 1,
+    "fit": "from precomputed labels to fitted model",
+    "rank": "all eligible test users in ID order, Top 10, exclude metrics and I/O"
+  }
+}
