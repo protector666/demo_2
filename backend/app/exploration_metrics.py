@@ -16,6 +16,13 @@ def ratio(value, total):
     return value / total if total else None
 
 
+def category_diversity(categories):
+    """Fraction of unlike pairs among items with a known category."""
+    labels = Counter(label for label in categories if label)
+    n = sum(labels.values())
+    return (1 - sum(c * (c-1) for c in labels.values()) / (n * (n-1))) if n >= 2 else None
+
+
 def evaluate(users, rankings, targets, bands, counts, categories, seen, k):
     """Compute user means, pooled slot/target shares and union coverage separately."""
     covered = set()
@@ -33,9 +40,7 @@ def evaluate(users, rankings, targets, bands, counts, categories, seen, k):
         hits.update(bands[v] for v in row if v in goal)
         dcg = sum(1 / math.log2(i + 2) for i, v in enumerate(row) if v in goal)
         ideal = sum(1 / math.log2(i + 2) for i in range(min(k, len(goal))))
-        labels = Counter(categories[v] for v in row if categories.get(v))
-        n = sum(labels.values())
-        diversity = (1 - sum(c * (c-1) for c in labels.values()) / (n * (n-1))) if n >= 2 else None
+        diversity = category_diversity(categories.get(v) for v in row)
         values.append([dcg / ideal, len(goal.intersection(row)) / len(goal), diversity,
                        sum(counts[v] for v in row) / len(row), *(local[b] / len(row) for b in BANDS)])
     array = np.asarray(values, dtype=float).reshape(len(users), len(METRICS))

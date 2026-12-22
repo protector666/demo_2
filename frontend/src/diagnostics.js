@@ -15,10 +15,13 @@ export function experimentTitle(row) {
 export function initialPair(records) {
   if (!records.length) return []
   const baseline = records.find(e => e.algorithm === 'popularity' && e.config.seed === 42)
-    || records.find(e => e.algorithm === 'popularity') || records[0]
+    || records.find(e => e.algorithm === 'popularity')
+    || records.find(e => e.algorithm === 'bpr' && !e.config.ablation_variant) || records[0]
   const remaining = records.filter(e => e.id !== baseline.id)
   const challenger = remaining.find(e => e.algorithm === 'bpr' && !e.config.ablation_variant && e.config.seed === baseline.config.seed)
     || remaining.find(e => e.algorithm !== baseline.algorithm && e.config.seed === baseline.config.seed)
+    || remaining.find(e => e.config.ablation_variant === 'multi' && e.config.seed === baseline.config.seed)
+    || remaining.find(e => e.config.seed === baseline.config.seed)
     || remaining.find(e => e.algorithm !== baseline.algorithm) || remaining[0]
   return challenger ? [baseline.id, challenger.id] : [baseline.id]
 }

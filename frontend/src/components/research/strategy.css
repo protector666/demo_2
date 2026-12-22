@@ -1,0 +1,67 @@
+.decision .dx-heading {align-items:center;margin-bottom:14px}
+.matrix-actions,.matrix-goals,.matrix-goals label,.front-filter,.matrix-reading {display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.matrix-goals {gap:8px 19px;color:var(--muted);font-size:13px;padding:9px 14px;margin-bottom:12px;background:var(--subtle);border-radius:9px}
+.matrix-goals label {gap:6px;cursor:pointer}
+.matrix-goals label:has(:checked) {color:var(--text)}
+.matrix-goals select {height:33px}
+.matrix-goals input,.model-matrix input[type=radio] {cursor:pointer;accent-color:var(--accent);height:15px;width:15px;padding:0;margin:0}
+.front-filter {margin-left:auto;background:var(--surface);border:1px solid var(--border);border-radius:7px;color:var(--teal);padding:7px 11px;gap:6px;font-weight:600}
+.front-filter[aria-pressed=true] {background:var(--teal);color:var(--surface)}
+.front-filter:disabled {color:var(--muted)}
+.decision .matrix-warning {color:var(--amber);padding-bottom:9px}
+.decision .model-matrix :is(th,td) {height:44px;text-align:right;padding:6px 10px;border:0;border-bottom:1px solid var(--border);background:transparent}
+.decision .model-matrix thead th {color:var(--text);height:36px}
+.decision .model-matrix :is(th,td):nth-child(-n+2) {width:34px;text-align:center;padding:4px}
+.decision .model-matrix :is(th,td):nth-child(3) {text-align:left;white-space:normal;max-width:260px}
+.decision .model-matrix th.interval-heading {text-align:center}
+.decision .model-matrix th:first-child {color:var(--accent)}
+.decision .model-matrix th:nth-child(2) {color:var(--teal)}
+.decision .model-matrix :is(th,td).muted,.status-mark {color:var(--muted)}
+.model-matrix :nth-child(2)>input {accent-color:var(--teal)}
+.model-matrix input:disabled {cursor:default;opacity:.25}
+.matrix-name {display:block;color:var(--text);line-height:1.45;text-align:left;border:0;background:transparent;font-weight:550;padding:5px 0}
+.matrix-name:hover {text-decoration:underline;text-underline-offset:4px;color:var(--accent)}
+.model-matrix .base {background:color-mix(in srgb,var(--accent) 7%,transparent)}
+.model-matrix .challenger {background:color-mix(in srgb,var(--teal) 8%,transparent)}
+.base .matrix-name {color:var(--accent)}
+.challenger .matrix-name {color:var(--teal)}
+.model-matrix td strong {font-weight:650}
+.status-mark {display:inline-flex;align-items:center;gap:6px;font-size:12px}
+.status-mark.front {color:var(--teal);font-weight:650}
+.status-mark.front svg {fill:currentColor}
+.pair-cell {width:24%}
+.effect-line {display:grid;grid-template-columns:50px 1fr;align-items:center;gap:18px;padding-right:6px;color:var(--muted)}
+.forest {height:22px;position:relative;min-width:90px;color:var(--chart-1)}
+.challenger .forest {color:var(--teal)}
+.forest::before {content:"";position:absolute;top:-11px;bottom:-11px;left:50%;border-left:1px dashed var(--muted);opacity:.65}
+.forest i,.forest b {position:absolute;top:50%;background:currentColor}
+.forest i {height:2px;transform:translateY(-50%)}
+.forest i::before,.forest i::after {content:"";position:absolute;top:-3px;width:1px;height:8px;background:currentColor}
+.forest i::before {left:0}
+.forest i::after {right:0}
+.forest b {width:9px;height:9px;border-radius:50%;border:1px solid var(--surface);transform:translate(-50%,-50%)}
+.matrix-reading {padding:15px 17px;border-left:3px solid var(--teal);background:var(--subtle);border-radius:0 8px 8px 0;justify-content:space-between;margin-top:12px}
+.matrix-reading div {flex:1 1 460px}
+.matrix-reading h3 {font-size:15px;margin-bottom:5px}
+.matrix-reading span {font-weight:400;font-size:13px;color:var(--muted)}
+.decision .matrix-caption {margin-top:10px;font-size:12px}
+.matrix-notes {margin-top:12px;border-top:1px solid var(--border);padding-top:13px;font-size:13px;overflow-wrap:anywhere}
+.matrix-notes summary {color:var(--accent);font-weight:600;cursor:pointer}
+.matrix-notes p {padding-top:7px}
+@container (max-width:1000px) {
+  .matrix-goals {gap:7px 12px;padding:8px}
+  .decision .model-matrix :is(th,td) {padding:6px 5px}
+  .decision .model-matrix :is(th,td):nth-child(3) {max-width:170px}
+  .effect-line {gap:10px}
+  .goal-plus {display:none}
+  .decision .matrix-name {font-size:12.5px}
+}
+@container (max-width:840px) {
+  .decision .model-matrix :is(th,td):nth-child(3) {min-width:103px}
+  .decision .model-matrix :is(th,td):nth-child(-n+2) {width:25px}
+  .decision .model-matrix :is(th,td) {padding:5px 3px;font-size:12px}
+  .decision .model-matrix th.interval-heading {white-space:normal}
+  .forest {min-width:66px}
+  .effect-line {gap:7px;grid-template-columns:42px 1fr}
+  .matrix-goals {gap:6px 9px}
+}

@@ -2,7 +2,7 @@ import { ref, watch } from 'vue'
 import { request } from '../api.js'
 
 // This POST is a read-only query. Discard late responses on every selection change.
-export function useDiagnosis(body) {
+export function useDiagnosis(body, path = '/experiments/diagnostics') {
   const data = ref(null), loading = ref(false), error = ref(''), retry = ref(0)
   watch([body, retry], async ([query], previous, cleanup) => {
     const controller = new AbortController()
@@ -12,7 +12,7 @@ export function useDiagnosis(body) {
     loading.value = !!query
     if (!query) return
     try {
-      const response = await request('/experiments/diagnostics', {
+      const response = await request(path, {
         method:'POST', headers:{'Content-Type':'application/json'}, signal:controller.signal,
         body:JSON.stringify(query), timeoutMs:45000,
       })

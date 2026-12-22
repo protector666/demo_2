@@ -4,7 +4,7 @@ from dataclasses import dataclass
 import hashlib
 import io
 import zipfile
-from math import isclose, isfinite
+from math import fsum, isclose, isfinite
 import threading
 
 import numpy as np
@@ -98,7 +98,9 @@ def verified_rows(plan, package):
     experiment = package["experiment"]
     config = experiment["config"]
     test = package["evaluation"]["test"]
-    require(config["evaluation_protocol"] == plan.protocol and config["top_k"] == plan.protocol["top_k"]
+    require(experiment["status"] == "completed" and package["evaluation"]["protocol"] == plan.protocol
+            and config["evaluation_protocol"] == plan.protocol and config["top_k"] == plan.protocol["top_k"]
+            and config["candidate_items"] == len(plan.catalog) and config["evaluated_users"] == len(plan.users["test"])
             and config["protocol_fingerprint"] == plan.fingerprint and test["split"] == "test"
             and test["top_k"] == plan.protocol["top_k"] and test["protocol_fingerprint"] == plan.fingerprint
             and test["diagnostics"] == plan.protocol["counts"]["test"],
@@ -123,26 +125,39 @@ def verified_rows(plan, package):
     return records
 
 
+ACCURACY = ("ndcg", "recall", "precision")
+
+
+def score(row, metric):
+    if metric == "precision":
+        return row["hit_count"] / len(row["ranking"])
+    if metric == "hit_rate":
+        return int(row["hit_count"] > 0)
+    return row[metric]
+
+
 def metric_summary(users, records, catalog_size):
     rows = [records[user] for user in users]
     hit_users = sum(row["hit_count"] > 0 for row in rows)
     unique = len({video for row in rows for video in row["ranking"]})
     return dict(hit_users=hit_users, hit_targets=sum(row["hit_count"] for row in rows), distinct=unique,
                 hit_rate=hit_users / len(rows) if rows else None, coverage=unique / catalog_size if rows else None,
-                **{key: sum(row[key] for row in rows) / len(rows) if rows else None for key in ("recall", "ndcg")})
+                **{key: fsum(score(row, key) for row in rows) / len(rows) if rows else None for key in ACCURACY})
+
+
+def paired_delta(differences):
+    ci = (evaluation.bootstrap_interval(differences, 2000)
+          if len(differences) >= MIN_INTERVAL_USERS and len(set(differences)) > 1 else None)
+    return dict(delta=fsum(differences) / len(differences) if differences else None, interval=ci)
 
 
 def summarize(users, models, catalog_size):
     result = dict(users=len(users), targets=sum(models[0][user]["target_count"] for user in users),
                   metrics=[metric_summary(users, model, catalog_size) for model in models], paired={})
     if len(models) == 2 and users:
-        for key in ("recall", "ndcg", "hit_rate"):
-            def score(row):
-                return int(row["hit_count"] > 0) if key == "hit_rate" else row[key]
-            differences = [score(models[1][u]) - score(models[0][u]) for u in users]
-            ci = (evaluation.bootstrap_interval(differences, 2000)
-                  if len(users) >= MIN_INTERVAL_USERS and len(set(differences)) > 1 else None)
-            result["paired"][key] = dict(delta=sum(differences) / len(users), interval=ci)
+        for key in (*ACCURACY, "hit_rate"):
+            differences = [score(models[1][u], key) - score(models[0][u], key) for u in users]
+            result["paired"][key] = paired_delta(differences)
     return result
 
 
@@ -151,6 +166,53 @@ def training_summary(ref, models, rule):
     eligible = [user for user in ref.plan.users["test"] if user in members]
     return dict(scope="train_only", training_users=len(members),
                 **summarize(eligible, models, len(ref.catalog)))
+
+
+def outcome(a, b, metric):
+    if score(a, metric) == score(b, metric):
+        return "tie"
+    return "gain" if score(b, metric) > score(a, metric) else "loss"
+
+
+def transitions(users, a, b, metric):
+    groups = {key: [] for key in ("gain", "loss", "tie")}
+    for user in users:
+        groups[outcome(a[user], b[user], metric)].append(score(b[user], metric) - score(a[user], metric))
+    return {key: dict(users=len(values), contribution=fsum(values) / len(users) if users else None)
+            for key, values in groups.items()}
+
+
+def ranking_gap(row):
+    # A perfect ordering cannot return more distinct targets than available slots.
+    return min(row["target_count"], len(row["ranking"])) - row["hit_count"]
+
+
+def failure_breakdown(ref, models):
+    plan = ref.plan
+    users = plan.users["test"]
+    k = plan.protocol["top_k"]
+    available = [len(plan.catalog) - len(plan.seen[u]) for u in users]
+    # Count people left with no target after each gate separately from excluded events.
+    positives = plan.test.loc[evaluation.relevant(plan.test)]
+    warm = positives.loc[positives.user_id.isin(plan.warm_users)]
+    in_catalog = warm.loc[warm.video_id.isin(plan.catalog)]
+    counts = [int(frame.user_id.nunique()) for frame in (positives, warm, in_catalog)]
+    result = dict(positive_users=counts[0], cold_users=counts[0] - counts[1],
+                  outside_only=counts[1] - counts[2], seen_only=counts[2] - len(users),
+                  minimum_candidates=min(available, default=None), short_lists=sum(n < k for n in available),
+                  capacity_loss=sum(max(0, len(plan.targets["test"][u]) - k) for u in users),
+                  ranking=[dict(gap=sum(ranking_gap(m[u]) for u in users),
+                                users=sum(ranking_gap(m[u]) > 0 for u in users)) for m in models])
+    if len(models) == 2:
+        result["changes"] = {metric: transitions(users, *models, metric) for metric in ACCURACY}
+        hits = Counter()
+        for u in users:
+            left, right = (set(m[u]["ranking"]) for m in models)
+            for item in plan.targets["test"][u]:
+                hits[item in left, item in right] += 1
+        result["targets"] = dict(both=hits[True, True], gained=hits[False, True],
+                                 lost=hits[True, False], neither=hits[False, False])
+    return result
 
 
 def overview(ref, models):
@@ -167,6 +229,7 @@ def overview(ref, models):
             group = [u for u in users if ref.profiles[u]["groups"][key] == index]
             axes[key].append(dict(index=index, label=label, **summarize(group, models, len(ref.catalog))))
     return dict(counts=counts, catalog=len(ref.catalog), groups=axes, minimum=MIN_INTERVAL_USERS,
+                failures=failure_breakdown(ref, models),
                 overall=summarize(users, models, len(ref.catalog)))
 
 
@@ -222,6 +285,10 @@ def cases(ref, models, packages, focus):
             return False
         if focus.axis and ref.profiles[user]["groups"][focus.axis] != focus.group:
             return False
+        if focus.outcome in ("gain", "loss", "tie"):
+            return outcome(models[0][user], models[1][user], focus.metric) == focus.outcome
+        if focus.outcome in ("gap_a", "gap_b"):
+            return ranking_gap(models[int(focus.outcome == "gap_b")][user]) > 0
         hits = [model[user]["hit_count"] > 0 for model in models]
         return {"all": True, "hit": any(hits), "miss": not any(hits), "different": len(set(hits)) > 1}[focus.outcome]
 
@@ -250,7 +317,8 @@ def cases(ref, models, packages, focus):
             other = ranks[1 - index].get(video) if len(rows) == 2 else None
             entries.append(dict(video_id=video, hit=video in targets, other_rank=other,
                                 reason=reasons.get(video, dict(method=method)), **ref.catalog[video]))
-        lists.append(dict(hit_count=row["hit_count"], recall=row["recall"], ndcg=row["ndcg"], entries=entries))
+        lists.append(dict(hit_count=row["hit_count"], recall=row["recall"], ndcg=row["ndcg"], precision=score(row, "precision"),
+                          ranking_gap=ranking_gap(row), entries=entries))
     result["item"] = dict(user_id=user, profile=ref.profiles[user], lists=lists,
                           targets=[dict(video_id=v, ranks=[r.get(v) for r in ranks], **ref.catalog[v]) for v in targets])
     return result

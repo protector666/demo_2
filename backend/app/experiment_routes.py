@@ -9,7 +9,7 @@ from fastapi.responses import JSONResponse, StreamingResponse
 from pydantic import BaseModel, Field
 from sqlalchemy import select
 
-from . import ablation_study, cohorts, experiment_artifacts, experiment_jobs, ranking_diagnostics, recommendation, storage
+from . import ablation_study, cohorts, experiment_artifacts, experiment_jobs, ranking_diagnostics, ranking_matrix, recommendation, storage
 from .analysis_scope import DatasetId, load
 
 
@@ -88,6 +88,7 @@ def evidence(request, experiment_id):
         package = experiment_artifacts.load_artifact(experiment_id, expected)
         saved = package["experiment"]
         if (saved["dataset_id"] != row["dataset_id"] or saved["algorithm"] != row["algorithm"]
+                or saved["status"] != row["status"]
                 or saved["config"] != {k: v for k, v in row["config"].items() if k != "artifact"}
                 or saved["metrics"] != row["metrics"]):
             raise ValueError("实验配置或指标与凭证不一致。")
@@ -100,8 +101,15 @@ class CaseFocus(BaseModel):
     axis: Literal["activity", "history", "interest"] | None = None
     group: int | None = Field(None, ge=0, le=3)
     q: str = Field("", max_length=150)
-    outcome: Literal["all", "hit", "miss", "different"] = "all"
+    outcome: Literal["all", "hit", "miss", "different", "gain", "loss", "tie", "gap_a", "gap_b"] = "all"
+    metric: Literal["ndcg", "recall", "precision"] = "ndcg"
     page: int = Field(1, ge=1)
+
+
+class MatrixInput(BaseModel):
+    experiment_ids: list[str] = Field(min_length=1, max_length=64)
+    expected_version: str = Field(min_length=1, max_length=80)
+    seed: int = Field(ge=0, le=2147483647)
 
 
 class DiagnosticInput(BaseModel):
@@ -111,24 +119,34 @@ class DiagnosticInput(BaseModel):
     focus: CaseFocus | None = None
 
 
+@router.post("/api/experiments/matrix")
+def matrix(request: Request, body: MatrixInput):
+    return verified_analysis(request, body)
+
+
 @router.post("/api/experiments/diagnostics")
 def diagnostics(request: Request, body: DiagnosticInput):
     focus = body.focus
     if focus and body.training_cohort is not None:
         raise HTTPException(422, "训练期群体仅用于独立汇总，不能套用到案例列表。")
-    if len(set(body.experiment_ids)) != len(body.experiment_ids):
-        raise HTTPException(422, "请选择不同实验。")
     if focus:
         if ((focus.axis is None) != (focus.group is None)
                 or (focus.axis and focus.group >= len(ranking_diagnostics.AXES[focus.axis]))
-                or (focus.outcome == "different" and len(body.experiment_ids) != 2)):
+                or (focus.outcome in ("different", "gain", "loss", "tie", "gap_b") and len(body.experiment_ids) != 2)):
             raise HTTPException(422, "请核对群体和案例筛选条件。")
+    return verified_analysis(request, body)
+
+
+def verified_analysis(request, body):
+    if len(set(body.experiment_ids)) != len(body.experiment_ids):
+        raise HTTPException(422, "请选择不同实验。")
     state = request.app.state
     try:
         dataset = storage.get_dataset(state.engine, "shortvideo")
         if not dataset or dataset["status"] != "ready" or dataset["version"] != body.expected_version:
             raise HTTPException(409, "数据版本已改变，请刷新实验室。")
-        rule = cohorts.resolve(body.training_cohort, dataset) if body.training_cohort is not None else None
+        cohort = getattr(body, "training_cohort", None)
+        rule = cohorts.resolve(cohort, dataset) if cohort is not None else None
         dataset = recommendation.snapshot_dataset(state.engine, dataset)
         packages = [evidence(request, key)[0] for key in body.experiment_ids]
         experiments = [p["experiment"] for p in packages]
@@ -140,15 +158,20 @@ def diagnostics(request: Request, body: DiagnosticInput):
                     or other["protocol_fingerprint"] != config["protocol_fingerprint"]
                     or other["top_k"] != config["top_k"]):
                 raise HTTPException(422, "只可分析当前清华快照的同协议、同 K 实验。")
+            if isinstance(body, MatrixInput) and other["seed"] != body.seed:
+                raise HTTPException(422, "矩阵内的实验必须使用同一训练种子。")
         ref = state.ranking_reader.load(dataset, config)
         models = [ranking_diagnostics.verified_rows(ref.plan, p) for p in packages]
-        if focus:
-            result = ranking_diagnostics.cases(ref, models, packages, focus)
+        if isinstance(body, MatrixInput):
+            result = ranking_matrix.matrix(ref, models, packages)
+        elif body.focus:
+            result = ranking_diagnostics.cases(ref, models, packages, body.focus)
         else:
             result = ranking_diagnostics.overview(ref, models)
             if rule:
                 result["training_cohort"] = ranking_diagnostics.training_summary(ref, models, rule)
-        if storage.get_dataset(state.engine, "shortvideo")["version"] != body.expected_version:
+        current = storage.get_dataset(state.engine, "shortvideo")
+        if not current or current["status"] != "ready" or current["version"] != body.expected_version:
             raise HTTPException(409, "分析期间数据版本已改变，请重新读取。")
         return dict(version=dataset["version"], fingerprint=ref.plan.fingerprint, top_k=config["top_k"],
                     experiment_ids=body.experiment_ids, **result)

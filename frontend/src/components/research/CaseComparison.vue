@@ -4,13 +4,15 @@ import { ChevronLeft, ChevronRight, Search, X } from 'lucide-vue-next'
 import { number, percent, shortDate } from '../../api'
 import { rankingPercent } from '../../experiments'
 import { axes, caseReason, experimentTitle } from '../../diagnostics'
+import { accuracyNames } from '../../strategy'
 import { useDiagnosis } from '../../composables/useDiagnosis'
 import DataState from '../DataState.vue'
 
 const props = defineProps({query:Object, data:Object, models:Array, focus:Object})
 const emit = defineEmits(['clear','back'])
-const draft = ref(''), q = ref(''), page = ref(1), outcome = ref('all')
-const body = computed(() => ({...props.query,focus:{...props.focus, q:q.value, page:page.value, outcome:outcome.value}}))
+const draft = ref(''), q = ref(''), page = ref(1), outcome = ref(props.focus?.outcome || 'all')
+const metric = computed(() => props.focus?.metric || 'ndcg')
+const body = computed(() => ({...props.query,focus:{...props.focus, metric:metric.value, q:q.value, page:page.value, outcome:outcome.value}}))
 const { data:results, loading, error, reload } = useDiagnosis(body)
 const display = ref('all')
 const lists = computed(() => item.value?.lists.map(list => list.entries
@@ -18,7 +20,7 @@ const lists = computed(() => item.value?.lists.map(list => list.entries
   .filter(row => display.value==='all' || (display.value==='hits' && row.hit)
     || (display.value==='shared' && row.other_rank) || (display.value==='unique' && !row.other_rank))))
 const item = computed(() => results.value?.item)
-const group = computed(() => props.focus && props.data.groups[props.focus.axis][props.focus.group])
+const group = computed(() => props.focus?.axis && props.data.groups[props.focus.axis][props.focus.group])
 function search() {
   q.value = draft.value.trim()
   page.value = 1
@@ -36,7 +38,7 @@ watch(() => props.focus, reset)
   <section class="panel case-finder">
     <div class="dx-heading">
       <h2>同一用户的测试榜单</h2>
-      <button class="text-btn" @click="emit('back')">返回群体分析</button>
+      <button class="text-btn" @click="emit('back')">返回{{group?'群体分析':'效果诊断'}}</button>
     </div>
     <form @submit.prevent="search">
       <button type="button" v-if="group" class="clear-group" @click="emit('clear')">{{axes[focus.axis][0]}} · {{group.label}} <X :size="13"/></button>
@@ -45,6 +47,13 @@ watch(() => props.focus, reset)
         <option value="hit">至少一组命中</option>
         <option value="miss">均未命中</option>
         <option v-if="models.length===2" value="different">仅一组命中</option>
+        <template v-if="models.length===2">
+          <option value="gain">{{accuracyNames[metric]}} 提高</option>
+          <option value="loss">{{accuracyNames[metric]}} 下降</option>
+          <option value="tie">{{accuracyNames[metric]}} 持平</option>
+          <option value="gap_b">B 有排序缺口</option>
+        </template>
+        <option value="gap_a">A 有排序缺口</option>
       </select>
       <input type="search" aria-label="查找用户编号" v-model="draft" maxlength="150" placeholder="输入用户编号" @search="search"/>
       <button class="btn" type="submit"><Search :size="14"/>查找</button>
@@ -95,7 +104,7 @@ watch(() => props.focus, reset)
     <div class="rank-pair" :class="{solo:models.length===1}">
       <section v-for="(list,i) in item.lists" :key="models[i].id" class="panel case-ranking">
         <h3><b :class="['model-key',{'key-b':i}]">{{i?'B':'A'}}</b>{{experimentTitle(models[i])}}</h3>
-        <p>命中 {{list.hit_count}} / {{item.targets.length}} · Recall {{rankingPercent(list.recall)}} · NDCG {{rankingPercent(list.ndcg)}}</p>
+        <p>命中 {{list.hit_count}} / {{item.targets.length}} · 排序缺口 {{list.ranking_gap}} · Precision {{rankingPercent(list.precision)}} · Recall {{rankingPercent(list.recall)}} · NDCG {{rankingPercent(list.ndcg)}}</p>
         <p v-if="!lists[i].length" class="dx-empty">榜单中没有符合条件的视频</p>
         <ol v-else>
           <li v-for="entry in lists[i]" :key="entry.video_id" :class="{matched:entry.hit}">

@@ -16,6 +16,12 @@ test('default pair favors the recorded baseline and a raw same-seed comparison',
   assert.equal(experimentTitle(rows[3]),'BPR-MF · 观看基线')
 })
 
+test('a BPR-only seed uses the raw control regardless of experiment creation order', () => {
+  const rows=[row('a','bpr',7,'matched_duration'),row('b','bpr',7,'multi'),row('c','bpr',7)]
+  assert.deepEqual(initialPair(rows),['c','b'])
+  assert.deepEqual(initialPair(rows.reverse()),['c','b'])
+})
+
 test('disjoint event paths keep the warm-user exclusions separate from catalog and targets', () => {
   const counts = {positive_events:9302, new_user_events:170, insufficient_history_events:114,
     cold_user_events:284, cold_item_events:6102, target_events:2902, seen_target_events:14, duplicate_target_events:0}

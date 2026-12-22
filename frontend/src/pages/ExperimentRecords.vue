@@ -32,12 +32,12 @@ function showComparison() {
 const evaluation=computed(()=>evaluationAvailability(selectedDataset.value))
 const {data,loading,error,reload}=useQuery('/experiments',()=>({dataset_id:state.dataset}),false)
 const evidence=useQuery('/research/index',()=>({dataset_id:state.dataset}),false)
-const section=ref('diagnosis'), scope=ref('')
+const section=ref('strategy'), scope=ref('')
 const groups=computed(()=>groupExperiments(data.value||[],evidence.data.value))
 const active=computed(()=>groups.value.find(g=>g.id===scope.value)||groups.value[0])
 const rows=computed(()=>active.value?.rows||[])
 const labTabs=[
-  ['diagnosis','效果诊断'],['cohorts','群体分析'],['cases','推荐案例'],
+  ['strategy','策略选择'],['diagnosis','效果诊断'],['cohorts','群体分析'],['cases','推荐案例'],
   ['results','实验对比'],['exploration','冷启动与长尾'],['train','训练模型'],['studies','专项研究']
 ]
 const study=ref('ranking')
@@ -47,7 +47,7 @@ function revealLab() {
 }
 
 const studyTabs=[['ranking','统一排序'],['ablation','标签对照'],['content','内容基线'],['diversity','多样性研究'],['prediction','行为预测']]
-const inAnalysis=computed(()=>['diagnosis','cohorts','cases'].includes(section.value))
+const inAnalysis=computed(()=>['strategy','diagnosis','cohorts','cases'].includes(section.value))
 const verified=computed(()=>groups.value.filter(group=>group.id!=='history'))
 const labGroup=computed(()=>verified.value.find(group=>group.id===scope.value)||verified.value[0])
 const pair=ref([])
@@ -72,7 +72,7 @@ function choose(id) {
   selected.value=[]
   filters.value=defaults()
 }
-watch(()=>state.dataset,()=>{choose('');detail.value=null;section.value='diagnosis'})
+watch(()=>state.dataset,()=>{choose('');detail.value=null;section.value='strategy'})
 function reuse(row) {
   if (!runner.value?.reuse(row)) return
   detail.value=null
@@ -110,7 +110,8 @@ function protocolText(protocol){return typeof protocol==='string'?protocol:JSON.
        </button>
      </div>
      <DiagnosisLab :key="labGroup.id" :records="labGroup.rows" :version="labGroup.rows[0].config.dataset_version"
-       :section="section" :selection="preferred" @inspect="detail=$event" @section="section=$event; revealLab()" @pair="pair=$event"/>
+       :section="section" :selection="preferred" :other="(data?.length||0)-labGroup.rows.length"
+       @inspect="detail=$event" @section="section=$event; revealLab()" @pair="pair=$event"/>
    </template>
    <section v-else class="panel no-study">
      <FlaskConical :size="28"/>
