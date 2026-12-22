@@ -14,6 +14,20 @@ Invoke-RestMethod http://127.0.0.1:8010/api/health
 
 开发前端可另开终端执行 `npm.cmd --prefix frontend run dev`，默认代理到本机后端 8000。日常构建执行 `.\.venv\Scripts\python.exe -X utf8 backend/app/workbench.py`。工作台自动复用或更新 `.runtime/ui` 的构建，保留发布版 `frontend/dist`。构建标识包含服务端源码和挂载目录，跨目录比对时应核对资源字节。
 
+## 锁定安装与自动化检查
+
+在新工作目录用 64 位 CPython 3.14 和满足前述条件的 Node，使用以下命令复现本机候选环境。运行前确保目标目录没有依赖系统包的旧虚拟环境。已有开发目录可以继续用常规安装和不带 `-Locked` 的检查命令。
+
+```powershell
+.\setup.cmd -Locked
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\check_development.ps1 -Locked
+```
+
+- [基础依赖](../backend/requirements.txt)给出跨环境的版本范围。[Windows 锁文件](../backend/requirements-win314.lock)限定 CPython 3.14 x64 的 35 个直接及传递依赖，安装校验下载的 wheel 哈希。已有安装不会因为本次命令自动重验所有已安装文件。首次复现使用干净环境。LightGBM 和 RecBole 沿用各自的环境。
+- [检查脚本](../scripts/check_development.ps1)依次运行 pip 依赖检查、离线解析、npm 顶层依赖检查、后端与研究测试、前端测试、启动器归属测试和开发构建。任一步失败即停止。每次在 `.runtime/checks/<运行编号>/` 生成独立的 Pytest XML 和启动器记录。测试时避免设置指向正式服务的数据库或产物环境变量。发布清单与真实页面另按[验收记录](STAGE13.md#本机验收)复核。
+- 更新锁时，在目标平台用空目录执行 `python -m pip download --only-binary=:all: -r backend/requirements.txt -d <目录>`。核对每个 wheel 的 METADATA 中的名称和版本，用 `python -m pip hash <文件>` 取摘要，审查包和版本差异后更新锁。在另一空目录重新安装、测试并对照三源指标。前端沿用 `frontend/package-lock.json` 和 `npm ci`。
+- SQLite 升级前运行 `.\.venv\Scripts\python.exe scripts/inspect_migration.py --database backend/data/pulselens.db`。它只读查看拟建表、待补行为列和索引，不能替代备份或数据一致性校验。旧结构先在副本验证。MySQL 按[专用说明](mysql-guide.md)处理。
+
 ## 代码位置
 
 | 关注点 | 文件与职责 |

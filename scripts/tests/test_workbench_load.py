@@ -47,6 +47,12 @@ def test_benchmark_does_not_publish_receipts_to_caller(tmp_path, monkeypatch):
     original = db.read_bytes()
     result = benchmark_workbench.run(SimpleNamespace(database=db, dataset="shortvideo", export=True))
     assert result["datasets"]["shortvideo"]["csv"]["bytes"] > 0
+    monkeypatch.setenv("PULSELENS_VERSION_ROOT", str(tmp_path / "wrong-root"))
+    analysis = benchmark_workbench.run(SimpleNamespace(database=db, dataset="shortvideo",
+                                                        export=False, analysis=True, repeat=1))
+    assert analysis["datasets"]["shortvideo"]["change-analysis"]["digest"]
+    assert analysis["datasets"]["shortvideo"]["behavior-insights"]["digest"]
+    assert os.environ["PULSELENS_VERSION_ROOT"] == str(tmp_path / "wrong-root")
     assert db.read_bytes() == original
     assert os.environ["PULSELENS_REPORT_ROOT"] == str(receipts)
     assert not receipts.exists()

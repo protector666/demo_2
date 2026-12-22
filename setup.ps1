@@ -1,4 +1,4 @@
-param([string]$Python = 'python')
+param([string]$Python = 'python', [switch]$Locked)
 $ErrorActionPreference = 'Stop'
 Set-Location -LiteralPath $PSScriptRoot
 if (-not (Get-Command npm.cmd -ErrorAction SilentlyContinue) -or -not (Get-Command node -ErrorAction SilentlyContinue)) {
@@ -13,8 +13,19 @@ if (-not (Test-Path -LiteralPath '.venv\Scripts\python.exe')) {
     & $Python -m venv .venv
     if ($LASTEXITCODE -ne 0) { throw 'Python environment creation failed.' }
 }
-& '.\.venv\Scripts\python.exe' -m pip install --cache-dir '.cache/pip' -r 'backend/requirements.txt'
+$venvPython = '.\.venv\Scripts\python.exe'
+$requirements = @('-r', 'backend/requirements.txt')
+if ($Locked) {
+    & $venvPython -c "import sys, sysconfig; from pathlib import Path; sys.exit(not (sys.version_info[:2] == (3, 14) and sys.implementation.name == 'cpython' and sysconfig.get_platform() == 'win-amd64' and sys.prefix != sys.base_prefix and Path(sys.base_prefix, 'Lib/site-packages') not in map(Path, sys.path)))"
+    if ($LASTEXITCODE -ne 0) { throw 'Locked setup requires isolated CPython 3.14 for Windows x64.' }
+    $requirements = @('--only-binary=:all:', '--require-hashes', '-r', 'backend/requirements-win314.lock')
+}
+& $venvPython -m pip install --cache-dir '.cache/pip' @requirements
 if ($LASTEXITCODE -ne 0) { throw 'Backend dependency installation failed.' }
+if ($Locked) {
+    & $venvPython -m pip check
+    if ($LASTEXITCODE -ne 0) { throw 'Inconsistent Python dependencies.' }
+}
 Push-Location -LiteralPath 'frontend'
 try {
     & npm.cmd ci --cache '../.cache/npm' --no-fund --no-audit

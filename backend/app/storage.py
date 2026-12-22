@@ -71,6 +71,34 @@ studies = Table("research_study", metadata,
     Column("created_at", String(40)), Column("manifest_sha256", String(64)), Column("summary", JSON))
 
 
+def sqlite_schema_plan(engine):
+    """Describe additive steps and reject incompatible existing tables before any DDL."""
+    inspector = inspect(engine)
+    existing = set(inspector.get_table_names())
+    missing_tables, fields, indexes = [], [], []
+    for table in metadata.sorted_tables:
+        if table.name not in existing:
+            missing_tables.append(table.name)
+            continue
+        pk = inspector.get_pk_constraint(table.name)["constrained_columns"]
+        if pk != list(table.primary_key.columns.keys()):
+            raise ValueError(f"{table.name} 主键与项目定义不符，未执行迁移。")
+        columns = {column["name"] for column in inspector.get_columns(table.name)}
+        missing = [c.name for c in table.columns if c.name not in columns]
+        if missing:
+            if table is not behaviors or {"dataset_id", "user_id", "video_id", "period", "watch_time"} & set(missing):
+                raise ValueError(f"{table.name} 缺少必要字段，未执行迁移。")
+            fields.extend(missing)
+        present = {index["name"]: index for index in inspector.get_indexes(table.name)}
+        for index in sorted(table.indexes, key=lambda idx: idx.name):
+            actual = present.get(index.name)
+            if not actual:
+                indexes.append(index.name)
+            elif actual["column_names"] != list(index.columns.keys()) or bool(actual["unique"]) != index.unique:
+                raise ValueError(f"{index.name} 索引定义不符，未执行迁移。")
+    return dict(create_tables=missing_tables, add_behavior_columns=fields, create_indexes=indexes)
+
+
 def migrate_behavior_columns(engine):
     """Add nullable fields without rebuilding or deleting an existing table."""
     existing = {column["name"] for column in inspect(engine).get_columns(behaviors.name)}
@@ -141,9 +169,16 @@ def make_engine(url=None):
             # Connection-local upper bound. SQLite can ignore it on unsupported builds.
             connection.execute("PRAGMA mmap_size=268435456").close()
     mysql_json.configure(engine)
-    metadata.create_all(engine)
-    migrate_behavior_columns(engine)
     try:
+        plan = sqlite_schema_plan(engine) if engine.dialect.name == "sqlite" else None
+        metadata.create_all(engine)
+        migrate_behavior_columns(engine)
+        if plan and plan["create_indexes"]:
+            # SQLAlchemy create_all skips indexes on a table that already existed.
+            for table in metadata.sorted_tables:
+                for index in table.indexes:
+                    if index.name in plan["create_indexes"]:
+                        index.create(engine, checkfirst=True)
         validate_mysql_schema(engine)
     except Exception:
         engine.dispose()

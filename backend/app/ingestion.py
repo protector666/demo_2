@@ -1,5 +1,6 @@
 """Read-only, bounded imports. A tag-expanded row is not a new exposure."""
 import hashlib
+import json
 from pathlib import Path
 
 import numpy as np
@@ -12,7 +13,26 @@ from .import_contracts import ALIASES, RECIPE, epoch_seconds, identifiers, week_
 
 PROJECT = Path(__file__).resolve().parents[3]
 LOCAL_SOURCE = PROJECT / "数据集" / "Gemini_job" / "interaction_filtered.csv"
-CATEGORY_SOURCE = PROJECT / "数据集" / "Gemini_job" / "categories_cn_en.csv"
+
+
+def category_source_path(original, restored, catalog):
+    """Prefer the original layout. A portable fallback must match the reviewed dictionary."""
+    if original.exists() or not restored.is_file():
+        return original
+    try:
+        expected = json.loads(catalog.read_bytes())["inputs"]["categories"]["sha256"]
+        if hashlib.sha256(restored.read_bytes()).hexdigest() == expected:
+            return restored
+    except (OSError, ValueError, KeyError, TypeError):
+        pass
+    return original
+
+
+CATEGORY_SOURCE = category_source_path(
+    LOCAL_SOURCE.with_name("categories_cn_en.csv"),
+    Path(__file__).resolve().parents[1] / "data/categories_cn_en.csv",
+    Path(__file__).resolve().parents[2] / "docs/gemini-source-catalog.json",
+)
 
 
 def bool_column(series):

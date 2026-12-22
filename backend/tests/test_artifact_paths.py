@@ -122,3 +122,22 @@ def test_posix_staging_and_published_directory_remain_private(tmp_path):
     target = tmp_path / 'published'
     temporary.rename(target)
     assert stat.S_IMODE(target.stat().st_mode) == 0o700
+
+
+@pytest.mark.skipif(os.name != "nt", reason="Windows directory inheritance")
+def test_workspace_backup_and_restore_inherit_destination_rules(tmp_path, monkeypatch):
+    from scripts import workspace_backup
+
+    parent = tmp_path / "destination"
+    parent.mkdir()
+    archive, restored = parent / "archive", parent / "restored"
+    with workspace_backup.new_directory(tmp_path / "source", archive) as staging:
+        (staging / "data").mkdir()
+        (staging / "data" / "example").write_bytes(b"sample")
+    with workspace_backup.new_directory(archive, restored) as staging:
+        workspace_backup.copy_files(archive / "data", staging, ["example"])
+    for path in (archive, restored, restored / "example"):
+        acl = windows_acl(path, monkeypatch)
+        assert not acl["protected"]
+        assert acl["rules"] and all(rule["inherited"] for rule in acl["rules"])
+    assert (restored / "example").read_bytes() == b"sample"

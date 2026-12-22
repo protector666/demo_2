@@ -30,6 +30,30 @@ Add-Content -LiteralPath $excludeFile -Value (Get-Content -Encoding utf8 docs/gi
 
 - 本仓库已设置所有者指定的 Git 署名 protector 和邮箱。用 GitHub Desktop 查看历史时，在「File → Add Local Repository」选择已有的 `demo_2`，然后在 History 中打开「保存 PulseLens 1.31.0 接管快照与项目管理规范」。对外发布另行确认。
 
+## 配套备份与恢复
+
+以下用于标准 SQLite 目录。先停工作台、导入、训练和生成报表的进程。指定一个不存在的备份路径。备份包含行为数据与研究资料，应保存在受控位置。示例使用本机演练目录，正式备份另存异盘，清单摘要单独保存。
+
+```powershell
+$python = '.\.venv\Scripts\python.exe'
+$tool = 'scripts/workspace_backup.py'
+$bundle = '.runtime/backup-example-01'
+$receipt = & $python $tool create --data backend/data --output $bundle --category-file ../数据集/Gemini_job/categories_cn_en.csv
+if ($LASTEXITCODE) { throw "备份失败" }
+$digest = ($receipt | ConvertFrom-Json).sha256
+$digest
+& $python $tool verify --bundle $bundle --sha256 $digest
+if ($LASTEXITCODE) { throw "备份校验失败" }
+& $python $tool restore --bundle $bundle --sha256 $digest --output .runtime/recovery-example-01/backend/data
+if ($LASTEXITCODE) { throw "恢复失败" }
+```
+
+- 以后恢复时，`$digest` 使用当时单独保存的值。目标必须是全新路径。将 `--output` 指向新项目副本下尚不存在的 `backend/data`。先完成恢复，再在该副本运行迁移预检、安装、启动与三源验证。若有问题，停止副本并回到原工作目录。不要将文件覆盖到正在使用的目录。
+- 工具使用 SQLite 在线备份接口读取本地文件，采集 `versions`、`experiments`、`studies`、`report-receipts`（含分析报告）、`analysis`、`content-benchmarks`、`kuairand-benchmarks` 和 `kuairand-controls`。可选的 `--category-file` 加入与审计记录一致的清华分类字典。字典已在数据目录时自动包含。没有字典时可省略该参数，根分类功能将受限。恢复后优先使用原工作区字典，缺失时才读取有相同摘要的恢复字典。
+- 工具核对文件清单、SQLite 完整性、活动样本行数和数据库引用。清单还保存库外文件的原始修改时间，恢复时逐一还原。使用能保留这些时间精度的目标文件系统。Windows 新目录继承目标父目录权限，备份前核对父目录的访问范围。旧版本 9 条无回执记录按原表摘要识别。未保存模型的实验单独计数。无数据库索引的独立分析报告只能验证已采集的文件。采集之前已被移走的报告无法从数据库找回。
+- 若要运行完整的 Gemini 来源验收，还需从原件单独复制 `interaction_filtered.csv`、`categories_cn_en.csv` 和 `字段描述.xlsx` 到新项目同级的 `数据集/Gemini_job/`，保留修改时间并对照 [Gemini 审计记录](gemini-source-catalog.json)核验文件大小和摘要。仅带回分类字典可以使用根分类分析，不能据此确认三份外部原件仍在。
+- 不包含其他原始数据集、浏览器偏好、本机凭据、下载文件或自定义外置目录。使用外置根目录时，先在独立位置按标准布局汇集同一时点的文件。MySQL 另按[专用备份与恢复流程](mysql-guide.md)处理数据库，并同步保存库外产物。核验和适用范围见[第十三阶段](STAGE13.md)。
+
 ## 从备份恢复
 
 1. 打开工作区下的 `本地备份/PulseLens-接管-20261125/`。其中 `demo_2/` 和 `数据集/` 与工作目录保持相同相对位置，`SHA256SUMS.txt` 逐项记录副本文件摘要。恢复时先复制到新的空目录。保留原备份供回查。

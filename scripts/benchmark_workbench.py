@@ -74,8 +74,13 @@ def run(args):
     from app.main import create_app
     info = {"python": platform.python_version(), "os": platform.system(), "sqlite": sqlite3.sqlite_version,
             "cpu_count": os.cpu_count(), "datasets": {}, "scope": "TestClient, first request then warm, OS cache retained"}
+    endpoints = ["behaviors", "users", "overview"]
+    roots = {}
+    if getattr(args, "analysis", False):
+        endpoints.extend(["behavior-insights", "change-analysis"])
+        roots["PULSELENS_VERSION_ROOT"] = str(args.database.resolve().parent / "versions")
     with tempfile.TemporaryDirectory() as tmp, patch.dict(
-        os.environ, {"PULSELENS_REPORT_ROOT": str(Path(tmp) / "receipts")}
+        os.environ, {**roots, "PULSELENS_REPORT_ROOT": str(Path(tmp) / "receipts")}
     ):
         db = Path(tmp) / "measure.db"
         with closing(sqlite3.connect(args.database.resolve().as_uri() + "?mode=ro", uri=True)) as src, \
@@ -101,7 +106,7 @@ def run(args):
                     }
                     del response
                 else:
-                    for name in ("behaviors", "users", "overview"):
+                    for name in endpoints:
                         row[name] = measure(client, key, name, args.repeat)
                         print(key, name, row[name]["warm_median_ms"], flush=True)
             if not info["datasets"]:
@@ -114,7 +119,9 @@ if __name__ == "__main__":
     parser.add_argument("--database", type=Path, default=ROOT / "backend/data/pulselens.db")
     parser.add_argument("--repeat", type=int, default=3, choices=range(1, 101))
     parser.add_argument("--dataset")
-    parser.add_argument("--export", action="store_true", help="Measure full CSV separately, client buffers included")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--analysis", action="store_true", help="Include insights and comparisons using versions/ beside the database")
+    mode.add_argument("--export", action="store_true", help="Measure full CSV separately, client buffers included")
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
     if args.output.exists():

@@ -4,7 +4,9 @@
 
 **开发候选版 1.32.0-rc.1**　使用 `.\start.cmd` 启动。兼容入口 `.\start-workbench.cmd` 调用同一个启动器。七个页面、导入与报表的改动及验证范围见 [DEV-002 至 DEV-004](docs/DEV-002-004.md)。原版构建与 1.31.0 发布清单保留。
 
-[第三阶段 · 数据治理](docs/STAGE3.md) · [第四阶段 · 排序研究](docs/STAGE4.md) · [第五阶段 · 报表和稳定性](docs/STAGE5.md) · [第六阶段 · 本机验收](docs/STAGE6.md) · [第七阶段 · 推荐诊断](docs/STAGE7.md) · [第八阶段 · 性能验证](docs/STAGE8.md) · [第九阶段 · 跨页分析与群体](docs/STAGE9.md) · [第十阶段 · 桌面界面与交互](docs/STAGE10.md) · [第十一阶段 · 冷启动与长尾](docs/STAGE11.md) · [第十二阶段 · 变化分析与报告](docs/STAGE12.md) · [开发指南](docs/DEVELOPMENT.md) · [接口说明](docs/api-contract.md)
+[第三阶段 · 数据治理](docs/STAGE3.md) · [第四阶段 · 排序研究](docs/STAGE4.md) · [第五阶段 · 报表和稳定性](docs/STAGE5.md) · [第六阶段 · 本机验收](docs/STAGE6.md) · [第七阶段 · 推荐诊断](docs/STAGE7.md) · [第八阶段 · 性能验证](docs/STAGE8.md) · [第九阶段 · 跨页分析与群体](docs/STAGE9.md) · [第十阶段 · 桌面界面与交互](docs/STAGE10.md) · [第十一阶段 · 冷启动与长尾](docs/STAGE11.md) · [第十二阶段 · 变化分析与报告](docs/STAGE12.md) · [第十三阶段 · 工程治理与复核](docs/STAGE13.md) · [开发指南](docs/DEVELOPMENT.md) · [接口说明](docs/api-contract.md)
+
+在 Windows x64 的全新 CPython 3.14 环境，可用 `setup.cmd -Locked` 按校验过的依赖安装。[开发检查与锁定安装](docs/DEVELOPMENT.md#锁定安装与自动化检查) · [SQLite 配套备份与新目录恢复](docs/HANDOVER.md#配套备份与恢复)
 
 此前的研究结论和版本记录已按原文[归档至 1.31.0](docs/history/research-through-1.31.md)。
 
