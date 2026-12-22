@@ -1,4 +1,5 @@
 <script setup>
+import AnalysisReports from '../components/changes/AnalysisReports.vue'
 import ReportPreview from '../components/ReportPreview.vue'
 import ResearchTabs from '../components/research/ResearchTabs.vue'
 import CheckedEvidence from '../components/research/CheckedEvidence.vue'
@@ -13,7 +14,7 @@ import KuairandReport from '../components/KuairandReport.vue'
 import { KUAIRAND_DATASET } from '../quality'
 const {data,loading,error,reload}=useQuery('/reports',()=>({dataset_id:state.dataset}),false)
 const section=defineModel('section',{type:String,required:true})
-const sections=[['export','数据导出'],['evidence','研究凭证'],['history','导出记录']]
+const sections=[['export','数据导出'],['analysis','分析报告'],['evidence','研究凭证'],['history','导出记录']]
 const format=ref('xlsx')
 const kind=defineModel('kind',{type:String,required:true})
 const types=[{kind:'overview',title:'行为分析报告',description:'导出当前核心指标，附数据来源、筛选条件和计算口径。',icon:FileChartColumn,color:'purple'},{kind:'behaviors',title:'行为日志明细',description:'搜索用户、视频或标题，选择排序和导出字段。',icon:Table2,color:'teal'},{kind:'experiments',title:'推荐实验报告',description:'含当前与历史实验、协议指纹和置信区间。日期筛选不适用。',icon:FlaskConical,color:'blue'}]
@@ -38,7 +39,8 @@ function choose(type){
 </script>
 <template>
  <ResearchTabs v-model="section" :items="sections" label="报表分区" @update:model-value="restored=null"/>
- <template v-if="section==='evidence'">
+ <AnalysisReports v-if="section==='analysis'" :key="state.dataset"/>
+ <template v-else-if="section==='evidence'">
    <KuairandReport v-if="state.dataset===KUAIRAND_DATASET"/>
    <CheckedEvidence v-else/>
    <RobustnessStudy v-if="state.dataset==='shortvideo'"/>

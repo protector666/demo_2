@@ -11,6 +11,15 @@
 - 清华与 VK 上传使用 `POST /api/import/inspect` 检查表头，再向 `POST /api/import/drafts` 提交 multipart 表单 `file`、`dataset_id`、`limit`、`mapping` 和 `policy=isolate|strict`。`GET /api/import/drafts/{token}` 读取进度，追加 `/issues.csv` 下载隔离明细。对草稿执行 `POST /api/import/drafts/{token}/publish` 或 `POST /api/import/drafts/{token}/cancel`。`GET /api/datasets/{dataset_id}/versions` 列出版本，`POST /api/datasets/{dataset_id}/versions/{version}/restore` 激活对应快照。
 - 草稿状态附带 `elapsed_ms` 和 `server_rss_mib`。预览耗时从服务接收草稿开始，完成或失败后冻结。读取、校验、合并、来源指纹分别标记为 `reading`、`checking`、`merging`、`fingerprint`。确认后重新计时，`stage=publishing` 的 `phase` 依次为 `prepare`、`snapshot`、`activate`，此时取消返回 409。成功响应的 `publication` 保存本次写入耗时和结束时的内存读数。上述内存是整个服务进程的当前驻留内存（MiB），不可用时为 `null`。`processed/total` 仅反映当前阶段的行数，`total=0` 时不计算百分比。
 
+## 变化分析与分析报告
+
+与行为洞察共用分析筛选和区间边界。详见[第十二阶段](STAGE12.md)。这些接口读取当前日志，先核对注册版本的快照文件。快照不可验证、版本改变或结果指纹冲突返回 409。数据源不支持的维度、非法范围或群体规则返回 422 或相应版本冲突。
+
+- `GET /api/change-analysis` 在公共筛选之外接受 `metric=completion_rate|effective_rate|like_rate|views|avg_watch_time`、`group_by=duration|category|exposure_policy`、`comparison=auto|halves|previous` 和可选 `expected_version`。每组枚举的第一项是默认值。返回 `source`、`filters`、`rules`、`rows`、`mode`、`windows`、`delta`、`groups`、`trend` 和结果 `fingerprint`。比率为原值。无分母时值为 null，缺期不补零。播放量直接取分子，分母表示可用样本量。
+- `GET /api/change-analysis/details` 附加 `expected` 结果指纹、`side=before|after` 和可选的 `group` 分组标签。单期用 `side=period` 和 `period`。返回全匹配范围的 `total` 及从第 1 页开始、每页 20 条的 `items`。行内 `score=null` 表示不入分母。
+- `POST /api/analysis-reports` 以分析参数查询，JSON 请求体为 `{"title":"区间对照","template":"brief","expected":"<结果指纹>"}`，另可选 `audit` 详表。服务端复算并校验成功返回 201，包含报告编号、标题、模板、UTC 保存时间和完整聚合结果。无观测时拒绝保存。
+- `GET /api/analysis-reports`、`GET /api/analysis-reports/{key}` 和 `GET /api/analysis-reports/{key}/verify` 均须指定 `dataset_id`，分别用于查看本源目录、读取通过完整性校验的存档、按原条件逐项复算。目录以 `damaged` 统计不可读记录。复算的 `checks` 对来源、快照、筛选、区间指标、分组与趋势分别返回 true、false 或 null（未核对），`reason` 说明受阻原因。版本不一致时保留存档。导出由浏览器完成，不写通用报表回执。
+
 ## 用户群体
 
 分析与普通报表查询可选 `cohort`，传 URL 编码的 JSON 字符串，上限 2,048 字符。省略时沿用原范围。下例中的 `version` 须替换为对应来源的实际版本。

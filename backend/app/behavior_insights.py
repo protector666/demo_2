@@ -55,10 +55,7 @@ def retention(current, first, gaps):
     return result
 
 
-def comparison(frame, start, end, mode, weekly, threshold):
-    def label(tick):
-        return f"week_{tick:02d}" if weekly else date.fromordinal(tick).isoformat()
-
+def comparison_bounds(start, end, mode, weekly):
     width = end - start + 1
     if mode == "halves":
         width //= 2
@@ -69,11 +66,22 @@ def comparison(frame, start, end, mode, weekly, threshold):
         left = start - width
         if left < (0 if weekly else 1):
             return None
+    return [(left, left + width - 1), (end - width + 1, end)]
+
+
+def period_label(tick, weekly):
+    return f"week_{tick:02d}" if weekly else date.fromordinal(tick).isoformat()
+
+
+def comparison(frame, start, end, mode, weekly, threshold):
+    bounds = comparison_bounds(start, end, mode, weekly)
+    if not bounds:
+        return None
     result = []
-    for begin in [left, end - width + 1]:
-        stop = begin + width - 1
+    for begin, stop in bounds:
+        width = stop - begin + 1
         part = frame[frame.tick.between(begin, stop)]
-        result.append({"start": label(begin), "end": label(stop), "periods": int(part.tick.nunique()),
+        result.append({"start": period_label(begin, weekly), "end": period_label(stop, weekly), "periods": int(part.tick.nunique()),
                        "length": width, "completion_base": int(part.watch_ratio.notna().sum()),
                        **analytics.metrics(part, threshold)})
     return result

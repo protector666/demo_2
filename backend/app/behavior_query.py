@@ -85,6 +85,11 @@ def summary(engine, stmt, projection):
         columns.extend([c.category, c.period, *(c[key] for key in actions if key != "liked")])
         if projection == "overview" and "exposure_policy" in stmt.selected_columns:
             columns.append(stmt.selected_columns.exposure_policy)
+    elif projection == "changes":
+        columns.extend([c.id, c.video_id, c.period, c.duration, c.category])
+        if "exposure_policy" in stmt.selected_columns:
+            columns.append(stmt.selected_columns.exposure_policy)
+        stmt = stmt.order_by(None).order_by(c.id)
     elif projection == "users":
         columns.append(c.category)
     elif projection == "bias":

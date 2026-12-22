@@ -1,0 +1,29 @@
+.analysis-paper {
+  box-sizing:border-box;max-width:980px;margin:0 auto;padding:clamp(20px,3.3vw,60px);
+  color:var(--text,#182d46);background:var(--surface,#fff);overflow-wrap:anywhere;
+  font:14px/1.65 "Segoe UI Variable","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums
+}
+.analysis-paper header,.analysis-paper .paper-delta{display:flex;align-items:baseline;flex-wrap:wrap;gap:10px 22px}
+.analysis-paper header{justify-content:space-between;border-bottom:2px solid var(--accent,#335de3);padding-bottom:13px;font-size:13px}
+.analysis-paper header strong,.analysis-paper .paper-delta strong{color:var(--accent,#335de3)}
+.analysis-paper h2{font-size:25px;line-height:1.4;margin:22px 0 6px;letter-spacing:0;font-weight:680}
+.analysis-paper h3{font-size:17px;font-weight:650;margin:24px 0 6px}
+.analysis-paper .paper-delta{margin-top:20px;border-left:3px solid var(--chart-2,#009183);padding-left:14px}
+.analysis-paper .paper-delta strong{font-size:25px;font-weight:650}
+.analysis-paper .paper-delta span:last-child{font-size:13px}
+.analysis-paper p,.analysis-paper footer,.analysis-paper small{color:var(--muted,#51647c);font-size:13px;line-height:1.75}
+.analysis-paper p{margin:5px 0 12px}
+.analysis-paper .table-scroll{overflow:auto}
+.analysis-paper table{width:100%;border-collapse:collapse}
+.analysis-paper table tr>*{padding:9px 12px;text-align:right;border-bottom:1px solid var(--border,#dce4ed);font-size:13px;white-space:nowrap}
+.analysis-paper table th{color:inherit;background:var(--subtle,#f4f7fb);font-weight:600}
+.analysis-paper table tr>:first-child{text-align:left;white-space:normal}
+.analysis-paper footer{margin-top:15px;border-top:1px solid var(--border,#dce4ed);padding-top:12px}
+.analysis-paper footer span,.analysis-paper small{display:block;font-size:12px}
+@media print{
+  .analysis-paper{padding:0}
+  .analysis-paper .table-scroll{overflow:visible}
+  .analysis-paper table tr>*{white-space:normal;padding:5px;font-size:11px}
+  .analysis-paper tr{break-inside:avoid}
+  .analysis-paper h3{break-after:avoid}
+}

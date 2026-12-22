@@ -7,6 +7,7 @@ export const defaultFilters = Object.freeze({
   start:'', end:'', week:'', category:'', exposurePolicy:'', threshold:0.9, cohort:'',
 })
 export const defaultView = Object.freeze({
+  behaviorTab:'logs', changeMetric:'completion_rate', changeGroup:'duration', changeMode:'auto',
   query:'', pageNumber:1, orderBy:'time', direction:'desc', profile:'', reportTab:'', reportKind:'overview',
 })
 
@@ -57,8 +58,15 @@ export function readWorkspaceRoute(hash) {
   }
   if (page === 'users' && field('user')) route.profile = field('user')
   if (page === 'reports') {
-    if (['history','export','evidence'].includes(field('tab'))) route.reportTab = field('tab')
+    if (['history','export','evidence','analysis'].includes(field('tab'))) route.reportTab = field('tab')
     if (['experiments','behaviors'].includes(field('kind'))) route.reportKind = field('kind')
+  }
+  if (page === 'behaviors' && ['changes','insights'].includes(field('tab'))) route.behaviorTab = field('tab')
+  if (route.behaviorTab === 'changes' || route.reportTab === 'analysis') {
+    if (['effective_rate','like_rate','views','avg_watch_time'].includes(field('metric'))) route.changeMetric = field('metric')
+    const group = field('group')
+    if ((group === 'category' && dataset !== 'vk_lsvd') || (group === 'exposure_policy' && dataset === KUAIRAND_DATASET)) route.changeGroup = group
+    if (['previous','halves'].includes(field('compare'))) route.changeMode = field('compare')
   }
   return route
 }
@@ -91,6 +99,12 @@ export function workspaceHref(page, dataset, scope = {}) {
   if (page === 'reports') {
     put('tab',scope.reportTab)
     if (scope.reportKind !== 'overview') put('kind',scope.reportKind)
+  }
+  if (page === 'behaviors' && scope.behaviorTab !== 'logs') put('tab',scope.behaviorTab)
+  if ((page === 'behaviors' && scope.behaviorTab === 'changes') || (page === 'reports' && scope.reportTab === 'analysis')) {
+    if (scope.changeMetric !== defaultView.changeMetric) put('metric', scope.changeMetric)
+    if (scope.changeGroup !== defaultView.changeGroup) put('group', scope.changeGroup)
+    if (scope.changeMode !== defaultView.changeMode) put('compare', scope.changeMode)
   }
   return '#' + page + (search.size ? '?' + search : '')
 }

@@ -16,6 +16,7 @@ from sqlalchemy import select
 from . import analysis_routes, dataset_routes, experiment_jobs, experiment_routes, import_routes, storage
 from .analysis_scope import load, params
 from .export_control import ExportControl
+from .change_routes import router as change_router
 from .exploration_routes import ExplorationReader, router as exploration_router
 from .ranking_diagnostics import SnapshotReader
 from .report_routes import register_routes as register_report_routes
@@ -100,6 +101,7 @@ def create_app(database_url=None):
     application.include_router(analysis_routes.router)
     application.include_router(experiment_routes.router)
     application.include_router(exploration_router)
+    application.include_router(change_router)
     register_report_routes(application)
 
     from .research_index import router as research_index

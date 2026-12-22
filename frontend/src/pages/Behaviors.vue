@@ -1,4 +1,5 @@
 <script setup>
+import ChangeExplorer from '../components/changes/ChangeExplorer.vue'
 import BehaviorInsights from '../components/BehaviorInsights.vue'
 import ResearchTabs from '../components/research/ResearchTabs.vue'
 import { useDialogFocus } from "../components/dialog"
@@ -30,12 +31,13 @@ function known(row, feedback) {
   return !!selectedDataset.value?.capabilities?.[feedback.capability] && row[feedback.key]!=null && row.known_fields?.[feedback.key]!==false
 }
 
-const section = ref("logs")
+const section = toRef(state,'behaviorTab')
 const pending = computed(() => loading.value || q.value !== query.value || !data.value || !!error.value)
 </script>
 <template>
- <ResearchTabs v-model="section" :items="[['logs','行为日志'],['insights','行为洞察']]" label="行为探索分区"/>
+ <ResearchTabs v-model="section" :items="[['logs','行为日志'],['insights','行为洞察'],['changes','变化分析']]" label="行为探索分区"/>
  <BehaviorInsights v-if="section==='insights'"/>
+ <ChangeExplorer v-else-if="section==='changes'"/>
  <template v-else>
  <section class="panel"><div class="panel-heading table-heading"><div><h2>行为日志</h2><p>{{pending ? "按用户 ID、视频 ID 或标题搜索" : "共 " + number(data.total) + " 条匹配记录，导出包含全部匹配页"}}</p></div><div class="actions"><label class="search-input"><Search :size="16"/><input v-model="q" type="search" maxlength="150" placeholder="搜索用户、视频或标题" aria-label="搜索行为日志"/></label><button v-for="fmt in ['csv','xlsx']" :key="fmt" class="btn" :disabled="pending||state.exporting||!data?.total||!selectedDataset?.version" @click="download('behaviors',fmt,query,scope())"><Download :size="15"/>{{fmt.toUpperCase()}}</button></div></div>
  <div class="list-controls">
