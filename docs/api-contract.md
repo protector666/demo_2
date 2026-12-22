@@ -52,12 +52,21 @@
 - 成功时 `available=true`，返回 `source`、`fingerprint`、`rules`、`starts` 及 `windows`。每窗 `cells` 按反馈规模和种子区分，`models` 包含五种策略的指标、分组、榜单摘要与相对热门基线的配对差值。比率与区间为原值，展示为百分点时乘 100。缺少分母返回 `null`。
 - 样本不适用时返回 `available=false` 和原因。版本冲突或快照校验失败返回 409，其他数据源参数返回 422。每次请求核对快照字节，进程内复用同版本结果。导出仅在浏览器保存聚合 JSON，无单用户 ID 或数据库写入。
 
+### 策略矩阵
+
+`POST /api/experiments/matrix` 只读，接受 `expected_version`、非负整数 `seed` 和按基准在前排列的 `experiment_ids`（1 至 64 个不同编号）。沿用诊断的版本与凭证检查，并要求种子相同。拒绝混入其他来源、协议、目录、K、留出用户或目标时间不同的榜单。不存在返回 404，凭证或版本失配返回 409，跨组或重复编号返回 422。
+
+- 响应保留版本、协议、快照、候选目录与用户目标时间指纹，以及人数、目标数、目录规模、种子和 K。`rows` 按请求顺序返回复算指标，`paired` 是相对第一行的三项准确性差值与按人配对的区间。单位为比例，差值显示时乘 100 为百分点。
+- `known_users` 是该模型有至少两个已知分类位置的人数，`diversity_users` 取各行的交集。交集为空时 `diversity` 为 null。`seconds` 只读凭证中有效的正耗时，`same_environment` 仅核对平台、Python 与依赖记录。
+- 浏览器按选中的目标求非支配集合，导出 `pulselens-matrix-v1`，包括全组结果、A/B、目标方向、支配来源与实验摘要。可用[第十五阶段的复算命令](STAGE15.md#导出与复算)核对。
+
 ### 推荐效果诊断
 
 `POST /api/experiments/diagnostics` 是只读分析。提供 `expected_version` 和按基准、对比排序的 `experiment_ids`，接受 1 至 2 个不同实验。仅限当前 ShortVideo 版本的同快照、同协议、同 K 测试榜单。每次核验快照、实验文件、模型摘要与保存记录，按原评估器复算用户、目标时间、命中与指标。生产训练与数据写入路径不参与读取。
 
 - 省略 `focus` 时返回 `counts`、`catalog`、`overall`、`groups`。各群体按 `activity`、`history`、`interest` 分开，`index` 从 0 开始，`paired` 表示第二项减第一项。区间与差值均为比例，页面乘 100 显示百分点。样本不足 30 人或差值恒定时区间为 null。空组保留人数和空指标。
 - 传入 `focus` 对象可获得逐人案例。`axis` 和 `group` 成对提供。`q` 是用户编号子串，`page` 从 1 起。`outcome` 支持 `all`、`hit`（至少一组命中）、`miss`（均未命中）、`different`（仅一组命中，要求两项）。按用户编号排序，返回 `total`、`page` 和 `item`，无匹配项时 `item` 为 null。榜单名次从 1 起。
+- 概览新增 `failures`。按人区分训练门槛、全在目录外、目录内均已看过、可用候选不足 K。按目标区分容量下界和排序缺口。两项实验另含 `changes` 的人数与贡献，以及 `targets` 的共同命中、新增、丢失和均未命中。案例新增 `focus.metric=ndcg|recall|precision`，默认 ndcg。`outcome=gain|loss|tie` 按 B 减 A 的符号筛选，`gap_a|gap_b` 按对应模型的排序缺口大于零筛选。除 gap_a 外，新增筛选均要求两项实验。
 - 两种响应均保留版本、协议指纹、实验编号和 K。记录不存在返回 404，版本变化、凭证缺失或复算失败返回 409，选择冲突或条件非法返回 422。详细口径参见[第七阶段](STAGE7.md)。
 
 ## 通用报表

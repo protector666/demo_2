@@ -1,6 +1,6 @@
 # PulseLens 项目现状
 
-**2026-12-22 开发进度**　[第十四阶段](STAGE14.md)已在本地 `feature/stage14-analysis-integrity` 完成，38 项中完成 37 项。第十三阶段已同步至 [GitHub 功能分支](https://github.com/protector666/demo_2/tree/feature/stage13-recovery-validation)，远端 `main` 保持不变。开发版本为 `1.32.0-rc.1`，保留 `1.31.0` 正式清单。QA-001 异机安装、移动端与答辩暂缓。
+**2026-12-22 开发进度**　[第十五阶段](STAGE15.md)已在本地 `feature/stage15-model-decisions` 实施，42 项中完成 41 项。第十四阶段 `2802065` 和第十五阶段实现 `dd43c96` 均保留在本地。第十三阶段已同步至 [GitHub 功能分支](https://github.com/protector666/demo_2/tree/feature/stage13-recovery-validation)，远端 `main` 保持不变。开发版本为 `1.32.0-rc.1`，保留 `1.31.0` 正式清单。QA-001 异机安装、移动端与答辩暂缓。
 
 ## 开发进度
 
