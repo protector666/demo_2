@@ -22,7 +22,7 @@ const defaultTitle = computed(()=>metrics[state.changeMetric]+'变化分析')
 const report = computed(()=>key.value ? data.value : {
   analysis:data.value, template:template.value, title:title.value.trim()||defaultTitle.value,
 })
-const labels = {source:'数据来源',snapshot:'快照',filters:'筛选',windows:'区间指标',groups:'分组贡献',trend:'逐期波动'}
+const labels = {source:'数据来源',snapshot:'快照',filters:'筛选',windows:'区间指标',groups:'分组贡献',trend:'逐期波动',diagnostics:'分解与同用户对比'}
 watch(loading,()=>{verification.value=null})
 
 async function save() {
@@ -100,7 +100,7 @@ function download(format) {
       </div>
       <div class="report-tools verification" v-if="verification" role="status">
         <strong v-if="verification.reason">{{ verification.reason }}</strong>
-        <span v-for="(name,id) in labels" :key="id" :class="{matched:verification.checks[id]}">
+        <span v-for="(name,id) in labels" :key="id" v-show="id in verification.checks" :class="{matched:verification.checks[id]}">
           {{ name }} · {{ verification.checks[id]===null?'未核对':verification.checks[id]?'一致':'有差异' }}
         </span>
       </div>

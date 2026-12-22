@@ -21,7 +21,7 @@ def ordinals(frame, weekly):
 
 
 def interactions(frame):
-    known = {key: analytics.known_mask(frame, key).astype(bool) & frame[key].notna() for key in ACTIONS}
+    known = {key: analytics.known_mask(frame, key) for key in ACTIONS}
     yes = {key: mask & frame[key].eq(True) for key, mask in known.items()}
     singles = [{"name": name, **ratio(yes[key].sum(), known[key].sum())} for key, name in ACTIONS.items()]
     pairs = []

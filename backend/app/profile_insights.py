@@ -99,7 +99,7 @@ def describe(dataset, frame, uid, threshold):
     hours = activity(group, dataset["capabilities"].get("precise_time"))
     feedback = []
     for key, label in ACTIONS.items():
-        known = analytics.known_mask(group, key) & group[key].notna()
+        known = analytics.known_mask(group, key)
         if known.any():
             feedback.append({"name": label, **ratio(group.loc[known, key].sum(), known.sum())})
     return {"dataset_id": dataset["id"], "version": dataset["version"], "user_id": uid,

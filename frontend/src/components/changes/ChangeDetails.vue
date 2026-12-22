@@ -29,7 +29,7 @@ const {data,loading,error,reload} = useQuery('/change-analysis/details',()=>({
           <strong>{{ value(data.total.value,analysis.metric) }}</strong>
           <span>{{ fraction(data.total,analysis.metric) }}<template v-if="data.total.small"> · 样本不足</template></span>
         </div>
-        <p>{{ formula(analysis) }}。按全部匹配日志复算。计入列是该行对分子的贡献，“—” 表示分子和分母均不计入。</p>
+        <p>{{ formula(analysis) }}。{{ selection.params.paired?'仅计两期共同用户的有效记录。':'按全部匹配日志复算。' }}计入列是该行对分子的贡献，“—” 表示分子和分母均不计入。</p>
         <Pagination :total="data.total.rows" v-model:page="page" :size="data.size"/>
         <div class="table-scroll" tabindex="0" aria-label="复算明细，可横向滚动">
           <table>

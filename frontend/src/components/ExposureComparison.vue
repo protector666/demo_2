@@ -1,5 +1,5 @@
 <script setup>
-import { computed } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { CalendarRange } from 'lucide-vue-next'
 import { number, percent } from '../api'
 import { EXPOSURE_LABELS, exposureLabel, periodAxisLabel } from '../quality'
@@ -8,6 +8,7 @@ import Chart from './Chart.vue'
 const props = defineProps({
   rows: { type:Array, required:true },
   daily: { type:Array, required:true },
+  aligned: { type:Object, default:null },
   sharedWindow: { type:Object, default:null },
   threshold: { type:Number, required:true },
 })
@@ -23,10 +24,19 @@ const appearance = {
   standard:{color:'#6860ef',symbol:'circle',line:'solid'},
   random:{color:'#e4a545',symbol:'diamond',line:'dashed'},
 }
+const alignedOnly = ref(false)
+watch(()=>props.aligned,()=>{alignedOnly.value=false})
+const common = computed(()=>new Set(props.aligned?.periods))
+const comparison = computed(()=>alignedOnly.value ? props.aligned.rows : props.rows)
+const visibleDays = computed(()=>alignedOnly.value
+  ? props.daily.filter(row=>row.period>=props.sharedWindow.start && row.period<=props.sharedWindow.end)
+      .map(row=>common.value.has(row.period) ? row : {...row,views:0,excluded:true})
+  : props.daily)
 const byPolicy = computed(() => Object.fromEntries(
-  policies.map(policy => [policy, props.daily.filter(row => row.exposure_policy===policy)])
+  policies.map(policy => [policy, visibleDays.value.filter(row => row.exposure_policy===policy)])
 ))
-const canAlign = computed(() => props.sharedWindow && props.rows.some(
+const canAlign = computed(() => props.sharedWindow && props.aligned?.excluded.length &&
+  !props.aligned.excluded.some(day=>day>props.sharedWindow.start && day<props.sharedWindow.end) && props.rows.some(
   row => row.start!==props.sharedWindow.start || row.end!==props.sharedWindow.end
 ))
 
@@ -41,6 +51,7 @@ function tooltip(params) {
   const field = metrics[metric.value]
   const rows = policies.map(policy => {
     const row = byPolicy.value[policy][index]
+    if (row.excluded) return EXPOSURE_LABELS[policy] + '  已排除'
     const value = row.views ? row[metric.value] : null
     const amount = field.rate ? percent(value) : number(value)
     const suffix = metric.value==='avg_watch_time' && value!=null ? ' s' : ''
@@ -83,9 +94,14 @@ const chartOption = computed(() => {
         <p v-if="sharedWindow">两组均有记录的日期共 {{ number(sharedWindow.shared_days) }} 天，范围为 {{ dateRange(sharedWindow) }}。</p>
         <p v-else>当前筛选范围内没有两组均有记录的日期。</p>
       </div>
-      <button v-if="canAlign" type="button" class="btn" @click="emit('align',sharedWindow)">
-        <CalendarRange :size="15"/>对齐到共同日期
+      <button v-if="aligned?.excluded.length" type="button" class="btn" :aria-pressed="alignedOnly" @click="alignedOnly=!alignedOnly">
+        <CalendarRange :size="15"/>{{ alignedOnly?'恢复全部日期':'对齐到共同日期' }}
       </button>
+    </div>
+    <div v-if="alignedOnly" class="alignment-note" role="status">
+      <span>仅本图表按 {{ common.size }} 个共同日统计。排除 {{ aligned.excluded.length }} 个单侧日期，其他页面筛选不变。</span>
+      <button v-if="canAlign" type="button" class="btn" @click="emit('align',sharedWindow)">将此日期范围应用到全局</button>
+      <details><summary>查看排除日期</summary>{{ aligned.excluded.join('、') }}</details>
     </div>
     <div class="table-scroll">
       <table>
@@ -93,7 +109,7 @@ const chartOption = computed(() => {
           <tr><th scope="col">曝光方式</th><th scope="col">观察日期 (UTC+8)</th><th scope="col" class="numeric">记录数</th><th scope="col" class="numeric">平均观看</th><th scope="col" class="numeric">近似完播率</th><th scope="col" class="numeric">点赞率</th></tr>
         </thead>
         <tbody>
-          <tr v-for="row in rows" :key="row.exposure_policy">
+          <tr v-for="row in comparison" :key="row.exposure_policy">
             <th scope="row">{{ exposureLabel(row) }}</th>
             <td class="date-text">{{ dateRange(row) }}</td>
             <td class="numeric">{{ number(row.views) }}</td>
@@ -122,6 +138,8 @@ const chartOption = computed(() => {
 </template>
 
 <style scoped>
+.alignment-note {display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 var(--panel-pad) 14px;padding:12px 16px;border-left:3px solid var(--accent);background:color-mix(in srgb,var(--accent) 7%,transparent);font-size:13px;line-height:1.7}
+.alignment-note summary {cursor:pointer;color:var(--accent)}
 .exposure-comparison {margin-bottom:20px}
 .exposure-comparison tbody th {color:var(--text);font-weight:600}
 .exposure-trend-heading {align-items:center}

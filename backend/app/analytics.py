@@ -21,7 +21,11 @@ def finite(value):
 
 
 def known_mask(frame, field):
-    return frame.known_fields.map(lambda value: bool(value.get(field))) if "known_fields" in frame else frame[field].notna()
+    present = frame[field].notna()
+    if "known_fields" not in frame:
+        return present
+    marked = frame.known_fields.map(lambda value: isinstance(value, dict) and bool(value.get(field)))
+    return present & marked.astype(bool)
 
 
 def completion_rate(frame, threshold):
@@ -33,10 +37,10 @@ def metrics(frame, threshold=0.9):
     n = len(frame)
     known_likes = frame.loc[known_mask(frame, "liked"), "liked"]
     return {"views": n, "users": int(frame.user_id.nunique()),
-        "effective_rate": float(frame.watch_time.gt(3).mean()) if n else None,
+        "effective_rate": int(frame.watch_time.gt(3).sum()) / n if n else None,
         "completion_rate": completion_rate(frame, threshold),
         "like_rate": float(known_likes.mean()) if len(known_likes) else None,
-        "avg_watch_time": float(frame.watch_time.mean()) if n else None}
+        "avg_watch_time": finite(frame.watch_time.mean())}
 
 
 def aggregate(frame, column, threshold=0.9):
@@ -63,6 +67,17 @@ def exposure_comparison(frame, threshold):
     return rows
 
 
+def shared_exposures(frame, threshold):
+    # Bounds alone include one-sided observations in the middle of a window.
+    observed = [set(frame.loc[frame.exposure_policy.eq(p), "period"]) for p in EXPOSURE_POLICIES]
+    periods = sorted(set.intersection(*observed))
+    if not periods:
+        return None
+    aligned = frame.loc[frame.period.isin(periods)]
+    return dict(periods=periods, excluded=sorted(set.union(*observed) - set(periods)),
+                rows=exposure_comparison(aligned, threshold))
+
+
 def daily_exposure_comparison(frame, threshold):
     if frame.empty:
         return [], None
@@ -85,7 +100,7 @@ def overview(frame, dataset, threshold=0.9, start=None, end=None, categories=Non
         ("users", "活跃用户", "人", "当前筛选中的匿名用户去重数。", m["users"], None),
         ("effective_rate", "有效观看率", "%", "观看时长严格超过 3 秒的事件占比。", int(frame.watch_time.gt(3).sum()), len(frame)),
         ("completion_rate", "近似完播率", "%", f"观看比例达到 {threshold:.0%} 的事件占比；仅计可计算比例的记录，允许重播。", int(frame.watch_ratio.ge(threshold).sum()), int(frame.watch_ratio.notna().sum())),
-        ("avg_watch_time", "平均观看时长", "秒", "保留超过视频时长的重播，不截断原始观看时间。", float(frame.watch_time.sum()), len(frame)),
+        ("avg_watch_time", "平均观看时长", "秒", "保留超过视频时长的重播，不截断原始观看时间。", float(frame.watch_time.sum()), int(frame.watch_time.notna().sum())),
         ("like_rate", "点赞率", "%", "点赞事件数 / 点赞标记已知事件数；未知标记不作否定。", int(frame.loc[known_mask(frame, "liked"), "liked"].sum()), int(known_mask(frame, "liked").sum())),
     ]
     kpis = [{"key": key, "label": label, "value": m[key], "unit": unit,

@@ -4,6 +4,7 @@ from statistics import median
 import pandas as pd
 
 from . import analytics, evaluation
+from .change_diagnostics import diagnostics
 from .behavior_insights import comparison_bounds, ordinals, period_label
 
 RULES = dict(schema=1, min_sample=30, history=7, min_history=3, mad_factor=3 * 1.4826,
@@ -17,11 +18,11 @@ def prepare(frame, weekly, metric, dimension, threshold):
     frame["score"] = 1
     if metric == "completion_rate":
         frame["eligible"] = frame.watch_ratio.notna()
-        frame["score"] = frame.watch_ratio.ge(threshold).astype(int)
+        frame["score"] = frame.watch_ratio.ge(threshold).fillna(False).astype(int)
     elif metric == "effective_rate":
-        frame["score"] = frame.watch_time.gt(3).astype(int)
+        frame["score"] = frame.watch_time.gt(3).fillna(False).astype(int)
     elif metric == "like_rate":
-        frame["eligible"] = analytics.known_mask(frame, "liked").astype(bool) & frame.liked.notna()
+        frame["eligible"] = analytics.known_mask(frame, "liked")
         frame["score"] = (frame.eligible & frame.liked.eq(True)).astype(int)
     elif metric == "avg_watch_time":
         frame["eligible"] = frame.watch_time.notna()
@@ -101,7 +102,7 @@ def analyze(frame, source, filters, metric, group_by, comparison):
     result = dict(source=source, filters={k: str(v) if v and k in ("start", "end") else v
                                           for k, v in filters.items()},
                   metric=metric, group_by=group_by, comparison=comparison, rules=RULES,
-                  rows=0, windows=[], groups=[], trend=[], delta=None, mode=None)
+                  diagnostics=None, rows=0, windows=[], groups=[], trend=[], delta=None, mode=None)
     if not frame.empty:
         if filters["week"] is not None:
             start = end = filters["week"]
@@ -125,4 +126,5 @@ def analyze(frame, source, filters, metric, group_by, comparison):
             if windows and all(w["denominator"] for w in windows):
                 result.update(delta=windows[1]["value"] - windows[0]["value"],
                               groups=contributions(parts, windows, metric))
+                result["diagnostics"] = diagnostics(parts, result)
     return dict(result, fingerprint=evaluation.digest(result)), frame

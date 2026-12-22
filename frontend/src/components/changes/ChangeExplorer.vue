@@ -7,6 +7,7 @@ import { useDialogFocus } from '../dialog'
 import DataState from '../DataState.vue'
 import ChangeFilters from './ChangeFilters.vue'
 import ChangeDetails from './ChangeDetails.vue'
+import DiagnosticsPanel from './DiagnosticsPanel.vue'
 import TrendPlot from './TrendPlot.vue'
 import { anomalyRule, dimensions, formula, fraction, metrics, modes, range, status, value, warning } from './format'
 import { settings, switchPage } from './scope'
@@ -19,6 +20,9 @@ const groups = computed(()=>expanded.value ? data.value.groups : data.value.grou
 const sides = ['before','after']
 function drill(i,group) {
   selection.value = {title:[group,range(data.value.windows[i])].filter(Boolean).join(' · '), params:{side:sides[i],group}}
+}
+function pairedDrill(i) {
+  selection.value = {title:'共同有效用户 · '+range(data.value.windows[i]),params:{side:sides[i],paired:true}}
 }
 function period(point) {
   selection.value = {title:point.period+' · '+status(point),params:{side:'period',period:point.period}}
@@ -65,6 +69,7 @@ watch(loading,()=>{selection.value=null;expanded.value=false})
   </section>
 
   <template v-if="!loading&&!error&&data?.rows">
+    <DiagnosticsPanel v-if="data.diagnostics" :data="data" @paired="pairedDrill"/>
     <section v-if="groups.length" class="panel change-view">
       <div class="panel-heading">
         <div><h2>分组贡献 · {{ dimensions[data.group_by] }}</h2>
@@ -75,7 +80,7 @@ watch(loading,()=>{selection.value=null;expanded.value=false})
         <table class="mass">
           <thead><tr><th>{{ dimensions[data.group_by] }}</th><th>基准期</th><th>对比期</th><th><div class="axis-label"><span>负贡献</span><span>0</span><span>正贡献</span></div></th><th>变化贡献</th></tr></thead>
           <tbody>
-            <tr v-for="row in groups" :key="row.label">
+            <tr v-for="(row,index) in groups" :key="row.label">
               <td><strong>{{ row.label }}</strong>
                 <small class="notice" v-if="row.before.small||row.after.small">{{ !row.before.rows||!row.after.rows?'仅一期有记录':'样本不足' }}</small>
               </td>
@@ -87,7 +92,15 @@ watch(loading,()=>{selection.value=null;expanded.value=false})
                 </button>
               </td>
               <td><div class="balance"><i :class="{negative:row.contribution<0}" :style="{width:Math.abs(row.contribution)/scale*49+'%'}"></i></div></td>
-              <td><strong>{{ value(row.contribution,data.metric,true) }}</strong></td>
+              <td><strong>{{ value(row.contribution,data.metric,true) }}</strong>
+                <template v-if="data.diagnostics?.decomposition">
+                  <small v-if="data.diagnostics.decomposition.rows[index].within==null">无可比分母</small>
+                  <template v-else>
+                    <small>组内 {{ value(data.diagnostics.decomposition.rows[index].within,data.metric,true) }}</small>
+                    <small>结构 {{ value(data.diagnostics.decomposition.rows[index].mix,data.metric,true) }}</small>
+                  </template>
+                </template>
+              </td>
             </tr>
           </tbody>
         </table>
@@ -103,6 +116,7 @@ watch(loading,()=>{selection.value=null;expanded.value=false})
       </div>
       <div class="anomalies">
         <strong>{{ data.trend.filter(p=>p.flag!=null).length }} / {{ data.length }} 期可判定 · {{ flagged.length }} 期标记</strong>
+        <span v-if="data.trend.some(p=>p.flag==null&&!p.small)">部分时期历史不足，未判定异常。</span>
         <button v-for="point in flagged" :key="point.period" class="btn" @click="period(point)">
           {{ point.period }}　{{ value(point.value-point.baseline,data.metric,true) }}
         </button>

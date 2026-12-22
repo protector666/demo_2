@@ -1,12 +1,15 @@
 <script setup>
 import { computed } from 'vue'
 import { number, shortDate } from '../../api'
+import { coverageText, intervalText, pairedValue, splitNote, supportText } from './diagnostics'
 import { samplingDescription } from '../../quality'
 import { parseRule, describeRule } from '../../cohorts'
 import { anomalyRule, dimensions, formula, fraction, metrics, modes, range, status, templates, value, warning } from './format'
 
 const props = defineProps({report:{type:Object,required:true}})
 const data = computed(()=>props.report.analysis)
+const split = computed(()=>data.value.diagnostics?.decomposition)
+const pair = computed(()=>data.value.diagnostics?.paired)
 const audit = computed(()=>props.report.template==='audit')
 const groups = computed(()=>audit.value ? data.value.groups : data.value.groups.slice(0,5))
 const points = computed(()=>audit.value ? data.value.trend : data.value.trend.filter(p=>p.flag))
@@ -37,16 +40,30 @@ const scope = computed(()=>{
         </tr></tbody>
       </table>
     </div>
+    <template v-if="split">
+      <h3>变化分解</h3>
+      <p>组内变化 {{ value(split.within,data.metric,true) }}，结构变化 {{ value(split.mix,data.metric,true) }}<template v-if="!split.complete">，单侧贡献 {{ value(split.unmatched,data.metric,true) }}</template>。{{ splitNote(split,data.metric) }}</p>
+      <p v-if="audit">组内贡献按两期平均分母占比加权，结构贡献按两期平均组内指标乘以分母占比差。</p>
+    </template>
+    <template v-if="pair">
+      <h3>同用户对比</h3>
+      <p>{{ coverageText(pair) }}{{ supportText(data.diagnostics.exposure_days) }}</p>
+      <p v-if="pair.shared">共同用户按记录统计 {{ value(pair.records[0].value,data.metric) }} → {{ value(pair.records[1].value,data.metric) }}。
+        用户等权变化 {{ pairedValue(pair.delta,data.metric,true) }}。</p>
+      <p>{{ intervalText(pair,data.metric) }}<template v-if="pair.interval">按用户配对重采样 {{ pair.samples }} 次，种子 {{ pair.seed }}。仅描述样本内波动，不推断因果。</template></p>
+    </template>
     <template v-if="groups.length">
       <h3>分组贡献 · {{ dimensions[data.group_by] }}</h3>
       <p>{{ data.metric==='views'?'按各组播放量的差值计算。':'用各组分子除以当期全体分母，取对比期与基准期之差。' }}
         {{ groups.length<data.groups.length?'按绝对值列前 5 组，共 '+data.groups.length+' 组。':'按绝对贡献排序。' }}“—” 表示缺少数据或分母。</p>
       <div class="table-scroll">
         <table><thead><tr><th>分组</th><th>基准期</th><th>对比期</th><th>变化贡献</th></tr></thead>
-          <tbody><tr v-for="g in groups" :key="g.label">
+          <tbody><tr v-for="(g,i) in groups" :key="g.label">
             <td>{{ g.label }}<small v-if="g.before.small||g.after.small">样本不足</small></td>
             <td v-for="side in ['before','after']" :key="side">{{ value(g[side].value,data.metric) }}<small>{{ fraction(g[side],data.metric) }}</small></td>
-            <td>{{ value(g.contribution,data.metric,true) }}</td>
+            <td>{{ value(g.contribution,data.metric,true) }}
+              <small v-if="audit&&split">组内 {{ value(split.rows[i].within,data.metric,true) }} · 结构 {{ value(split.rows[i].mix,data.metric,true) }}</small>
+            </td>
           </tr></tbody>
         </table>
       </div>

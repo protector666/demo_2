@@ -119,7 +119,7 @@ const peak = computed(()=>(data.value?.trend || []).reduce((best,row)=>
     </div>
     <ActionsSummary :actions="data.actions"/>
     <ExposureComparison v-if="data.exposure_comparison" v-model:metric="exposureTrendMetric"
-      :rows="data.exposure_comparison" :daily="data.exposure_daily" :shared-window="data.exposure_shared_window" :threshold="state.threshold"
+      :rows="data.exposure_comparison" :aligned="data.exposure_aligned" :daily="data.exposure_daily" :shared-window="data.exposure_shared_window" :threshold="state.threshold"
       @align="alignExposureWindow"/>
     <div v-if="!hasCategory || state.dataset==='shortvideo'" class="category-analysis-toggle"><button v-if="hasCategory" class="text-btn" :aria-expanded="showMultiCategory" @click="showMultiCategory=!showMultiCategory">{{showMultiCategory?'收起根分类多标签统计':'查看根分类多标签统计'}}</button><span v-else class="muted">当前数据源未提供内容分类，不支持多分类统计。</span></div>
     <CategoryAnalysis v-if="showMultiCategory && hasCategory && state.dataset==='shortvideo'"/>

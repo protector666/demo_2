@@ -7,6 +7,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from . import (analytics, behavior_query, change_analysis, change_reports,
                pipeline, recommendation, storage)
+from . import evaluation
 from .analysis_scope import DatasetId, Filters, filtered
 
 router = APIRouter()
@@ -76,10 +77,13 @@ def changes(request: Request, filters: Filters, settings: Options):
 @router.get("/api/change-analysis/details")
 def details(request: Request, filters: Filters, settings: Options,
             expected: str = Query(pattern="^[a-f0-9]{64}$"), side: Literal["before", "after", "period"] = "after",
-            group: str | None = Query(None, max_length=150), period: str | None = None,
+            group: str | None = Query(None, max_length=150), period: str | None = None, paired: bool = False,
             page: int = Query(1, ge=1, le=1000000)):
     result, frame = compute(request, filters, **settings)
     require_same(result, expected)
+    if paired and (side == "period" or group is not None or not result["diagnostics"]
+                   or not result["diagnostics"]["paired"]["shared"]):
+        raise HTTPException(422, "同用户复算需要两个可比区间和共同有效用户。")
     if side == "period":
         if group is not None or period not in {p["period"] for p in result["trend"]}:
             raise HTTPException(422, "请选择趋势中的一个实际观测期。")
@@ -89,6 +93,11 @@ def details(request: Request, filters: Filters, settings: Options,
             raise HTTPException(422, "当前没有可复算的对比区间。")
         win = result["windows"][int(side == "after")]
         part = frame.loc[frame.period.between(win["start"], win["end"])]
+        if paired:
+            other = result["windows"][int(side == "before")]
+            mask = frame.period.between(other["start"], other["end"]) & frame.eligible
+            users = frame.loc[mask, "user_id"].dropna().unique()
+            part = part.loc[part.eligible & part.user_id.isin(users)]
         if group is not None:
             if group not in {row["label"] for row in result["groups"]}:
                 raise HTTPException(422, "当前对比不包含该组。")
@@ -99,7 +108,7 @@ def details(request: Request, filters: Filters, settings: Options,
         rows.append(dict(id=row.id, user_id=row.user_id, video_id=row.video_id, period=row.period,
                          label=row.segment, duration=analytics.finite(row.duration),
                          watch_time=analytics.finite(row.watch_time), watch_ratio=analytics.finite(row.watch_ratio),
-                         liked=bool(row.liked) if row.known_fields.get("liked") and row.liked is not None else None,
+                         liked=bool(row.liked) if row.known_fields.get("liked") and analytics.finite(row.liked) is not None else None,
                          score=analytics.finite(row.score) if row.eligible else None))
     return dict(page=page, size=size, items=rows, total=change_analysis.summarize(part, settings["metric"]))
 
@@ -135,6 +144,8 @@ def report(key: str, dataset_id: DatasetId):
 def verify(request: Request, key: str, dataset_id: DatasetId):
     saved = change_reports.load(dataset_id, key)["analysis"]
     checks = dict(source=None, snapshot=None, filters=None, windows=None, groups=None, trend=None)
+    if "diagnostics" in saved:
+        checks["diagnostics"] = None
     source = saved["source"]
     scope = dict(saved["filters"])
     for field in ("start", "end"):
@@ -158,4 +169,10 @@ def verify(request: Request, key: str, dataset_id: DatasetId):
                   filters=live["filters"] == saved["filters"], groups=live["groups"] == saved["groups"],
                   trend=live["trend"] == saved["trend"],
                   windows=all(live[k] == saved[k] for k in ("windows", "rows", "delta", "rules", "mode")))
-    return dict(checks=checks, reason="" if live["fingerprint"] == saved["fingerprint"] else "复算与存档存在差异。")
+    if "diagnostics" in saved:
+        checks["diagnostics"] = live["diagnostics"] == saved["diagnostics"]
+        fingerprint = live["fingerprint"]
+    else:
+        # Stage 12 archives predate diagnostics. Verify exactly their original payload.
+        fingerprint = evaluation.digest({k: v for k, v in live.items() if k not in ("fingerprint", "diagnostics")})
+    return dict(checks=checks, reason="" if fingerprint == saved["fingerprint"] else "复算与存档存在差异。")

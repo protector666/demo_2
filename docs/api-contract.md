@@ -20,6 +20,13 @@
 - `POST /api/analysis-reports` 以分析参数查询，JSON 请求体为 `{"title":"区间对照","template":"brief","expected":"<结果指纹>"}`，另可选 `audit` 详表。服务端复算并校验成功返回 201，包含报告编号、标题、模板、UTC 保存时间和完整聚合结果。无观测时拒绝保存。
 - `GET /api/analysis-reports`、`GET /api/analysis-reports/{key}` 和 `GET /api/analysis-reports/{key}/verify` 均须指定 `dataset_id`，分别用于查看本源目录、读取通过完整性校验的存档、按原条件逐项复算。目录以 `damaged` 统计不可读记录。复算的 `checks` 对来源、快照、筛选、区间指标、分组与趋势分别返回 true、false 或 null（未核对），`reason` 说明受阻原因。版本不一致时保留存档。导出由浏览器完成，不写通用报表回执。
 
+### 可比性与共同观测日
+
+- KuaiRand-Pure 未限定曝光方式时，`GET /api/overview` 增加 `exposure_aligned`。以两种方式的实际观测日期交集 `periods` 重算 `rows`，`excluded` 列单侧观测日。没有交集时返回 null。`exposure_shared_window` 保留原有范围摘要，不能单凭首末日复现交集。
+- `GET /api/change-analysis` 增加 `diagnostics`，计入指纹。无可比区间时为 null。`decomposition.rows` 与 `groups` 同序，列出两期权重、组内、结构与未配对贡献，播放量不作比率分解。`paired` 给出有效用户数、交集、覆盖率、共同用户的记录汇总、等权均值和配对差区间。`exposure_days` 仅按曝光方式分组时给出各期有效天数。
+- 明细可加 `paired=true`，只支持两期的 `before` 或 `after`，不与单期或分组组合。仅返回共同有效用户在该期的有效记录。无共同用户返回 422。
+- 新报告复算增加 `checks.diagnostics`。原报告按原结构计算指纹，不补写新字段。分解和重采样规则见[第十四阶段](STAGE14.md)。
+
 ## 用户群体
 
 分析与普通报表查询可选 `cohort`，传 URL 编码的 JSON 字符串，上限 2,048 字符。省略时沿用原范围。下例中的 `version` 须替换为对应来源的实际版本。

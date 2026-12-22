@@ -18,7 +18,7 @@ def action_counts(frame, filters, *, include_source_actions=False):
     actions = []
     labels = {"liked": "点赞", "commented": "评论", "shared": "转发", "followed": "关注", "collected": "收藏", "disliked": "负反馈"}
     for key, label in labels.items():
-        known = frame.known_fields.map(lambda value: bool(value.get(key)))
+        known = analytics.known_mask(frame, key)
         positive = int(frame.loc[known, key].fillna(False).sum())
         actions.append({"key": key, "label": label, "positive": positive, "known": int(known.sum()),
             "unknown": len(frame) - int(known.sum()), "rate": positive / int(known.sum()) if known.any() else None})
@@ -49,6 +49,7 @@ def overview_payload(request, dataset, frame, filters):
         if policy is None:
             threshold = filters["completion_threshold"]
             payload["exposure_comparison"] = analytics.exposure_comparison(frame, threshold)
+            payload["exposure_aligned"] = analytics.shared_exposures(frame, threshold)
             payload["exposure_daily"], payload["exposure_shared_window"] = analytics.daily_exposure_comparison(frame, threshold)
         else:
             label = "常规推荐" if policy == "standard" else "随机曝光"
