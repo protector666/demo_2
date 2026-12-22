@@ -1,0 +1,2 @@
+# Optional. Only required for the isolated replay and benchmark command.
+threadpoolctl==3.6.0

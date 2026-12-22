@@ -15,8 +15,9 @@ import './diagnosis.css'
 const props = defineProps({section:String, records:Array, version:String, selection:Array, other:Number})
 const emit = defineEmits(['section','inspect','pair'])
 const ids = ref(props.selection?.length ? props.selection.slice() : initialPair(props.records))
-const objectives = ref(['diversity','coverage'])
-const accuracy = ref('ndcg')
+const objectives = defineModel('goals',{type:Array,required:true})
+const accuracy = defineModel('accuracy',{type:String,required:true})
+const onlyFront = defineModel('onlyFront',{type:Boolean,required:true})
 const metric = ref('ndcg')
 const host = ref(null)
 const axis = ref('activity')
@@ -59,8 +60,9 @@ function option(row) {
 <template>
   <div class="diagnosis" ref="host" tabindex="-1" style="scroll-margin-top:145px">
     <StrategyMatrix v-if="section==='strategy'" :records="records" :version="version" :other="other"
-      v-model:ids="ids" v-model:accuracy="accuracy" v-model:goals="objectives"
-      @inspect="emit('inspect',$event)" @diagnose="diagnose" @results="emit('section','results')"/>
+      v-model:ids="ids" v-model:accuracy="accuracy" v-model:goals="objectives" v-model:onlyFront="onlyFront"
+      @inspect="emit('inspect',$event)" @diagnose="diagnose" @results="emit('section','results')"
+      @review="emit('section','reliability')"/>
     <template v-else>
     <div class="model-picker" role="group" aria-label="选择对比实验">
       <template v-for="(label,i) in ['基准实验','对比实验']" :key="label">

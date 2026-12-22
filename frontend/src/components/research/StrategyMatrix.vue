@@ -1,6 +1,6 @@
 <script setup>
 import { computed, ref, watch } from 'vue'
-import { ArrowRight, Download, Diamond } from 'lucide-vue-next'
+import { ArrowRight, Download, Diamond, ScanLine } from 'lucide-vue-next'
 import { useDiagnosis } from '../../composables/useDiagnosis'
 import { number } from '../../api'
 import { rankingPercent } from '../../experiments'
@@ -9,7 +9,7 @@ import { accuracyNames, objectives, direction, intervals, pareto, scopeForSeed }
 import DataState from '../DataState.vue'
 
 const props = defineProps({records:Array, version:String, other:Number})
-const emit = defineEmits(['diagnose','inspect','results'])
+const emit = defineEmits(['diagnose','inspect','results','review'])
 const ids = defineModel('ids', {type:Array,required:true})
 const accuracy = defineModel('accuracy', {type:String,required:true})
 const goals = defineModel('goals', {type:Array,required:true})
@@ -29,7 +29,7 @@ const bars = computed(()=>intervals(rows.value,accuracy.value))
 const comparison = computed(()=>rows.value.findIndex(r=>r.id===ids.value[1]))
 const selected = computed(()=>rows.value[comparison.value])
 const effect = computed(()=>selected.value?.paired[accuracy.value])
-const onlyFront = ref(false)
+const onlyFront = defineModel('onlyFront',{type:Boolean,required:true})
 const matrixTable = ref(null)
 let refocusBaseline = false
 watch(data, value=>{
@@ -97,6 +97,7 @@ function exportMatrix() {
         <p v-if="data">Top {{data.top_k}} · {{number(data.users)}} 位用户 · {{number(data.targets)}} 个目标 · {{number(data.catalog)}} 个候选视频</p>
       </div>
       <div class="matrix-actions">
+        <button class="text-btn" @click="emit('review')"><ScanLine :size="16"/> 复核跨种子表现</button>
         <select aria-label="矩阵训练种子" :value="seed" @change="changeSeed">
           <option v-for="s in seeds" :key="s" :value="s">种子 {{s}} · {{records.filter(r=>r.config.seed===s).length}} 项</option>
         </select>

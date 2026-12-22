@@ -2,6 +2,7 @@
 import { groupExperiments } from '../research-groups'
 import ExplorationStudy from '../components/research/ExplorationStudy.vue'
 import DiagnosisLab from '../components/research/DiagnosisLab.vue'
+import ReliabilityReview from '../components/research/ReliabilityReview.vue'
 import VariantChart from '../components/research/VariantChart.vue'
 import ResearchTabs from '../components/research/ResearchTabs.vue'
 
@@ -38,7 +39,7 @@ const active=computed(()=>groups.value.find(g=>g.id===scope.value)||groups.value
 const rows=computed(()=>active.value?.rows||[])
 const labTabs=[
   ['strategy','策略选择'],['diagnosis','效果诊断'],['cohorts','群体分析'],['cases','推荐案例'],
-  ['results','实验对比'],['exploration','冷启动与长尾'],['train','训练模型'],['studies','专项研究']
+  ['reliability','稳定性复核'],['results','实验对比'],['exploration','冷启动与长尾'],['train','训练模型'],['studies','专项研究']
 ]
 const study=ref('ranking')
 const rootNav=ref(null)
@@ -50,6 +51,12 @@ const studyTabs=[['ranking','统一排序'],['ablation','标签对照'],['conten
 const inAnalysis=computed(()=>['strategy','diagnosis','cohorts','cases'].includes(section.value))
 const verified=computed(()=>groups.value.filter(group=>group.id!=='history'))
 const labGroup=computed(()=>verified.value.find(group=>group.id===scope.value)||verified.value[0])
+const strategyAccuracy=ref('ndcg'), strategyGoals=ref(['diversity','coverage']), onlyFront=ref(false)
+watch(()=>labGroup.value?.id,()=>{
+  strategyAccuracy.value='ndcg'
+  strategyGoals.value=['diversity','coverage']
+  onlyFront.value=false
+})
 const pair=ref([])
 const preferred=computed(()=>pair.value.every(id=>labGroup.value?.rows.some(row=>row.id===id))?pair.value:[])
 function diagnose(ids) {
@@ -57,6 +64,12 @@ function diagnose(ids) {
   detail.value=null
   section.value='diagnosis'
   revealLab()
+}
+function inspectSeed(ids) {
+  const group=verified.value.find(g=>ids.every(id=>g.rows.some(r=>r.id===id)))
+  if(!group) return
+  choose(group.id)
+  diagnose(ids)
 }
 function reloadLab() {
   reload()
@@ -100,6 +113,8 @@ function protocolText(protocol){return typeof protocol==='string'?protocol:JSON.
 <template>
 
  <ResearchTabs ref="rootNav" v-model="section" :items="labTabs" label="实验室分区"/>
+ <ReliabilityReview v-if="section==='reliability'" :groups="verified" @inspect="inspectSeed"
+                    @back="section='strategy'; revealLab()"/>
  <template v-if="inAnalysis">
    <DataState v-if="loading||error||evidence.loading.value||evidence.error.value"
      :loading="loading||evidence.loading.value" :error="error||evidence.error.value" @retry="reloadLab"/>
@@ -110,6 +125,7 @@ function protocolText(protocol){return typeof protocol==='string'?protocol:JSON.
        </button>
      </div>
      <DiagnosisLab :key="labGroup.id" :records="labGroup.rows" :version="labGroup.rows[0].config.dataset_version"
+       v-model:accuracy="strategyAccuracy" v-model:goals="strategyGoals" v-model:onlyFront="onlyFront"
        :section="section" :selection="preferred" :other="(data?.length||0)-labGroup.rows.length"
        @inspect="detail=$event" @section="section=$event; revealLab()" @pair="pair=$event"/>
    </template>
