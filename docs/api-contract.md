@@ -84,6 +84,14 @@
 - `/api/experiments/weekly` 仅适用 VK-LSVD。核对活动样本、来源记录、来源清单、[方案](weekly-plan.json)及[汇总](weekly-results.json)。活动样本仅用来排除已有用户。请求期间不重新训练或遍历原始周文件。`download=1` 返回原精度 JSON 附件，无响应外层。
 - `panel` 为三窗均合格的用户，`bands` 为其历史活跃度分组，`eligible` 为逐窗各自合格人群。仅前两者包含配对变化 `change`。`windows[].flow` 为分组前整个样本的目标排除统计。差值为 BPR 减热门，原值乘 100 转为百分点。差值恒定或少于 30 人时 `interval` 为 null。详见[复算说明](STAGE18.md#复算步骤)。
 
+### VK 动态更新对照
+
+`GET /api/experiments/refresh` 要求 `dataset_id=vk_lsvd` 和 `expected_version`。响应和 `download=1` 附件约定沿用跨周复核。读取时核对来源清单、活动排除快照、上轮报告、[本轮方案](refresh-plan.json)与[匿名汇总](refresh-results.json)。无匹配样本时返回 `available:false`，版本冲突、证据损坏或下载不可用时返回 409。该请求不读逐人榜单，不触发训练。
+
+- `history` 记录前 13 周的抽样和出榜人数。`windows[].flow` 按窗记录目标去向。`arms` 中 `fixed` 与 `model` 限旧目录，`catalog` 与 `both` 开放扩展目录。四组共享全部评估用户和未见相关目标，含目录外目标。
+- `coverage` 是可达目标数除以全部目标数。`conditional_ndcg` 仅用有可达目标的人和目录内目标。`seeds` 区分不可达之外的排序未命中与前十命中。`comparisons` 按 `right` 减 `left`，差值乘 100 转成百分点。区间为 null 时不展示置信结论。
+- `timing.runs` 第一项是预热，`ns` 保存纳秒原值与各策略对应的计时项，`summary` 汇总其余四轮，耗时单位为毫秒。口径和重放见[第十九阶段](STAGE19.md)。
+
 ### 推荐效果诊断
 
 `POST /api/experiments/diagnostics` 是只读分析。提供 `expected_version` 和按基准、对比排序的 `experiment_ids`，接受 1 至 2 个不同实验。仅限当前 ShortVideo 版本的同快照、同协议、同 K 测试榜单。每次核验快照、实验文件、模型摘要与保存记录，按原评估器复算用户、目标时间、命中与指标。生产训练与数据写入路径不参与读取。

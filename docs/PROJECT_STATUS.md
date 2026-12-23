@@ -1,6 +1,6 @@
 # PulseLens 项目现状
 
-**2026-12-23 开发进度**　[第十八阶段](STAGE18.md)已在本地 `feature/stage18-weekly-drift` 完成验收，54 项中完成 53 项。锁定方案 `008dd95`，实现 `36a748f`。清华留出多数用户两边均未命中。VK 共同用户末窗的相对差距向 BPR 移动，两种模型的绝对分数都下降。保留默认策略。第十四至十八阶段未推送。第十三阶段已同步至 [GitHub 功能分支](https://github.com/protector666/demo_2/tree/feature/stage13-recovery-validation)。开发版本为 `1.32.0-rc.1`，保留 `1.31.0` 正式清单。QA-001 异机安装、移动端与答辩暂缓。
+**2026-12-23 开发进度**　[第十九阶段](STAGE19.md)已在本地 `feature/stage19-vk-refresh` 完成验收，58 项中完成 57 项。锁定方案 `f6a1f9e`，实现 `ab9b185`。VK 末窗整套更新 NDCG@10 提升 0.1853 个百分点，整批多用 18.80 秒。扩大目录的单独排序收益不稳定，保留默认策略。第十四至十九阶段未推送。第十三阶段已同步至 [GitHub 功能分支](https://github.com/protector666/demo_2/tree/feature/stage13-recovery-validation)。开发版本为 `1.32.0-rc.1`，保留 `1.31.0` 正式清单。QA-001 异机安装、移动端与答辩暂缓。
 
 ## 开发进度
 

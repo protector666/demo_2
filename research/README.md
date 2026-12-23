@@ -1,5 +1,9 @@
 # 可选的真实算法训练
 
+## VK 动态更新对照
+
+`run_refresh.py` 在被评估窗口前分别生成四种策略的榜单。`refresh_data.py` 复用上轮抽样与训练规则，排除工作台和上轮完整样本。`refresh_analysis.py` 保留目录外目标，按用户配对。`refresh_timing.py` 分开测量已见集合、更新准备、拟合和整批出榜。重放命令、证据与局限见[第十九阶段](../docs/STAGE19.md#复算步骤)。
+
 ## 持平原因与同用户跨周复核
 
 `replay_sparse.py` 复用第十七阶段三组快照和榜单，拆分未命中及命中同分。另由 `run_weekly.py` 读取 VK 官方训练周的独立样本，先用 `weekly_data.py` 冻结候选、已见集合与榜单，再用 `weekly_analysis.py` 逐窗评分和按人配对。两种来源的结果分开解释。命令、数据要求和报告指纹见[第十八阶段](../docs/STAGE18.md#复算步骤)。
