@@ -12,6 +12,7 @@ test('both breakdowns share the pooled reference and draw true interval widths',
       assert.equal(rows[0].pair,study.pooled.comparisons[i])
       for(const {pair,dot,line,users} of rows){
         assert.equal(users,pair.gained+pair.lost+pair.tied)
+        assert.ok(pair.both_missed>=0 && pair.both_missed<=pair.tied)
         const [lo,hi]=pair.interval
         const pixel=n=>50+50*n/bound
         assert.equal(parseFloat(dot),pixel(pair.delta))

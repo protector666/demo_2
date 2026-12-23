@@ -55,6 +55,8 @@ def test_history_bands_and_equal_user_weight():
     assert first["warm"] == 1 and first["users"] == last["users"] == 0
     assert second["users"] == 2 and second["arms"]["heat"]["ndcg"] == .5
     assert second["comparisons"][0]["interval"] is None
+    assert second["comparisons"][0]["tied"] == 2
+    assert second["comparisons"][0]["both_missed"] == 1
 
 
 def test_timing_charges_whole_path_excludes_warmup_and_rejects_changed_output():

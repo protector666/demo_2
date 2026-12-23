@@ -2,8 +2,9 @@
 .fusion-study .review-verdict {margin:14px 0 20px}
 .fusion-study .fusion-row {
   grid-template-columns:100px 98px minmax(90px,1fr) 62px 122px 125px;
-  min-height:42px;column-gap:12px
+  min-height:52px;column-gap:12px
 }
+.fusion-row small {display:block;color:var(--muted);font-weight:400;font-size:12px;margin-top:2px}
 .fusion-row.uncertain {--ink:var(--muted)}
 .fusion-row.fusion-label {color:var(--muted);font-size:12px;min-height:34px}
 .fusion-study .fusion-title {margin:22px 0 8px}

@@ -97,7 +97,7 @@ def score(initial, source, w, tables, plan):
                 nd[item["user_id"]].append(item["ndcg"])
                 rc[item["user_id"]].append(item["recall"])
         scores[name],recalls[name] = nd,rc
-    return dict(**w, **summary(scores,recalls,plan), exposure=exposure_rows, candidates=len(catalog),
+    return dict(**w, **summary(scores,recalls,plan,count_misses=True), exposure=exposure_rows, candidates=len(catalog),
                 catalog_sha256=evaluation.digest(catalog), targets_sha256=target_sha,
                 history_rows=len(frame), authors_sha256=evaluation.digest(authors), flow=flow), (scores,recalls)
 
@@ -111,5 +111,5 @@ def groups(initial, records, plan):
                           for cols in record) for record in records]
         eligible = any(s["heat"] for s,_ in filtered)
         bands.append(dict(minimum=lo,maximum=hi,warm=len(ids),
-                          **(pool(filtered,plan) if eligible else {"users":0})))
+                          **(pool(filtered,plan,count_misses=True) if eligible else {"users":0})))
     return bands

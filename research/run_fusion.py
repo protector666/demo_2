@@ -36,7 +36,7 @@ def compute(data, source, measured=None, saved=None):
         item, rows = score(initial,source,receipt,lists,plan)
         records.append(rows)
         windows.append(item)
-    overall = pool(records,plan)
+    overall = pool(records,plan,count_misses=True)
     bands = groups(initial,records,plan)
     fd.require(sum(b["users"] for b in bands) == overall["users"], "分组人数不闭合。")
     gates = limits(windows,costs,plan)

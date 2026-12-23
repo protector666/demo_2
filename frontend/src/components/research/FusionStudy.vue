@@ -76,12 +76,12 @@ const cost=k=>seconds(report.value.costs[k].median_ms)+' 秒'
             <div class="review-track" aria-hidden="true"><i v-if="r.line" :style="r.line"/><b :style="{left:r.dot}"/></div>
             <strong>{{points(r.pair.delta)}}</strong>
             <span>{{r.pair.interval?r.pair.interval.map(points).join(' ~ '):'未估计'}}</span>
-            <span>{{r.pair.gained}} / {{r.pair.lost}} / {{number(r.pair.tied)}}</span>
+            <span>{{r.pair.gained}} / {{r.pair.lost}} / {{number(r.pair.tied)}}<small>均未命中 {{number(r.pair.both_missed)}}</small></span>
           </template>
           <span v-else>无评分用户</span>
         </div>
       </div>
-      <p>{{contrast?'探索性对照':'仅全期为主比较'}} · 对照减基准，单位为 NDCG@10 百分点。灰线表示区间含零，无法判断优劣。{{windows?'同一人可进入多窗。':'按第 00–12 周不同正反馈视频数分组，组间差异未经检验。'}}</p>
+      <p>{{contrast?'探索性对照':'仅全期为主比较'}} · 对照减基准，单位为 NDCG@10 百分点。灰线表示区间含零。持平中另列两边所有榜单均未命中的人数（事后复核）。{{windows?'同一人可进入多窗。':'按第 00–12 周不同正反馈视频数分组，组间差异未经检验。'}}</p>
 
       <h3 class="fusion-title">哪些策略同时满足约束？</h3>
       <div class="table-scroll">

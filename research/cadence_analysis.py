@@ -30,7 +30,7 @@ def check_rankings(initial, prepared, tables, w, plan):
     require(len({h["recent"] for h in hashes.values()}) == 1, "近期热度策略不应随种子变化。")
 
 
-def paired(users, scores, plan):
+def paired(users, scores, plan, count_misses=False):
     comparisons = []
     for left, right in plan["contrasts"]:
         vectors = [[b-a for a,b in zip(scores[left][u], scores[right][u], strict=True)] for u in users]
@@ -39,20 +39,24 @@ def paired(users, scores, plan):
                                 seeds=[mean(v) for v in zip(*vectors, strict=True)],
                                 gained=sum(v > 0 for v in deltas), lost=sum(v < 0 for v in deltas),
                                 tied=sum(v == 0 for v in deltas)))
+        if count_misses:
+            # Nonnegative NDCG is zero exactly when every contributing list misses.
+            comparisons[-1]["both_missed"] = sum(
+                not any(scores[left][u]) and not any(scores[right][u]) for u in users)
     return comparisons
 
 
-def summary(scores, recall, plan):
+def summary(scores, recall, plan, *, count_misses=False):
     users = sorted(scores[next(iter(plan["policies"]))])
     require(users and all(set(scores[k]) == set(users) == set(recall[k]) for k in plan["policies"]),
             "各策略评分用户必须一致。")
     arms = {k:dict(ndcg=mean([mean(scores[k][u]) for u in users]),
                    recall=mean([mean(recall[k][u]) for u in users])) for k in plan["policies"]}
     return dict(users=len(users), users_sha256=evaluation.digest(users), arms=arms,
-                comparisons=paired(users, scores, plan))
+                comparisons=paired(users, scores, plan, count_misses))
 
 
-def pool(records, plan):
+def pool(records, plan, *, count_misses=False):
     def combine(index):
         combined = {}
         for policy in plan["policies"]:
@@ -62,7 +66,7 @@ def pool(records, plan):
                     grouped[u].append(row)
             combined[policy] = {u:[mean(v) for v in zip(*rows, strict=True)] for u,rows in grouped.items()}
         return combined
-    return summary(combine(0), combine(1), plan)
+    return summary(combine(0), combine(1), plan, count_misses=count_misses)
 
 
 def score_window(initial, source, plan, w, tables):
