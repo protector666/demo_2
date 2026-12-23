@@ -41,6 +41,7 @@ def test_weekly_publication_rejects_missing_or_changed_files(tmp_path, monkeypat
 
 
 @pytest.mark.parametrize("name,load,sha", [("weekly",routes.weekly_report,routes.REPORT_SHA),
+                                           ("cadence",routes.cadence_report,routes.CADENCE_SHA),
                                            ("refresh",routes.refresh_report,routes.REFRESH_SHA)])
 def test_vk_current_file_download_and_switch_guard(client, monkeypatch, name, load, sha):
     plan = load()["plan"]
@@ -67,8 +68,9 @@ def test_vk_current_file_download_and_switch_guard(client, monkeypatch, name, lo
     assert client.get(url,params={**params,"download":1}).status_code == 409
 
 
-def test_refresh_requires_both_original_and_new_evidence(tmp_path, monkeypatch, client):
-    url = "/api/experiments/refresh"
+@pytest.mark.parametrize("study,load", [("refresh",routes.refresh_report),("cadence",routes.cadence_report)])
+def test_refresh_requires_both_original_and_new_evidence(tmp_path, monkeypatch, client, study, load):
+    url = "/api/experiments/" + study
     assert client.get(url).status_code == 422
     params = dict(dataset_id="shortvideo", expected_version="other")
     assert not client.get(url,params=params).json()["available"]
@@ -78,12 +80,14 @@ def test_refresh_requires_both_original_and_new_evidence(tmp_path, monkeypatch, 
     original = routes.experiment_artifacts.PROJECT / "docs"
     files = ["refresh-plan.json","refresh-results.json","weekly-plan.json","weekly-results.json",
              "vk-source-verification.json"]
+    if study == "cadence":
+        files.extend(["cadence-plan.json","cadence-results.json"])
     for name in files:
         (docs/name).write_bytes((original/name).read_bytes())
     monkeypatch.setattr(routes.experiment_artifacts, "PROJECT", tmp_path)
-    assert routes.refresh_report()["history"]["overlap"] == 0
+    assert load()["sample" if study == "cadence" else "history"]["overlap"] == 0
     for name in files:
         (docs/name).write_bytes(b"{}")
         with pytest.raises((KeyError,ValueError)):
-            routes.refresh_report()
+            load()
         (docs/name).write_bytes((original/name).read_bytes())

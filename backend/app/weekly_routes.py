@@ -12,6 +12,7 @@ router = APIRouter()
 REPORT_SHA = "6fab0cfb4cc047f1594b8bf2d1547cfc0ddfa11312087bbaad101a6975e72555"
 REFRESH_SHA = "09c4a201f286a2f10afedd31682ad3f47d9d34ae17116857ddeb0ac7a6e03460"
 SPARSE_SHA = "7960d4f50b7fb0ebb1c65cd1fc3c8d7850cb8a024724e568bf1ad56499c30905"
+CADENCE_SHA = "de57f401c2c8bc71b32cd024064b650daea7f5624c5160accd371ec62bc3b81c"
 
 
 def sparse_report(previous):
@@ -50,6 +51,18 @@ def refresh_report():
     if report["plan"]["previous_sha256"] != evaluation.digest(previous):
         raise ValueError("排除人群与上轮研究不符。")
     return report
+
+
+def cadence_report():
+    report = vk_report("cadence", CADENCE_SHA)
+    if report["plan"]["previous_sha256"] != evaluation.digest(refresh_report()):
+        raise ValueError("新旧视频拆解与原更新报告不符。")
+    return report
+
+
+@router.get("/api/experiments/cadence")
+def cadence(request: Request, dataset_id: DatasetId, expected_version: str, download: bool = False):
+    return checked_vk(request, dataset_id, expected_version, download, cadence_report, "cadence", "重训间隔")
 
 
 @router.get("/api/experiments/refresh")

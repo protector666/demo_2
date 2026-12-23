@@ -1,0 +1,72 @@
+.cadence-study {font-size:13px}
+.cadence-study .cadence-title {margin:22px 0 14px}
+.cadence-grid {border-block:1px solid var(--border)}
+.cad-line {
+  display:grid;grid-template-columns:minmax(144px,1.8fr) repeat(5,minmax(60px,1fr)) 1.3fr 1.25fr 1.5fr;
+  align-items:stretch;min-height:48px;padding-inline:14px
+}
+.cad-line>* {display:flex;align-items:center;justify-content:flex-end}
+.cad-line>:first-child {justify-content:flex-start;gap:8px}
+.cad-line+.cad-line {border-top:1px solid var(--border)}
+.cad-line.chosen {box-shadow:inset 3px 0 var(--accent);background:color-mix(in srgb,var(--accent-soft) 64%,transparent)}
+.cad-line small {font-weight:600;font-size:11px;color:var(--accent)}
+.cad-line .over {flex-direction:column;justify-content:center;align-items:flex-end}
+.cad-line .over,.cad-line .over small {color:var(--rose)}
+.cad-head {background:var(--subtle);color:var(--muted);font-size:12px;min-height:40px}
+.cad-head span:has(button),.cad-line .cad-node {justify-content:center;position:relative}
+.app .cad-head button {background:none;color:var(--accent);border:0;border-radius:6px;font-size:12px;padding:6px}
+.app .cad-head button:hover,.cad-node.active {background:var(--accent-soft)}
+.app .cad-head button[aria-pressed=true] {background:var(--accent);color:var(--surface)}
+.cad-node:before {content:"";position:absolute;height:2px;width:100%;top:50%;background:var(--border)}
+.cad-node:nth-child(2):before {width:50%;right:0}
+.cad-node:nth-child(6):before {width:50%;left:0}
+.cad-node span,.cad-key i {
+  background:var(--surface);color:var(--accent);border:1px solid var(--accent);width:29px;height:29px;
+  position:relative;border-radius:50%;display:inline-grid;place-items:center;font-size:12px;font-weight:600
+}
+.cad-node span.due,.cad-key span:first-child i {background:var(--accent);color:var(--surface)}
+.cad-node span.hot,.cad-key span:last-child i {background:var(--teal);border-color:var(--teal);color:var(--surface);border-radius:6px}
+.cad-key i {width:11px;height:11px;vertical-align:-1px;margin-right:6px}
+.cadence-study .cad-key {display:flex;flex-wrap:wrap;gap:6px 18px;margin:10px 0 18px;font-size:12px}
+.cad-compare,.cad-ledger {padding:16px 19px;border-radius:10px;background:var(--subtle)}
+.cad-compare {display:grid;grid-template-columns:minmax(0,1fr) 224px 188px;align-items:center}
+.cad-compare>div+div {border-left:1px solid var(--border);padding-left:18px}
+.cad-compare strong,.cad-ledger strong {color:var(--accent);font-size:23px}
+.cad-compare>div:last-child strong {color:var(--text)}
+.cad-compare h3 {margin:9px 0 3px}
+.cad-budget {display:flex;align-items:center;flex-wrap:wrap;gap:12px;margin:15px 0 4px}
+.cad-budget input {
+  border:1px solid var(--border);border-radius:8px;background:var(--surface);color:var(--text);width:104px;
+  padding:8px 10px;margin-left:6px
+}
+.cad-budget [role=status] {margin-left:auto;color:var(--muted)}
+.cadence-study .review-notes,.cadence-study .cad-limit {margin-top:16px}
+.cadence-study .review-notes td,.cadence-study .review-notes th:not(:first-child) {text-align:right}
+.cad-exposure .table-scroll :is(td,th) {font-size:12px;padding:9px 5px}
+.cad-exposure .table-scroll td {white-space:normal}
+.cad-ledger {margin:14px 0 22px}
+.cad-strip {display:flex;overflow:hidden;border-radius:4px;margin-top:12px;height:16px}
+.cad-strip i:first-child {background:var(--teal)}
+.cad-strip i:nth-child(2) {background:var(--chart-1)}
+.cad-strip i:last-child {background:repeating-linear-gradient(120deg,transparent 0 3px,#ffffff42 3px 5px),var(--rose)}
+.cad-parts,.cad-equation {display:grid;gap:14px;margin:12px 0;grid-template-columns:repeat(3,1fr)}
+.cad-parts b,.cad-equation b {margin-left:6px;font-size:19px;color:var(--accent)}
+.cad-parts>div:first-child b,.cad-equation span:first-child b {color:var(--teal)}
+.cad-parts>div:last-child b,.cad-equation span:nth-child(2) b,.cad-equation span:nth-child(3) b {color:var(--rose)}
+.cad-equation {grid-template-columns:repeat(4,1fr);padding-block:15px;border-block:1px solid var(--border)}
+.cad-equation b {display:block;margin:4px 0 0}
+.cad-competition label select {margin-left:6px}
+@container (max-width:940px) {
+  .cad-line {grid-template-columns:126px repeat(5,minmax(47px,1fr)) 82px 80px 86px;padding-inline:8px}
+  .cad-compare {grid-template-columns:1fr 190px 156px;padding:14px}
+  .cad-compare>div+div {padding-left:10px}
+  .cad-compare strong {font-size:21px}
+  .cad-compare h3 {font-size:14px}
+}
+@container (max-width:660px) {
+  .cadence-grid {overflow:auto}
+  .cad-line {min-width:650px}
+  .cad-compare,.cad-equation {grid-template-columns:1fr 1fr}
+  .cad-compare>div:first-child {grid-column:1/-1;margin-bottom:12px}
+  .cad-parts {grid-template-columns:1fr}
+}
