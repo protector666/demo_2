@@ -22,6 +22,11 @@ def published_report():
 @router.get("/api/experiments/reliability")
 def reliability(request: Request, dataset_id: DatasetId = "shortvideo", expected_version: str | None = None,
                 download: bool = False):
+    return checked_study(request, dataset_id, expected_version, download)
+
+
+def checked_study(request, dataset_id, expected_version, download, *, linked=None):
+    """Check the same live development evidence for both independent replications."""
     def unavailable():
         reason = "当前样本没有匹配的独立留出报告。请核对清华数据版本。"
         if download:
@@ -48,11 +53,14 @@ def reliability(request: Request, dataset_id: DatasetId = "shortvideo", expected
             _, digest = evidence(request, item["id"])
             if digest != item["sha256"]:
                 raise ValueError("开发实验与复核方案不符。")
+        if linked:
+            report = linked(report)
         current = storage.get_dataset(engine, dataset_id)
         if not current or current["status"] != "ready" or current["version"] != dataset["version"]:
             raise ValueError("读取期间版本已切换。")
     except (OSError, ValueError, KeyError, TypeError, AttributeError, HTTPException) as exc:
         raise HTTPException(409, "无法核验复核报告、快照或实验凭证，请核对配套文件。") from exc
     if download:
-        return JSONResponse(report, headers={"Content-Disposition": 'attachment; filename="PulseLens-reliability.json"'})
-    return {"available": True, "report": report, "sha256": REPORT_SHA}
+        name = "PulseLens-windows.json" if linked else "PulseLens-reliability.json"
+        return JSONResponse(report, headers={"Content-Disposition": f'attachment; filename="{name}"'})
+    return {"available": True, "report": report, "sha256": evaluation.digest(report)}

@@ -235,7 +235,6 @@ def recovery_provenance(manifest, folder=None):
 def import_recovered(engine, *, cohort_users=1000, seed=42, max_events=200000, chunk_size=10000, snapshot_only=False,
                      source_path=None, recovery_manifest=None):
     """Two-pass selection, then disk-backed cross-chunk event merge."""
-    from .ingestion import normalize
     if not 1 <= cohort_users <= 10000 or not 0 <= seed <= 2147483647 or not 100 <= max_events <= 200000 or not 100 <= chunk_size <= 50000:
         raise ValueError("用户数、种子、事件预算或分块大小超出范围。")
     status = recovery_status() if recovery_manifest is None else {"available": True, "manifest": recovery_manifest}
@@ -250,6 +249,21 @@ def import_recovered(engine, *, cohort_users=1000, seed=42, max_events=200000, c
         users.update(chunk.user_id.dropna().astype(str).str.strip())
     ranked = sorted(users, key=lambda user: (hashlib.sha256(f"{seed}:{user}".encode()).digest(), user))
     selected = set(ranked[:cohort_users])
+    frame, quality, capabilities = merge_recovered_cohort(source_path, selected, chunk_size, max_events, snapshot_only)
+    quality.update(sampling="稳定用户哈希 cohort；扫描恢复文件保留选中用户全部窗口，未截断序列",
+        sampling_config={"method": "user_hash_cohort", "seed": seed, "requested_users": cohort_users,
+                         "selected_users": len(selected), "total_source_users": len(users),
+                         "window_complete": True, "max_events": max_events},
+        source_quality=source_quality("reconstructed", source_sha256=manifest.get("source_sha256"),
+            **recovery_provenance(manifest, source_path.parent),
+            recovery_id=manifest.get("recipe"), reconstruction_recipe=manifest.get("recipe"),
+            recovery_quarantined_rows=manifest.get("counts", {}).get("quarantined_rows", 0), warnings=manifest.get("warnings", [])))
+    return publish_frame(engine, frame, "shortvideo", "保守重建日志的完整用户窗口 cohort", quality, capabilities, snapshot_only=snapshot_only)
+
+
+def merge_recovered_cohort(source_path, selected, chunk_size, max_events, snapshot_only):
+    """Merge complete histories for a caller-verified input and user set without publishing."""
+    from .ingestion import normalize
     raw_rows = invalid_rows = quarantined_rows = 0
     bad_keys = set()
     capabilities = None
@@ -294,12 +308,5 @@ def import_recovered(engine, *, cohort_users=1000, seed=42, max_events=200000, c
         "duplicates": raw_rows - invalid_rows - quarantined_rows - len(frame), "missing_fields": [],
         "replayed_rows": int(frame.watch_ratio.gt(1).sum()), "normalization_version": event_schema.SCHEMA_VERSION,
         "deduplication": "全窗口按复合曝光键跨分块合并；保留完整分类与行为",
-        "sampling": "稳定用户哈希 cohort；扫描恢复文件保留选中用户全部窗口，未截断序列",
-        "sampling_config": {"method": "user_hash_cohort", "seed": seed, "requested_users": cohort_users,
-            "selected_users": len(selected), "total_source_users": len(users), "window_complete": True, "max_events": max_events},
-        "row_level_flags": {flag: sum(flag in values for values in frame.quality_flags) for flag in sorted({flag for values in frame.quality_flags for flag in values})},
-        "source_quality": source_quality("reconstructed", source_sha256=manifest.get("source_sha256"),
-            **recovery_provenance(manifest, source_path.parent),
-            recovery_id=manifest.get("recipe"), reconstruction_recipe=manifest.get("recipe"),
-            recovery_quarantined_rows=manifest.get("counts", {}).get("quarantined_rows", 0), warnings=manifest.get("warnings", []))}
-    return publish_frame(engine, frame, "shortvideo", "保守重建日志的完整用户窗口 cohort", quality, capabilities, snapshot_only=snapshot_only)
+        "row_level_flags": {flag: sum(flag in values for values in frame.quality_flags) for flag in sorted({flag for values in frame.quality_flags for flag in values})}}
+    return frame, quality, capabilities

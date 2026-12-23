@@ -79,6 +79,13 @@ def prepare_protocol(frame, dataset, top_k=10, seed=42, max_users=None):
     if not isinstance(snapshot_sha256, str) or len(snapshot_sha256) != 64:
         raise ValueError("统一评估必须绑定当前不可变快照的SHA256。")
     parts, valid_start, test_start = chronological_split(frame)
+    split = {"method": "global_distinct_timestamp_70_15_15", "valid_start": valid_start, "test_start": test_start}
+    return assemble_protocol(parts, dataset, top_k, split, SCHEMA, BOOTSTRAP_SEED)
+
+
+def assemble_protocol(parts, dataset, top_k, split_info, schema, bootstrap_seed):
+    """Share catalog, warm-user and target rules across explicitly identified time splits."""
+    snapshot_sha256 = dataset["snapshot_sha256"]
     train = parts["train"]
     catalog = tuple(sorted(train.video_id.unique()))
     catalog_set = set(catalog)
@@ -117,10 +124,10 @@ def prepare_protocol(frame, dataset, top_k=10, seed=42, max_users=None):
             "new_users": int(part.loc[~part.user_id.isin(seen), "user_id"].nunique()),
             "insufficient_history_users": int(part.loc[part.user_id.isin(seen) & ~part.user_id.isin(warm), "user_id"].nunique()),
             "cold_items": int(part.loc[~part.video_id.isin(catalog_set), "video_id"].nunique())}
-    protocol = {"schema": SCHEMA,
+    protocol = {"schema": schema,
         "source": {"dataset_id": dataset["id"], "dataset_version": dataset["version"], "snapshot_sha256": snapshot_sha256,
             "source_quality": dataset.get("quality", {}).get("source_quality", {"status": "legacy_unverified", "upstream_verified": False})},
-        "split": {"method": "global_distinct_timestamp_70_15_15", "valid_start": valid_start, "test_start": test_start,
+        "split": {**split_info,
             "rows": {name: len(part) for name, part in parts.items()}},
         "relevance": "watch_time > 3 seconds OR explicitly known liked=true",
         "candidate_catalog": "all videos exposed in train; full-catalog ranking; no sampled candidate negatives",
@@ -135,7 +142,7 @@ def prepare_protocol(frame, dataset, top_k=10, seed=42, max_users=None):
         "counts": {"train_rows": len(train), "valid_rows": len(parts["valid"]), "test_rows": len(parts["test"]),
             "train_users": int(train.user_id.nunique()), "warm_users": len(warm), "candidate_items": len(catalog),
             **heldout_counts},
-        "confidence_interval": {"method": "percentile user bootstrap", "level": .95, "seed": BOOTSTRAP_SEED}}
+        "confidence_interval": {"method": "percentile user bootstrap", "level": .95, "seed": bootstrap_seed}}
     fingerprint = digest(protocol)
     protocol["fingerprint"] = fingerprint
     return EvaluationPlan(**parts, catalog=catalog, seen={u: frozenset(v) for u, v in seen.items()}, warm_users=warm,

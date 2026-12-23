@@ -1,0 +1,937 @@
+{
+  "schema": "shortvideo-budget-windows-v1",
+  "plan": {
+    "schema": "shortvideo-budget-windows-v1",
+    "previous_report_sha256": "fa665804fc5b7e3e907740f3862783cb897d2d70a7e8c0397dc0445666e82440",
+    "recovered_sha256": "3f1b717bcd085d4fbfe53cac1772cffc0c6fd5ee01d377bad0712602bfd8efe8",
+    "exclude_snapshots": {
+      "sample-100000-9dba3949a677726d": "deb3dcaa982e2bfd2c839c98a13e6b649d93e4816895a012f9d114c127716373",
+      "v2-57ec7d02dcba49166e6fe5c5": "bd87234affd731ee6155fcb959bcf8642ac12e915202db199a925bb89bcd26e1",
+      "v2-94db86a7e0a9738b389eb196": "b8dd294ee985bbc6e28efc109d401b20a040f13a57bae0655892666e9fe9fb3a",
+      "v2-cda89c3eff19a7f4b7716ef6": "b8dd294ee985bbc6e28efc109d401b20a040f13a57bae0655892666e9fe9fb3a",
+      "v2-f5bf1b1cce26aa95c35d801d": "30dae440a8d5f3339e0bdab9c3aa72c2a9bfaf96ca38d274f52b561dbd6007da"
+    },
+    "excluded_pool_sha256": "497cbbf2879281865f08b64cf52f8c9c6ba662bec64828b30b598bedc1463009",
+    "sample": {
+      "seed": 17046,
+      "per_window": 1500,
+      "assignment": "after exclusions sort by SHA256(seed:user_id), take first 4500, assign round-robin to the three dates, no replacement"
+    },
+    "dates": [
+      "2022-09-19",
+      "2022-09-20",
+      "2022-09-21"
+    ],
+    "timezone": "UTC+08:00",
+    "buffer_hours": 6,
+    "split": "24h [midnight, next midnight), freeze all prior exposures for catalog and seen, use labels only before midnight minus 6h. No test-time updates.",
+    "eligibility": "two distinct relevant unbuffered training items, distinct novel in-catalog positive targets, watch >3 seconds or known like",
+    "models": [
+      "popularity",
+      "multi"
+    ],
+    "primary": "multi - popularity, macro NDCG@10",
+    "secondary": [
+      "Recall@10",
+      "Precision@10"
+    ],
+    "top_k": 10,
+    "seeds": [
+      7,
+      42,
+      2026
+    ],
+    "bpr": {
+      "factors": 32,
+      "regularization": 0.002,
+      "batch_size": 256,
+      "learning_rate": 0.03,
+      "epochs": 30
+    },
+    "interval": {
+      "samples": 5000,
+      "seed": 1747,
+      "level": 0.95,
+      "unit": "average fixed seeds per person, resample users within each disjoint window, equal weight for each date"
+    },
+    "minimum_users_per_window": 300,
+    "minimum_delta": 0.001,
+    "budget": {
+      "fit_ms": 6000,
+      "rank_ms": 1000,
+      "amortized_ms": 1.2,
+      "aggregation": "each window median, multi, all caps inclusive"
+    },
+    "timing": {
+      "seed": 42,
+      "threads": 1,
+      "warmup": 1,
+      "repeats": 6,
+      "order": "AB BA AB BA AB BA, full refit, A popularity, B multi",
+      "clock": "perf_counter_ns"
+    },
+    "rule": "require all three cohorts above or at minimum, nonconstant user differences, stratified 95% lower bound at least minimum_delta, all nine seed by date point differences strictly positive and all nine budget checks met; review only, no automatic change",
+    "rationale": "Research scenario only. One aggregate NDCG unit per 1000 eligible users. Local batch target 7 seconds at most, fit 6 seconds, full rank 1 second with at most 1.2 ms per person."
+  },
+  "plan_sha256": "b869de511600ab577d10ee0933a1b27b0549e65bb42f12fd98d79063efe80ca5",
+  "cohort": {
+    "plan_sha256": "b869de511600ab577d10ee0933a1b27b0549e65bb42f12fd98d79063efe80ca5",
+    "source_users": 7054,
+    "earlier": 1130,
+    "prior_pool": 1400,
+    "excluded": 2322,
+    "eligible": 4734,
+    "excluded_sha256": "b014a1d5beaa7fcd516ebd2221b472f8879ce6fe8eb891f8181ef8735c65a5fb",
+    "selected": 4500,
+    "selected_sha256": "4dd01e9d3fa92716b1cf492526212317d8446dd304015cc71bcd90c1656243e8",
+    "overlap": 0,
+    "snapshots": {
+      "2022-09-19": {
+        "users": 1500,
+        "events": 138667,
+        "users_sha256": "660d562ba46d4ea6ba05d20201c0135d4521040a5f28ad0ddcb406008be4901e",
+        "snapshot_sha256": "0b3bd12b0cd7d36cdf3138103c2ac092459d344dcfa9614423b5a95dbfc06072",
+        "quarantined": 2
+      },
+      "2022-09-20": {
+        "users": 1500,
+        "events": 133125,
+        "users_sha256": "4081be77e410dad148889751dec06193e29cabc6cb0ae587a02a6614b7fe9eff",
+        "snapshot_sha256": "4ba5304f3090417837ec44d234e7844277e36640d5d7d697f21ff7f13cee6ec6",
+        "quarantined": 0
+      },
+      "2022-09-21": {
+        "users": 1500,
+        "events": 139593,
+        "users_sha256": "5bd4b3a18bcb7a9bfba5a449e12607565555be82910acdc88d20765b1caad2f3",
+        "snapshot_sha256": "bea6983961454eda9aa0dc5d6c3bb6097c6709e1be96cfdf33c730f10b3baf76",
+        "quarantined": 1
+      }
+    }
+  },
+  "windows": [
+    {
+      "date": "2022-09-19",
+      "users": 723,
+      "targets": 4680,
+      "candidates": 35145,
+      "metrics": {
+        "ndcg": {
+          "delta": 0.00030204742732753187,
+          "interval": [
+            -0.0008167376549164651,
+            0.0015769410718089632
+          ],
+          "seeds": [
+            {
+              "seed": 7,
+              "value": 0.007297538285420175,
+              "delta": 0.0002754955348492235
+            },
+            {
+              "seed": 42,
+              "value": 0.007675912846155727,
+              "delta": 0.000653870095584776
+            },
+            {
+              "seed": 2026,
+              "value": 0.006998819402119547,
+              "delta": -2.3223348451403878e-05
+            }
+          ],
+          "base": 0.007022042750570951,
+          "trial": 0.0073240901778984825,
+          "gained": 21,
+          "lost": 19,
+          "tied": 683
+        },
+        "recall": {
+          "delta": 0.0011670773958197909,
+          "interval": [
+            -0.0005896720652773986,
+            0.003492639347231755
+          ],
+          "seeds": [
+            {
+              "seed": 7,
+              "value": 0.008892991398403292,
+              "delta": 0.0013337285121517487
+            },
+            {
+              "seed": 42,
+              "value": 0.009966819511714504,
+              "delta": 0.0024075566254629596
+            },
+            {
+              "seed": 2026,
+              "value": 0.0073192099360962085,
+              "delta": -0.00024005295015533572
+            }
+          ],
+          "base": 0.007559262886251544,
+          "trial": 0.008726340282071336,
+          "gained": 10,
+          "lost": 10,
+          "tied": 703
+        },
+        "precision": {
+          "delta": 2.879209088758186e-20,
+          "interval": [
+            -0.0005532503457814661,
+            0.0005532503457814662
+          ],
+          "seeds": [
+            {
+              "seed": 7,
+              "value": 0.004840940525587829,
+              "delta": 0.00013831258644536652
+            },
+            {
+              "seed": 42,
+              "value": 0.004702627939142463,
+              "delta": 0.0
+            },
+            {
+              "seed": 2026,
+              "value": 0.004564315352697096,
+              "delta": -0.00013831258644536652
+            }
+          ],
+          "base": 0.004702627939142463,
+          "trial": 0.004702627939142463,
+          "gained": 10,
+          "lost": 10,
+          "tied": 703
+        }
+      },
+      "training": {
+        "train_label_sha256": "65a932c23890e8d126ddf36382aa36234ceab4934f6ede84c304b53c6b648bc0",
+        "train_pair_sha256": "e90260da19e63c2517e4c476fdb0e75ba589387e98d8d762870c6d8723b09a1f",
+        "raw_positive_pairs": 35265,
+        "selected_positive_pairs": 35331,
+        "added_positive_pairs": 66
+      },
+      "split": {
+        "method": "disjoint_calendar_day",
+        "date": "2022-09-19",
+        "timezone": "UTC+08:00",
+        "feedback_end": 1663495200,
+        "test_start": 1663516800,
+        "test_end": 1663603200,
+        "buffered_rows": 9119,
+        "later_rows": 56508,
+        "rows": {
+          "train": 59130,
+          "valid": 0,
+          "test": 23029
+        }
+      },
+      "fingerprint": "cb7665d3d113f846c216581651b4cc973e6180de2701ae685594ef9cfd9ab8b7",
+      "candidate_sha256": "6ff74dabcad184b86354348ba51323f7a66ede4c1503bbb57ec0bb3c38122fc5",
+      "targets_sha256": "28b8ecf969fb8b84dfc13874c0d79c535e0f6f83e21b784b578ab9eb2d917ec1",
+      "snapshot_sha256": "0b3bd12b0cd7d36cdf3138103c2ac092459d344dcfa9614423b5a95dbfc06072",
+      "ranking_sha256": {
+        "popularity": "6e1a297aa0d24b1027ea31c52a36ce69d2967d8dfef11c5c16908403dbfea715",
+        "multi-7": "da95acd18dca76bd40dd2575c8263237c81a3146cef545f5a238a0b7ad70a4a0",
+        "multi-42": "92511262f3053315e99cc3b4995695b00b67cc5f05e0df309805a6eb53d3c0b6",
+        "multi-2026": "866efc99ce790da5b6749f539b8aa0abe7a3b68c5803c41014fc23ee564a0472"
+      },
+      "timing": {
+        "warmup": [
+          {
+            "model": "popularity",
+            "fit_ns": 734597600,
+            "rank_ns": 4387600,
+            "ranking_sha256": "6e1a297aa0d24b1027ea31c52a36ce69d2967d8dfef11c5c16908403dbfea715"
+          },
+          {
+            "model": "multi",
+            "fit_ns": 1828181200,
+            "rank_ns": 322179200,
+            "ranking_sha256": "92511262f3053315e99cc3b4995695b00b67cc5f05e0df309805a6eb53d3c0b6"
+          }
+        ],
+        "rounds": [
+          [
+            {
+              "model": "popularity",
+              "fit_ns": 754752700,
+              "rank_ns": 5444700,
+              "ranking_sha256": "6e1a297aa0d24b1027ea31c52a36ce69d2967d8dfef11c5c16908403dbfea715"
+            },
+            {
+              "model": "multi",
+              "fit_ns": 1849447800,
+              "rank_ns": 320456600,
+              "ranking_sha256": "92511262f3053315e99cc3b4995695b00b67cc5f05e0df309805a6eb53d3c0b6"
+            }
+          ],
+          [
+            {
+              "model": "multi",
+              "fit_ns": 1833120300,
+              "rank_ns": 327848800,
+              "ranking_sha256": "92511262f3053315e99cc3b4995695b00b67cc5f05e0df309805a6eb53d3c0b6"
+            },
+            {
+              "model": "popularity",
+              "fit_ns": 748211300,
+              "rank_ns": 5148300,
+              "ranking_sha256": "6e1a297aa0d24b1027ea31c52a36ce69d2967d8dfef11c5c16908403dbfea715"
+            }
+          ],
+          [
+            {
+              "model": "popularity",
+              "fit_ns": 752267500,
+              "rank_ns": 4812000,
+              "ranking_sha256": "6e1a297aa0d24b1027ea31c52a36ce69d2967d8dfef11c5c16908403dbfea715"
+            },
+            {
+              "model": "multi",
+              "fit_ns": 1816922100,
+              "rank_ns": 328589500,
+              "ranking_sha256": "92511262f3053315e99cc3b4995695b00b67cc5f05e0df309805a6eb53d3c0b6"
+            }
+          ],
+          [
+            {
+              "model": "multi",
+              "fit_ns": 1836560500,
+              "rank_ns": 360683200,
+              "ranking_sha256": "92511262f3053315e99cc3b4995695b00b67cc5f05e0df309805a6eb53d3c0b6"
+            },
+            {
+              "model": "popularity",
+              "fit_ns": 750912700,
+              "rank_ns": 4520200,
+              "ranking_sha256": "6e1a297aa0d24b1027ea31c52a36ce69d2967d8dfef11c5c16908403dbfea715"
+            }
+          ],
+          [
+            {
+              "model": "popularity",
+              "fit_ns": 745082100,
+              "rank_ns": 4661500,
+              "ranking_sha256": "6e1a297aa0d24b1027ea31c52a36ce69d2967d8dfef11c5c16908403dbfea715"
+            },
+            {
+              "model": "multi",
+              "fit_ns": 2074070900,
+              "rank_ns": 421111500,
+              "ranking_sha256": "92511262f3053315e99cc3b4995695b00b67cc5f05e0df309805a6eb53d3c0b6"
+            }
+          ],
+          [
+            {
+              "model": "multi",
+              "fit_ns": 1995405500,
+              "rank_ns": 405136400,
+              "ranking_sha256": "92511262f3053315e99cc3b4995695b00b67cc5f05e0df309805a6eb53d3c0b6"
+            },
+            {
+              "model": "popularity",
+              "fit_ns": 777010700,
+              "rank_ns": 4999500,
+              "ranking_sha256": "6e1a297aa0d24b1027ea31c52a36ce69d2967d8dfef11c5c16908403dbfea715"
+            }
+          ]
+        ],
+        "measured_at": "2026-12-23T04:52:18.045473+00:00",
+        "summary": {
+          "popularity": {
+            "fit": {
+              "median_ms": 751.5901,
+              "min_ms": 745.0821,
+              "max_ms": 777.0107
+            },
+            "rank": {
+              "median_ms": 4.90575,
+              "min_ms": 4.5202,
+              "max_ms": 5.4447
+            },
+            "amortized_ms": 0.006785269709543569
+          },
+          "multi": {
+            "fit": {
+              "median_ms": 1843.00415,
+              "min_ms": 1816.9221,
+              "max_ms": 2074.0709
+            },
+            "rank": {
+              "median_ms": 344.63635,
+              "min_ms": 320.4566,
+              "max_ms": 421.1115
+            },
+            "amortized_ms": 0.47667544951590596
+          }
+        }
+      }
+    },
+    {
+      "date": "2022-09-20",
+      "users": 749,
+      "targets": 5224,
+      "candidates": 45061,
+      "metrics": {
+        "ndcg": {
+          "delta": 0.0005891063740472346,
+          "interval": [
+            -0.00012924825919505024,
+            0.0013260738245754718
+          ],
+          "seeds": [
+            {
+              "seed": 7,
+              "value": 0.002624211715523281,
+              "delta": 0.0007899610768945969
+            },
+            {
+              "seed": 42,
+              "value": 0.0018912222363971158,
+              "delta": 5.697159776843193e-05
+            },
+            {
+              "seed": 2026,
+              "value": 0.002754637086107359,
+              "delta": 0.0009203864474786751
+            }
+          ],
+          "base": 0.001834250638628684,
+          "trial": 0.0024233570126759186,
+          "gained": 24,
+          "lost": 6,
+          "tied": 719
+        },
+        "recall": {
+          "delta": 0.00022002415981031484,
+          "interval": [
+            -0.0007983208876703544,
+            0.0011413482980240919
+          ],
+          "seeds": [
+            {
+              "seed": 7,
+              "value": 0.0021846507801748633,
+              "delta": 0.00015079540320892115
+            },
+            {
+              "seed": 42,
+              "value": 0.0017607225507515877,
+              "delta": -0.00027313282621435424
+            },
+            {
+              "seed": 2026,
+              "value": 0.00281626527940232,
+              "delta": 0.000782409902436378
+            }
+          ],
+          "base": 0.002033855376965942,
+          "trial": 0.002253879536776257,
+          "gained": 18,
+          "lost": 8,
+          "tied": 723
+        },
+        "precision": {
+          "delta": 0.0003115264797507788,
+          "interval": [
+            -0.0004895416110369383,
+            0.0011125945705384957
+          ],
+          "seeds": [
+            {
+              "seed": 7,
+              "value": 0.002136181575433912,
+              "delta": 0.00040053404539385856
+            },
+            {
+              "seed": 42,
+              "value": 0.0014686248331108145,
+              "delta": -0.000267022696929239
+            },
+            {
+              "seed": 2026,
+              "value": 0.0025367156208277704,
+              "delta": 0.0008010680907877171
+            }
+          ],
+          "base": 0.0017356475300400534,
+          "trial": 0.0020471740097908323,
+          "gained": 18,
+          "lost": 8,
+          "tied": 723
+        }
+      },
+      "training": {
+        "train_label_sha256": "e91a63d09bc3dc546864e219663c014eaf6d722264112966bcff9a24dce181a2",
+        "train_pair_sha256": "247684f98514309dbb560f6d3192bbac6d514fd994ceb45d1492c970ee008bbf",
+        "raw_positive_pairs": 51929,
+        "selected_positive_pairs": 51993,
+        "added_positive_pairs": 64
+      },
+      "split": {
+        "method": "disjoint_calendar_day",
+        "date": "2022-09-20",
+        "timezone": "UTC+08:00",
+        "feedback_end": 1663581600,
+        "test_start": 1663603200,
+        "test_end": 1663689600,
+        "buffered_rows": 9588,
+        "later_rows": 31365,
+        "rows": {
+          "train": 80346,
+          "valid": 0,
+          "test": 21414
+        }
+      },
+      "fingerprint": "726ab5690838671b3cbac200d713cd0878a654a5145b7a88735abd4a3e14b904",
+      "candidate_sha256": "8312b371a1b51b357a2473015365cbac28166b6f27b10df930585769e3074a1f",
+      "targets_sha256": "dd2ea5ff1fc360761dae4c4e9a2daa4a479719758660188354614b6c785418d4",
+      "snapshot_sha256": "4ba5304f3090417837ec44d234e7844277e36640d5d7d697f21ff7f13cee6ec6",
+      "ranking_sha256": {
+        "popularity": "c31ca21883dcfdd5573a8feca9c67c4ebd7e7fd27a72634ebbf144c6a03372bc",
+        "multi-7": "a71f6473b30c43b1dd7e1e9ce108b83f815fd436460f57faeb60e163034f8959",
+        "multi-42": "006bbbb32ac589db97dbd09a1d80f1fd327f471f60270339abd9fc785cdbadcb",
+        "multi-2026": "43e1d27059bc6e409ae4d4ec8a960c450a249ea8fcf2089655ab38406452852c"
+      },
+      "timing": {
+        "warmup": [
+          {
+            "model": "popularity",
+            "fit_ns": 1017138900,
+            "rank_ns": 5777800,
+            "ranking_sha256": "c31ca21883dcfdd5573a8feca9c67c4ebd7e7fd27a72634ebbf144c6a03372bc"
+          },
+          {
+            "model": "multi",
+            "fit_ns": 3055676200,
+            "rank_ns": 589511800,
+            "ranking_sha256": "006bbbb32ac589db97dbd09a1d80f1fd327f471f60270339abd9fc785cdbadcb"
+          }
+        ],
+        "rounds": [
+          [
+            {
+              "model": "popularity",
+              "fit_ns": 1062427000,
+              "rank_ns": 5494900,
+              "ranking_sha256": "c31ca21883dcfdd5573a8feca9c67c4ebd7e7fd27a72634ebbf144c6a03372bc"
+            },
+            {
+              "model": "multi",
+              "fit_ns": 3057090700,
+              "rank_ns": 521877900,
+              "ranking_sha256": "006bbbb32ac589db97dbd09a1d80f1fd327f471f60270339abd9fc785cdbadcb"
+            }
+          ],
+          [
+            {
+              "model": "multi",
+              "fit_ns": 2770267500,
+              "rank_ns": 514747800,
+              "ranking_sha256": "006bbbb32ac589db97dbd09a1d80f1fd327f471f60270339abd9fc785cdbadcb"
+            },
+            {
+              "model": "popularity",
+              "fit_ns": 982840100,
+              "rank_ns": 5573300,
+              "ranking_sha256": "c31ca21883dcfdd5573a8feca9c67c4ebd7e7fd27a72634ebbf144c6a03372bc"
+            }
+          ],
+          [
+            {
+              "model": "popularity",
+              "fit_ns": 1094403900,
+              "rank_ns": 5177000,
+              "ranking_sha256": "c31ca21883dcfdd5573a8feca9c67c4ebd7e7fd27a72634ebbf144c6a03372bc"
+            },
+            {
+              "model": "multi",
+              "fit_ns": 3253024700,
+              "rank_ns": 700248000,
+              "ranking_sha256": "006bbbb32ac589db97dbd09a1d80f1fd327f471f60270339abd9fc785cdbadcb"
+            }
+          ],
+          [
+            {
+              "model": "multi",
+              "fit_ns": 2957524800,
+              "rank_ns": 529005400,
+              "ranking_sha256": "006bbbb32ac589db97dbd09a1d80f1fd327f471f60270339abd9fc785cdbadcb"
+            },
+            {
+              "model": "popularity",
+              "fit_ns": 1254073300,
+              "rank_ns": 6130200,
+              "ranking_sha256": "c31ca21883dcfdd5573a8feca9c67c4ebd7e7fd27a72634ebbf144c6a03372bc"
+            }
+          ],
+          [
+            {
+              "model": "popularity",
+              "fit_ns": 1204815900,
+              "rank_ns": 6215300,
+              "ranking_sha256": "c31ca21883dcfdd5573a8feca9c67c4ebd7e7fd27a72634ebbf144c6a03372bc"
+            },
+            {
+              "model": "multi",
+              "fit_ns": 3134149400,
+              "rank_ns": 516666200,
+              "ranking_sha256": "006bbbb32ac589db97dbd09a1d80f1fd327f471f60270339abd9fc785cdbadcb"
+            }
+          ],
+          [
+            {
+              "model": "multi",
+              "fit_ns": 3036939500,
+              "rank_ns": 520268300,
+              "ranking_sha256": "006bbbb32ac589db97dbd09a1d80f1fd327f471f60270339abd9fc785cdbadcb"
+            },
+            {
+              "model": "popularity",
+              "fit_ns": 1044022000,
+              "rank_ns": 5250200,
+              "ranking_sha256": "c31ca21883dcfdd5573a8feca9c67c4ebd7e7fd27a72634ebbf144c6a03372bc"
+            }
+          ]
+        ],
+        "measured_at": "2026-12-23T04:53:07.053092+00:00",
+        "summary": {
+          "popularity": {
+            "fit": {
+              "median_ms": 1078.41545,
+              "min_ms": 982.8401,
+              "max_ms": 1254.0733
+            },
+            "rank": {
+              "median_ms": 5.5341000000000005,
+              "min_ms": 5.177,
+              "max_ms": 6.2153
+            },
+            "amortized_ms": 0.007388651535380508
+          },
+          "multi": {
+            "fit": {
+              "median_ms": 3047.0151,
+              "min_ms": 2770.2675,
+              "max_ms": 3253.0247
+            },
+            "rank": {
+              "median_ms": 521.0731,
+              "min_ms": 514.7478,
+              "max_ms": 700.248
+            },
+            "amortized_ms": 0.6956917222963951
+          }
+        }
+      }
+    },
+    {
+      "date": "2022-09-21",
+      "users": 782,
+      "targets": 5726,
+      "candidates": 56692,
+      "metrics": {
+        "ndcg": {
+          "delta": 0.002320553157055485,
+          "interval": [
+            0.0012366457142104932,
+            0.0035519437392396913
+          ],
+          "seeds": [
+            {
+              "seed": 7,
+              "value": 0.005718420811255798,
+              "delta": 0.0031406926352251555
+            },
+            {
+              "seed": 42,
+              "value": 0.0034775417647616652,
+              "delta": 0.000899813588731023
+            },
+            {
+              "seed": 2026,
+              "value": 0.005498881423240917,
+              "delta": 0.002921153247210276
+            }
+          ],
+          "base": 0.002577728176030642,
+          "trial": 0.004898281333086126,
+          "gained": 39,
+          "lost": 6,
+          "tied": 737
+        },
+        "recall": {
+          "delta": 0.0021292116770002716,
+          "interval": [
+            0.0005886147381679912,
+            0.004193827019945747
+          ],
+          "seeds": [
+            {
+              "seed": 7,
+              "value": 0.006549523801410957,
+              "delta": 0.002989513096129537
+            },
+            {
+              "seed": 42,
+              "value": 0.004828008397288722,
+              "delta": 0.0012679976920073018
+            },
+            {
+              "seed": 2026,
+              "value": 0.005690134948145396,
+              "delta": 0.002130124242863976
+            }
+          ],
+          "base": 0.0035600107052814202,
+          "trial": 0.005689222382281692,
+          "gained": 33,
+          "lost": 6,
+          "tied": 743
+        },
+        "precision": {
+          "delta": 0.0014066496163682865,
+          "interval": [
+            0.0005541346973572037,
+            0.0023017902813299235
+          ],
+          "seeds": [
+            {
+              "seed": 7,
+              "value": 0.00370843989769821,
+              "delta": 0.0020460358056265987
+            },
+            {
+              "seed": 42,
+              "value": 0.0025575447570332483,
+              "delta": 0.000895140664961637
+            },
+            {
+              "seed": 2026,
+              "value": 0.0029411764705882357,
+              "delta": 0.0012787723785166241
+            }
+          ],
+          "base": 0.0016624040920716113,
+          "trial": 0.003069053708439898,
+          "gained": 33,
+          "lost": 6,
+          "tied": 743
+        }
+      },
+      "training": {
+        "train_label_sha256": "aa771c2681e1e96a218455ac9a18b8c443315267144f0ee902524ab4e0da9ad2",
+        "train_pair_sha256": "89568b9b88d210e9ebb739b25ffd37e5fcda356057a5c236202ccaa4737585f4",
+        "raw_positive_pairs": 69004,
+        "selected_positive_pairs": 69088,
+        "added_positive_pairs": 84
+      },
+      "split": {
+        "method": "disjoint_calendar_day",
+        "date": "2022-09-21",
+        "timezone": "UTC+08:00",
+        "feedback_end": 1663668000,
+        "test_start": 1663689600,
+        "test_end": 1663776000,
+        "buffered_rows": 10528,
+        "later_rows": 12963,
+        "rows": {
+          "train": 107430,
+          "valid": 0,
+          "test": 19200
+        }
+      },
+      "fingerprint": "302559ef6922e5e06e400dc5c7c0d8c9a843c0c31a7a40b7c17b9fb9b18e884c",
+      "candidate_sha256": "797c6efe4663827ac5f680611709c31836807112b273b5c8f61f9e262b1682fc",
+      "targets_sha256": "91fa666e1201daee3e46956b74fed01d78cb87cab522171a266f4f3c10a62408",
+      "snapshot_sha256": "bea6983961454eda9aa0dc5d6c3bb6097c6709e1be96cfdf33c730f10b3baf76",
+      "ranking_sha256": {
+        "popularity": "849fdcaf28e6797d8e64a7eb5b22f9bb7883f0d919057bc5e55c877345993e7b",
+        "multi-7": "45a0acf41795d68a2cf15e314e72c0cc3ab80531e3e3e96c11428ec1a9410b1a",
+        "multi-42": "0d3f08d0d7612a6c38d3feb4b49faf81391aaba178c9e39ed2d9d28773863f51",
+        "multi-2026": "b4a96b800d1da029397c38788e0981ec439c965ad0996a61fe1a5ce2466d19a5"
+      },
+      "timing": {
+        "warmup": [
+          {
+            "model": "popularity",
+            "fit_ns": 1242306200,
+            "rank_ns": 5280400,
+            "ranking_sha256": "849fdcaf28e6797d8e64a7eb5b22f9bb7883f0d919057bc5e55c877345993e7b"
+          },
+          {
+            "model": "multi",
+            "fit_ns": 3846018400,
+            "rank_ns": 663494500,
+            "ranking_sha256": "0d3f08d0d7612a6c38d3feb4b49faf81391aaba178c9e39ed2d9d28773863f51"
+          }
+        ],
+        "rounds": [
+          [
+            {
+              "model": "popularity",
+              "fit_ns": 1293448400,
+              "rank_ns": 6342300,
+              "ranking_sha256": "849fdcaf28e6797d8e64a7eb5b22f9bb7883f0d919057bc5e55c877345993e7b"
+            },
+            {
+              "model": "multi",
+              "fit_ns": 3786281800,
+              "rank_ns": 658698600,
+              "ranking_sha256": "0d3f08d0d7612a6c38d3feb4b49faf81391aaba178c9e39ed2d9d28773863f51"
+            }
+          ],
+          [
+            {
+              "model": "multi",
+              "fit_ns": 3677280500,
+              "rank_ns": 659639800,
+              "ranking_sha256": "0d3f08d0d7612a6c38d3feb4b49faf81391aaba178c9e39ed2d9d28773863f51"
+            },
+            {
+              "model": "popularity",
+              "fit_ns": 1295040000,
+              "rank_ns": 5527700,
+              "ranking_sha256": "849fdcaf28e6797d8e64a7eb5b22f9bb7883f0d919057bc5e55c877345993e7b"
+            }
+          ],
+          [
+            {
+              "model": "popularity",
+              "fit_ns": 1302375300,
+              "rank_ns": 5179000,
+              "ranking_sha256": "849fdcaf28e6797d8e64a7eb5b22f9bb7883f0d919057bc5e55c877345993e7b"
+            },
+            {
+              "model": "multi",
+              "fit_ns": 3725290500,
+              "rank_ns": 725179200,
+              "ranking_sha256": "0d3f08d0d7612a6c38d3feb4b49faf81391aaba178c9e39ed2d9d28773863f51"
+            }
+          ],
+          [
+            {
+              "model": "multi",
+              "fit_ns": 3611974200,
+              "rank_ns": 867251900,
+              "ranking_sha256": "0d3f08d0d7612a6c38d3feb4b49faf81391aaba178c9e39ed2d9d28773863f51"
+            },
+            {
+              "model": "popularity",
+              "fit_ns": 1251872400,
+              "rank_ns": 5169800,
+              "ranking_sha256": "849fdcaf28e6797d8e64a7eb5b22f9bb7883f0d919057bc5e55c877345993e7b"
+            }
+          ],
+          [
+            {
+              "model": "popularity",
+              "fit_ns": 1226908000,
+              "rank_ns": 5446600,
+              "ranking_sha256": "849fdcaf28e6797d8e64a7eb5b22f9bb7883f0d919057bc5e55c877345993e7b"
+            },
+            {
+              "model": "multi",
+              "fit_ns": 3747767000,
+              "rank_ns": 863474900,
+              "ranking_sha256": "0d3f08d0d7612a6c38d3feb4b49faf81391aaba178c9e39ed2d9d28773863f51"
+            }
+          ],
+          [
+            {
+              "model": "multi",
+              "fit_ns": 4176831100,
+              "rank_ns": 753783300,
+              "ranking_sha256": "0d3f08d0d7612a6c38d3feb4b49faf81391aaba178c9e39ed2d9d28773863f51"
+            },
+            {
+              "model": "popularity",
+              "fit_ns": 1303958000,
+              "rank_ns": 6189400,
+              "ranking_sha256": "849fdcaf28e6797d8e64a7eb5b22f9bb7883f0d919057bc5e55c877345993e7b"
+            }
+          ]
+        ],
+        "measured_at": "2026-12-23T04:54:09.200460+00:00",
+        "summary": {
+          "popularity": {
+            "fit": {
+              "median_ms": 1294.2442,
+              "min_ms": 1226.908,
+              "max_ms": 1303.958
+            },
+            "rank": {
+              "median_ms": 5.48715,
+              "min_ms": 5.1698,
+              "max_ms": 6.3423
+            },
+            "amortized_ms": 0.007016815856777494
+          },
+          "multi": {
+            "fit": {
+              "median_ms": 3736.52875,
+              "min_ms": 3611.9742,
+              "max_ms": 4176.8311
+            },
+            "rank": {
+              "median_ms": 739.48125,
+              "min_ms": 658.6986,
+              "max_ms": 867.2519
+            },
+            "amortized_ms": 0.9456281969309464
+          }
+        }
+      }
+    }
+  ],
+  "environment": {
+    "os": "Windows-11-10.0.22631-SP0",
+    "cpu": "Intel64 Family 6 Model 191 Stepping 2, GenuineIntel",
+    "logical_cpus": 20,
+    "python": "3.14.0",
+    "numpy": "2.3.4",
+    "pandas": "2.3.3",
+    "threadpoolctl": "3.6.0",
+    "pools": [
+      {
+        "internal_api": "openblas",
+        "version": "0.3.30",
+        "num_threads": 1
+      }
+    ],
+    "clock": "perf_counter_ns"
+  },
+  "pooled": {
+    "ndcg": {
+      "delta": 0.0010705689861434172,
+      "interval": [
+        0.00048023779890890057,
+        0.001710644340375602
+      ]
+    },
+    "recall": {
+      "delta": 0.0011721044108767924,
+      "interval": [
+        0.0002778528834246584,
+        0.002198809081861585
+      ]
+    },
+    "precision": {
+      "delta": 0.0005727253653730217,
+      "interval": [
+        0.00013652220415164373,
+        0.0010101018909820145
+      ]
+    }
+  },
+  "decision": {
+    "adequate": true,
+    "positive": 8,
+    "consistent": false,
+    "meaningful": false,
+    "within_budget": 9,
+    "checks": 9,
+    "review": false
+  }
+}

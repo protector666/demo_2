@@ -8,16 +8,19 @@ import { rankingPercent } from '../../experiments'
 import { accuracyNames } from '../../strategy'
 import { comparisonLines, decision, modelNames, pairedIds } from '../../reliability'
 import DataState from '../DataState.vue'
+import WindowDecision from './WindowDecision.vue'
 import ControlledTiming from './ControlledTiming.vue'
 import './reliability.css'
 
 const props=defineProps({groups:Array})
 const emit=defineEmits(['back','inspect'])
 const params=()=>({dataset_id:state.dataset, expected_version:selectedDataset.value?.version})
-const {data,loading,error,reload}=useQuery('/experiments/reliability',params,false)
-const report=computed(()=>data.value?.report)
-const modes={holdout:'独立留出',development:'历史对照',timing:'受控计时'}
+const modes={holdout:'独立留出',development:'历史对照',timing:'受控计时',windows:'跨窗决策'}
 const mode=ref('holdout'), metric=ref('ndcg'), index=ref(0)
+const crossWindow=computed(()=>mode.value==='windows')
+const endpoint=()=>crossWindow.value?'/experiments/windows':'/experiments/reliability'
+const {data,loading,error,reload}=useQuery(endpoint,params,false)
+const report=computed(()=>data.value?.report)
 const cohort=computed(()=>report.value[mode.value])
 const pair=computed(()=>cohort.value.comparisons[mode.value==='development'?0:index.value])
 const summary=computed(()=>pair.value.metrics[metric.value])
@@ -30,7 +33,8 @@ onScopeDispose(()=>controller.abort())
 async function download() {
   exporting.value=true
   downloadError.value=''
-  const path='/api/experiments/reliability?'+queryString({...params(),download:1})
+  const study=crossWindow.value?'windows':'reliability'
+  const path='/api'+endpoint()+'?'+queryString({...params(),download:1})
   try {
     const response=await fetch(path,{signal:controller.signal})
     if(!response.ok) throw await responseError(response)
@@ -38,7 +42,7 @@ async function download() {
     const url=URL.createObjectURL(await response.blob())
     const link=document.createElement('a')
     link.href=url
-    link.download='PulseLens-reliability.json'
+    link.download='PulseLens-'+study+'.json'
     link.click()
     setTimeout(()=>URL.revokeObjectURL(url),1000)
   } catch (err) {
@@ -53,28 +57,28 @@ function formatCI(row) {
 
 <template>
   <div class="reliability">
+    <div class="review-tools">
+      <div class="review-switch" role="group" aria-label="复核内容">
+        <button v-for="(label,key) in modes" :key="key" :aria-pressed="key===mode" @click="mode=key; downloadError=''">{{label}}</button>
+      </div>
+      <div class="review-actions">
+        <button class="text-btn" @click="emit('back')"><ArrowLeft :size="14"/> 返回策略选择</button>
+        <button v-if="report&&!loading&&!error" class="btn" :disabled="exporting" @click="download">
+          <Download :size="14"/> {{exporting?'正在核验报告…':crossWindow?'下载锁定报告':'下载完整复核报告'}}
+        </button>
+      </div>
+    </div>
     <DataState v-if="loading||error" :loading="loading" :error="error" @retry="reload"/>
     <section v-else-if="!report" class="panel review-empty" role="status">
       <h2>暂无可复核的留出实验</h2>
       <p>{{data?.reason}}</p>
       <button class="btn" @click="reload">重新核验</button>
-      <button class="text-btn" @click="emit('back')">返回策略选择</button>
     </section>
     <template v-else>
-      <div class="review-tools">
-        <div class="review-switch" role="group" aria-label="复核内容">
-          <button v-for="(label,key) in modes" :key="key" :aria-pressed="key===mode" @click="mode=key">{{label}}</button>
-        </div>
-        <div class="review-actions">
-          <button class="text-btn" @click="emit('back')"><ArrowLeft :size="14"/> 返回策略选择</button>
-          <button class="btn" :disabled="exporting" @click="download">
-            <Download :size="14"/> {{exporting?'正在核验报告…':'下载完整复核报告'}}
-          </button>
-        </div>
-      </div>
       <p v-if="downloadError" role="alert">{{downloadError}}</p>
 
-      <ControlledTiming v-if="mode==='timing'" :report="report"/>
+      <WindowDecision v-if="crossWindow" :report="report"/>
+      <ControlledTiming v-else-if="mode==='timing'" :report="report"/>
       <section v-else class="panel review-body">
         <header class="review-head">
           <div>
