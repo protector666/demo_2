@@ -1,6 +1,6 @@
 # PulseLens 项目现状
 
-**2026-12-23 开发进度**　[第十六阶段](STAGE16.md)已在本地 `feature/stage16-model-reliability` 完成本机验收，46 项中完成 45 项。复核方案 `eb26a5f`，实现 `50dde15`。独立留出主指标的用户配对区间包含零，默认策略保留。第十四至十六阶段未推送。第十三阶段已同步至 [GitHub 功能分支](https://github.com/protector666/demo_2/tree/feature/stage13-recovery-validation)。开发版本为 `1.32.0-rc.1`，保留 `1.31.0` 正式清单。QA-001 异机安装、移动端与答辩暂缓。
+**2026-12-23 开发进度**　[第十七阶段](STAGE17.md)已在本地 `feature/stage17-window-validation` 完成本机验收，50 项中完成 49 项。锁定方案 `0c5dba1`，实现 `14615b8`。三日等权收益区间下界未达到预设门槛，保留默认策略。第十四至十七阶段未推送。第十三阶段已同步至 [GitHub 功能分支](https://github.com/protector666/demo_2/tree/feature/stage13-recovery-validation)。开发版本为 `1.32.0-rc.1`，保留 `1.31.0` 正式清单。QA-001 异机安装、移动端与答辩暂缓。
 
 ## 开发进度
 

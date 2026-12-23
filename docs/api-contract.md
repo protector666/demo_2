@@ -68,6 +68,14 @@
 - `report.holdout` 和 `report.development` 各有独立的样本、协议、候选和目标指纹。每个 `comparisons` 项按 `b − a` 计算。`seeds[].metrics` 为单种子结果，`metrics` 为逐人合并后的统计。差值、区间和标准差为比例值，乘以 100 得百分点。区间在少于 30 人或差值恒定时为空。`supported` 记录该项数值是否满足同向和区间门槛，仅 `plan.primary` 指定的独立留出比较用于决策。
 - `timing.rounds` 按执行顺序保存纳秒值和榜单指纹，`timing.summary` 使用毫秒。只比较该批测量，不与历史矩阵的 `seconds` 拼接。边界及重放命令见[第十六阶段](STAGE16.md)。
 
+### 跨窗决策
+
+`GET /api/experiments/windows` 沿用[稳定性复核](#稳定性复核)的 `dataset_id`、`expected_version`、`download` 和响应约定。在同一次只读请求中复核当前版本、开发快照、六份历史凭证、第十六阶段汇总、[跨窗方案](window-plan.json)和[跨窗报告](window-results.json)。来源或版本无匹配研究时返回 `available:false`，冲突、凭证损坏或下载不可用时返回 409。
+
+- `windows` 按日期升序返回。每窗含候选、目标与协议摘要、三种子配对结果、按人平均后的增减人数，以及预热、六轮计时和榜单指纹。日期采用 UTC+8，当日零点含、次日零点不含。各日期用户不交叉。
+- `pooled` 按日期等权，用户只在各自日期内重采样。指标和 `minimum_delta` 是比例，页面乘 100 显示百分点。原始计时是纳秒，预算与中位数是毫秒。`decision.review` 仅用于判断是否进入人工复核，实际默认模型不变。
+- `download=1` 直接返回锁定报告 JSON。页面试算只使用内存中的副本，试算值不随请求或附件传递。接口不触发训练、计时和版本激活。复算见[第十七阶段](STAGE17.md#复算步骤)。
+
 ### 推荐效果诊断
 
 `POST /api/experiments/diagnostics` 是只读分析。提供 `expected_version` 和按基准、对比排序的 `experiment_ids`，接受 1 至 2 个不同实验。仅限当前 ShortVideo 版本的同快照、同协议、同 K 测试榜单。每次核验快照、实验文件、模型摘要与保存记录，按原评估器复算用户、目标时间、命中与指标。生产训练与数据写入路径不参与读取。

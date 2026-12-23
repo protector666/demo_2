@@ -1,5 +1,9 @@
 # 可选的真实算法训练
 
+## 跨窗决策复核
+
+[第十七阶段](../docs/STAGE17.md#复算步骤)沿用 `requirements-reliability.txt`。用 `window_data.py` 从核验过的来源构建三个互斥用户组，`run_window_validation.py` 在各自窗口拟合并重放。普通工作台只读取[已冻结汇总](../docs/window-results.json)，无需生成用户文件或重新计时。
+
 ## 独立留出复核
 
 推荐实验室直接读取[匿名汇总](../docs/reliability-results.json)。在独立研究环境中重放或测量时，另安装 `research/requirements-reliability.txt`，按[第十六阶段复算步骤](../docs/STAGE16.md#复算步骤)核对输入与输出目录。`reliability_data.py` 生成独立样本，`run_reliability.py` 支持校验下载文件或在新目录重新计时。原有报告、榜单与当前数据库均不需要覆盖。
