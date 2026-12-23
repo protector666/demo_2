@@ -1,0 +1,126 @@
+{
+  "dataset_id": "vk_lsvd",
+  "source_sha256": "7f9f5ebbae6362e72a59f6690fa12b0cb2471e7c54f78fa2b46dcb78820fbbb5",
+  "source_manifest_sha256": "f5c3f278990745c684c6c733e65fdfb8bef431ccbd62d6335972158aa06a4b71",
+  "excluded_version": "v2-eb544ef0f5c5a29653f014b4",
+  "excluded_sha256": "8146e877dacfd350186e6067d2ed01106bc3bf7dafa21a52ff1bddb6f679ce7e",
+  "history": [
+    0,
+    12
+  ],
+  "bpr": {
+    "factors": 32,
+    "regularization": 0.002,
+    "batch_size": 256,
+    "learning_rate": 0.03,
+    "epochs": 30
+  },
+  "seeds": [
+    7,
+    42,
+    2026
+  ],
+  "top_k": 10,
+  "relevance": "timespent > 3 or like; BPR training adds share or bookmark. Initial warm users >=2 relevant distinct items. Score if any distinct relevant unseen target; include out-of-catalog.",
+  "interval": {
+    "samples": 5000,
+    "seed": 2162,
+    "minimum_users": 30,
+    "level": 0.95,
+    "unit": "paired percentile bootstrap by user, suppress constant differences"
+  },
+  "schema": "vk-fusion-v1",
+  "previous_sha256": "de57f401c2c8bc71b32cd024064b650daea7f5624c5160accd371ec62bc3b81c",
+  "sample": {
+    "users": 2400,
+    "seed": 21062,
+    "order": "week 00-12 ascending SHA256(seed:user_id), exclude workspace and all stage 18-20 cohorts"
+  },
+  "windows": [
+    [
+      15,
+      16
+    ],
+    [
+      19,
+      20
+    ],
+    [
+      23,
+      24
+    ]
+  ],
+  "bands": [
+    [
+      2,
+      9
+    ],
+    [
+      10,
+      29
+    ],
+    [
+      30,
+      null
+    ]
+  ],
+  "band_basis": "distinct relevant items in weeks 00-12 only",
+  "policies": [
+    "heat",
+    "bpr",
+    "blend",
+    "safe_heat",
+    "safe_blend"
+  ],
+  "ranking": "Entire historical catalog excluding seen. Heat by distinct relevant users in last two weeks. BPR refit on all past observations. String item ID breaks ties. Weighted reciprocal rank fusion over union of top depths, missing contributes zero.",
+  "depth": 200,
+  "offset": 20,
+  "heat_weight": 0.6,
+  "allocation": "Order users by SHA256(21063:user_id); greedily take nine eligible items then scan from SHA256(21064:user_id) modulo depth for slot ten. At most one item per author per list, per-video cap floor(0.45*N). Never relax.",
+  "cap": 0.45,
+  "limits": {
+    "max_top_share": 0.6,
+    "min_coverage": 0.005,
+    "min_diversity": 0.5,
+    "min_author_ratio": 0.95,
+    "budget_ms": 45000
+  },
+  "diversity": "1 minus mean intersection size over all unordered distinct user pairs divided by 10. Author ratio is mean distinct authors per list divided by 10. Coverage over current catalog. Concentration top ten items' share of all positions.",
+  "timing": {
+    "seed": 42,
+    "threads": 1,
+    "repeats": 3,
+    "unit": "perf_counter_ns. Per cutoff one warmup then three rotated passes. Charge common preparation plus all required retrieval, fit, fusion and allocation stages to each policy. Median of three cumulative sums for three batches. Exclude disk, metric scoring and serialization."
+  },
+  "contrasts": [
+    [
+      "safe_heat",
+      "safe_blend"
+    ],
+    [
+      "heat",
+      "safe_blend"
+    ],
+    [
+      "bpr",
+      "safe_blend"
+    ],
+    [
+      "blend",
+      "safe_blend"
+    ],
+    [
+      "heat",
+      "blend"
+    ],
+    [
+      "bpr",
+      "blend"
+    ],
+    [
+      "heat",
+      "safe_heat"
+    ]
+  ],
+  "primary": "safe_blend minus safe_heat, paired user macro across eligible windows. Only compare deployable options meeting all exposure bounds in every window and seed plus common cumulative budget. No winner unless both eligible and interval excludes zero. Groups and remaining contrasts exploratory. No deployment."
+}
