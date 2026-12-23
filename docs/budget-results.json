@@ -1,0 +1,2879 @@
+{
+  "plan": {
+    "dataset_id": "vk_lsvd",
+    "source_sha256": "7f9f5ebbae6362e72a59f6690fa12b0cb2471e7c54f78fa2b46dcb78820fbbb5",
+    "source_manifest_sha256": "f5c3f278990745c684c6c733e65fdfb8bef431ccbd62d6335972158aa06a4b71",
+    "excluded_version": "v2-eb544ef0f5c5a29653f014b4",
+    "excluded_sha256": "8146e877dacfd350186e6067d2ed01106bc3bf7dafa21a52ff1bddb6f679ce7e",
+    "history": [
+      0,
+      12
+    ],
+    "bpr": {
+      "factors": 32,
+      "regularization": 0.002,
+      "batch_size": 256,
+      "learning_rate": 0.03,
+      "epochs": 30
+    },
+    "seeds": [
+      7,
+      42,
+      2026
+    ],
+    "top_k": 10,
+    "relevance": "timespent > 3 or like; BPR training adds share or bookmark. Initial warm users >=2 relevant distinct items. Score if any distinct relevant unseen target; include out-of-catalog.",
+    "interval": {
+      "samples": 5000,
+      "seed": 2266,
+      "minimum_users": 30,
+      "level": 0.95,
+      "unit": "paired percentile bootstrap by user, suppress constant differences"
+    },
+    "schema": "vk-budget-v1",
+    "previous_sha256": "006729776f5b8fa8c64dd7c8d7f904cf4031c1f2036fb7d1047bfc19ae11c706",
+    "sample": {
+      "users": 2400,
+      "seed": 22066,
+      "order": "week 00-12 ascending SHA256(seed:user_id), exclude workspace and complete cohorts 18 through 21"
+    },
+    "windows": [
+      [
+        15,
+        16
+      ],
+      [
+        19,
+        20
+      ],
+      [
+        23,
+        24
+      ]
+    ],
+    "bands": [
+      [
+        2,
+        9
+      ],
+      [
+        10,
+        29
+      ],
+      [
+        30,
+        null
+      ]
+    ],
+    "band_basis": "distinct relevant items in weeks 00-12 only",
+    "policies": {
+      "heat": [],
+      "once": [
+        14
+      ],
+      "select_once": [
+        14
+      ],
+      "rolling": [
+        14,
+        18,
+        22
+      ],
+      "select_rolling": [
+        14,
+        18,
+        22
+      ]
+    },
+    "ranking": "All arms use current two-week heat, historical catalog and seen filter, stage 21 constrained allocation. For selected users fuse current heat with BPR at latest listed checkpoint over its catalog minus current seen. select_* calls BPR only for >=10 initial distinct relevant items; all training uses entire historical sample. Same depth and reciprocal rule as stage 21.",
+    "depth": 200,
+    "offset": 20,
+    "heat_weight": 0.6,
+    "allocation": "Order users by SHA256(21063:user_id); greedily take nine eligible items then scan from SHA256(21064:user_id) modulo depth for slot ten. At most one item per author per list, per-video cap floor(0.45*N). Never relax.",
+    "cap": 0.45,
+    "limits": {
+      "max_top_share": 0.6,
+      "min_coverage": 0.005,
+      "min_diversity": 0.5,
+      "min_author_ratio": 0.95,
+      "budget_ms": 9000
+    },
+    "diversity": "1 minus mean intersection size over all unordered distinct user pairs divided by 10. Author ratio is mean distinct authors per list divided by 10. Coverage over current catalog. Concentration top ten items' share of all positions.",
+    "timing": {
+      "seed": 42,
+      "threads": 1,
+      "repeats": 3,
+      "unit": "Single thread, perf_counter_ns. Seed 42 warmup plus three rotated passes per batch. Each policy pays prepare, heat, scheduled shared fit, own routing/retrieval/fusion and allocation. Median of three cumulative three-batch sums. Exclude disk, metadata loading, hashing and evaluation."
+    },
+    "contrasts": [
+      [
+        "heat",
+        "select_once"
+      ],
+      [
+        "heat",
+        "once"
+      ],
+      [
+        "heat",
+        "rolling"
+      ],
+      [
+        "heat",
+        "select_rolling"
+      ],
+      [
+        "once",
+        "select_once"
+      ],
+      [
+        "rolling",
+        "select_rolling"
+      ],
+      [
+        "select_rolling",
+        "select_once"
+      ],
+      [
+        "rolling",
+        "once"
+      ]
+    ],
+    "primary": "select_once minus heat, same paired user macro as stage 21; require both eligible and 95% lower bound above minimum_gain. Other comparisons and groups exploratory. No deployment.",
+    "minimum_history": 10,
+    "minimum_gain": 0.001,
+    "attribution": "Replay stage 21 both-missed users on safe_blend. Each distinct target per user/window/seed: outside current catalog, neither top 200, lost at fusion depth, below top ten, removed from raw ten by constraints, or delivered. Separate constraint rescues. Also audit all scored users. No causal attribution."
+  },
+  "plan_sha256": "2b2fbcd6cd1e4fcb2e73b2a737e30befe934337b40edc3df8d940594cc6f87a8",
+  "sample": {
+    "pool": 81116,
+    "exclusions": [
+      1000,
+      8000,
+      4800,
+      2600,
+      2400
+    ],
+    "overlap": 0,
+    "selected": 2400,
+    "users_sha256": "487181e4bc9cbfe890f460828b276fc14a362887c18bddde34d11a52fd7db0f0",
+    "warm": 1946,
+    "warm_sha256": "8ee7438866ff969eae9810d22d8c1d689e09a12e6cc8654ccabd6b5f30cdf611",
+    "rows": 53579
+  },
+  "windows": [
+    {
+      "weeks": [
+        15,
+        16
+      ],
+      "rankings": {
+        "7": {
+          "heat": "a4cc048696cdcb420771c32c2ff154714ef265926097cfe6dfca6d873e4ba3c7",
+          "once": "135fc66e2972ab5942f0d761a61feca0d9ff66397de5e77dcd96a978fddee6d5",
+          "select_once": "2d745421d75bc3a4bcd030425a33cebbb28cf01ab439117292b725575e03f309",
+          "rolling": "135fc66e2972ab5942f0d761a61feca0d9ff66397de5e77dcd96a978fddee6d5",
+          "select_rolling": "2d745421d75bc3a4bcd030425a33cebbb28cf01ab439117292b725575e03f309"
+        },
+        "42": {
+          "heat": "a4cc048696cdcb420771c32c2ff154714ef265926097cfe6dfca6d873e4ba3c7",
+          "once": "be20afe31fc8efe45dca01f210bfb34e38cc5d9816258e1a64d8de0a729ccc86",
+          "select_once": "a5231f1fe56e5d5cfafab588cd4af47c50464633a96c310daa54ec47e1cc9ad4",
+          "rolling": "be20afe31fc8efe45dca01f210bfb34e38cc5d9816258e1a64d8de0a729ccc86",
+          "select_rolling": "a5231f1fe56e5d5cfafab588cd4af47c50464633a96c310daa54ec47e1cc9ad4"
+        },
+        "2026": {
+          "heat": "a4cc048696cdcb420771c32c2ff154714ef265926097cfe6dfca6d873e4ba3c7",
+          "once": "ea3782b76dbf788835fa4ad99e2f9ef1edc2303b5baac9862ecc286a876af391",
+          "select_once": "1681554aaa5521cda5bd5f430af713ed49f3af902130dd098c90b7cccca34274",
+          "rolling": "ea3782b76dbf788835fa4ad99e2f9ef1edc2303b5baac9862ecc286a876af391",
+          "select_rolling": "1681554aaa5521cda5bd5f430af713ed49f3af902130dd098c90b7cccca34274"
+        }
+      },
+      "runs": [
+        {
+          "ns": {
+            "prepare": 39724600,
+            "heat": 52089600,
+            "fit": 2636064200,
+            "serve_heat": 18526900,
+            "serve_once": 873251200,
+            "serve_select_once": 492645900,
+            "serve_rolling": 895022400,
+            "serve_select_rolling": 498021400
+          },
+          "order": [
+            "heat",
+            "once",
+            "select_once",
+            "rolling",
+            "select_rolling"
+          ],
+          "calls": {
+            "heat": 0,
+            "once": 1946,
+            "select_once": 1032,
+            "rolling": 1946,
+            "select_rolling": 1032
+          },
+          "rankings": {
+            "heat": "a4cc048696cdcb420771c32c2ff154714ef265926097cfe6dfca6d873e4ba3c7",
+            "once": "be20afe31fc8efe45dca01f210bfb34e38cc5d9816258e1a64d8de0a729ccc86",
+            "select_once": "a5231f1fe56e5d5cfafab588cd4af47c50464633a96c310daa54ec47e1cc9ad4",
+            "rolling": "be20afe31fc8efe45dca01f210bfb34e38cc5d9816258e1a64d8de0a729ccc86",
+            "select_rolling": "a5231f1fe56e5d5cfafab588cd4af47c50464633a96c310daa54ec47e1cc9ad4"
+          }
+        },
+        {
+          "ns": {
+            "prepare": 42059600,
+            "heat": 56509700,
+            "fit": 2640458400,
+            "serve_once": 971635400,
+            "serve_select_once": 560056800,
+            "serve_rolling": 959759400,
+            "serve_select_rolling": 503015100,
+            "serve_heat": 20130400
+          },
+          "order": [
+            "once",
+            "select_once",
+            "rolling",
+            "select_rolling",
+            "heat"
+          ],
+          "calls": {
+            "once": 1946,
+            "select_once": 1032,
+            "rolling": 1946,
+            "select_rolling": 1032,
+            "heat": 0
+          },
+          "rankings": {
+            "once": "be20afe31fc8efe45dca01f210bfb34e38cc5d9816258e1a64d8de0a729ccc86",
+            "select_once": "a5231f1fe56e5d5cfafab588cd4af47c50464633a96c310daa54ec47e1cc9ad4",
+            "rolling": "be20afe31fc8efe45dca01f210bfb34e38cc5d9816258e1a64d8de0a729ccc86",
+            "select_rolling": "a5231f1fe56e5d5cfafab588cd4af47c50464633a96c310daa54ec47e1cc9ad4",
+            "heat": "a4cc048696cdcb420771c32c2ff154714ef265926097cfe6dfca6d873e4ba3c7"
+          }
+        },
+        {
+          "ns": {
+            "prepare": 39430800,
+            "heat": 36686800,
+            "fit": 2769445300,
+            "serve_select_once": 527026300,
+            "serve_rolling": 970454800,
+            "serve_select_rolling": 534571200,
+            "serve_heat": 19120000,
+            "serve_once": 954485400
+          },
+          "order": [
+            "select_once",
+            "rolling",
+            "select_rolling",
+            "heat",
+            "once"
+          ],
+          "calls": {
+            "select_once": 1032,
+            "rolling": 1946,
+            "select_rolling": 1032,
+            "heat": 0,
+            "once": 1946
+          },
+          "rankings": {
+            "select_once": "a5231f1fe56e5d5cfafab588cd4af47c50464633a96c310daa54ec47e1cc9ad4",
+            "rolling": "be20afe31fc8efe45dca01f210bfb34e38cc5d9816258e1a64d8de0a729ccc86",
+            "select_rolling": "a5231f1fe56e5d5cfafab588cd4af47c50464633a96c310daa54ec47e1cc9ad4",
+            "heat": "a4cc048696cdcb420771c32c2ff154714ef265926097cfe6dfca6d873e4ba3c7",
+            "once": "be20afe31fc8efe45dca01f210bfb34e38cc5d9816258e1a64d8de0a729ccc86"
+          }
+        },
+        {
+          "ns": {
+            "prepare": 42691600,
+            "heat": 34420300,
+            "fit": 2741372700,
+            "serve_rolling": 975636100,
+            "serve_select_rolling": 535363200,
+            "serve_heat": 19625700,
+            "serve_once": 981935100,
+            "serve_select_once": 532792800
+          },
+          "order": [
+            "rolling",
+            "select_rolling",
+            "heat",
+            "once",
+            "select_once"
+          ],
+          "calls": {
+            "rolling": 1946,
+            "select_rolling": 1032,
+            "heat": 0,
+            "once": 1946,
+            "select_once": 1032
+          },
+          "rankings": {
+            "rolling": "be20afe31fc8efe45dca01f210bfb34e38cc5d9816258e1a64d8de0a729ccc86",
+            "select_rolling": "a5231f1fe56e5d5cfafab588cd4af47c50464633a96c310daa54ec47e1cc9ad4",
+            "heat": "a4cc048696cdcb420771c32c2ff154714ef265926097cfe6dfca6d873e4ba3c7",
+            "once": "be20afe31fc8efe45dca01f210bfb34e38cc5d9816258e1a64d8de0a729ccc86",
+            "select_once": "a5231f1fe56e5d5cfafab588cd4af47c50464633a96c310daa54ec47e1cc9ad4"
+          }
+        }
+      ],
+      "users": 1297,
+      "users_sha256": "c92f5f28bb11c05fd6a5f04c5ef8eadc76f23f04c8cbbe10f3024a9e308d57e7",
+      "arms": {
+        "heat": {
+          "ndcg": 0.03176892169101073,
+          "recall": 0.039726036076198346
+        },
+        "once": {
+          "ndcg": 0.03051717390573449,
+          "recall": 0.03896823235113987
+        },
+        "select_once": {
+          "ndcg": 0.03143122491909964,
+          "recall": 0.039407163014797277
+        },
+        "rolling": {
+          "ndcg": 0.03051717390573449,
+          "recall": 0.03896823235113987
+        },
+        "select_rolling": {
+          "ndcg": 0.03143122491909964,
+          "recall": 0.039407163014797277
+        }
+      },
+      "comparisons": [
+        {
+          "left": "heat",
+          "right": "select_once",
+          "delta": -0.00033769677191110265,
+          "interval": [
+            -0.002313087750779547,
+            0.0015229293751696231
+          ],
+          "seeds": [
+            -0.00010266603715415337,
+            -0.000573977321518067,
+            -0.0003364469570610876
+          ],
+          "gained": 52,
+          "lost": 41,
+          "tied": 1204,
+          "both_missed": 1120
+        },
+        {
+          "left": "heat",
+          "right": "once",
+          "delta": -0.0012517477852762465,
+          "interval": [
+            -0.0042168356885616725,
+            0.0012820984348895768
+          ],
+          "seeds": [
+            -0.0012464447780559643,
+            -0.001375565108038911,
+            -0.0011332334697338646
+          ],
+          "gained": 60,
+          "lost": 47,
+          "tied": 1190,
+          "both_missed": 1115
+        },
+        {
+          "left": "heat",
+          "right": "rolling",
+          "delta": -0.0012517477852762465,
+          "interval": [
+            -0.0042168356885616725,
+            0.0012820984348895768
+          ],
+          "seeds": [
+            -0.0012464447780559643,
+            -0.001375565108038911,
+            -0.0011332334697338646
+          ],
+          "gained": 60,
+          "lost": 47,
+          "tied": 1190,
+          "both_missed": 1115
+        },
+        {
+          "left": "heat",
+          "right": "select_rolling",
+          "delta": -0.00033769677191110265,
+          "interval": [
+            -0.002313087750779547,
+            0.0015229293751696231
+          ],
+          "seeds": [
+            -0.00010266603715415337,
+            -0.000573977321518067,
+            -0.0003364469570610876
+          ],
+          "gained": 52,
+          "lost": 41,
+          "tied": 1204,
+          "both_missed": 1120
+        },
+        {
+          "left": "once",
+          "right": "select_once",
+          "delta": 0.000914051013365144,
+          "interval": [
+            -0.0006514997042759957,
+            0.0030462679073194406
+          ],
+          "seeds": [
+            0.0011437787409018108,
+            0.0008015877865208439,
+            0.0007967865126727769
+          ],
+          "gained": 19,
+          "lost": 19,
+          "tied": 1259,
+          "both_missed": 1123
+        },
+        {
+          "left": "rolling",
+          "right": "select_rolling",
+          "delta": 0.000914051013365144,
+          "interval": [
+            -0.0006514997042759957,
+            0.0030462679073194406
+          ],
+          "seeds": [
+            0.0011437787409018108,
+            0.0008015877865208439,
+            0.0007967865126727769
+          ],
+          "gained": 19,
+          "lost": 19,
+          "tied": 1259,
+          "both_missed": 1123
+        },
+        {
+          "left": "select_rolling",
+          "right": "select_once",
+          "delta": 0.0,
+          "interval": null,
+          "seeds": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "gained": 0,
+          "lost": 0,
+          "tied": 1297,
+          "both_missed": 1129
+        },
+        {
+          "left": "rolling",
+          "right": "once",
+          "delta": 0.0,
+          "interval": null,
+          "seeds": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "gained": 0,
+          "lost": 0,
+          "tied": 1297,
+          "both_missed": 1128
+        }
+      ],
+      "exposure": {
+        "7": {
+          "heat": {
+            "top_share": 0.44964028776978415,
+            "distinct": 210,
+            "coverage": 0.011254019292604502,
+            "author_ratio": 1.0,
+            "diversity": 0.6191922260942624
+          },
+          "once": {
+            "top_share": 0.44964028776978415,
+            "distinct": 244,
+            "coverage": 0.01307609860664523,
+            "author_ratio": 1.0,
+            "diversity": 0.6173970731604214
+          },
+          "select_once": {
+            "top_share": 0.44964028776978415,
+            "distinct": 296,
+            "coverage": 0.015862808145766346,
+            "author_ratio": 1.0,
+            "diversity": 0.6174739033598682
+          },
+          "rolling": {
+            "top_share": 0.44964028776978415,
+            "distinct": 244,
+            "coverage": 0.01307609860664523,
+            "author_ratio": 1.0,
+            "diversity": 0.6173970731604214
+          },
+          "select_rolling": {
+            "top_share": 0.44964028776978415,
+            "distinct": 296,
+            "coverage": 0.015862808145766346,
+            "author_ratio": 1.0,
+            "diversity": 0.6174739033598682
+          }
+        },
+        "42": {
+          "heat": {
+            "top_share": 0.44964028776978415,
+            "distinct": 210,
+            "coverage": 0.011254019292604502,
+            "author_ratio": 1.0,
+            "diversity": 0.6191922260942624
+          },
+          "once": {
+            "top_share": 0.44964028776978415,
+            "distinct": 246,
+            "coverage": 0.013183279742765274,
+            "author_ratio": 1.0,
+            "diversity": 0.6168052586942565
+          },
+          "select_once": {
+            "top_share": 0.44964028776978415,
+            "distinct": 298,
+            "coverage": 0.01596998928188639,
+            "author_ratio": 1.0,
+            "diversity": 0.6214264313851894
+          },
+          "rolling": {
+            "top_share": 0.44964028776978415,
+            "distinct": 246,
+            "coverage": 0.013183279742765274,
+            "author_ratio": 1.0,
+            "diversity": 0.6168052586942565
+          },
+          "select_rolling": {
+            "top_share": 0.44964028776978415,
+            "distinct": 298,
+            "coverage": 0.01596998928188639,
+            "author_ratio": 1.0,
+            "diversity": 0.6214264313851894
+          }
+        },
+        "2026": {
+          "heat": {
+            "top_share": 0.44964028776978415,
+            "distinct": 210,
+            "coverage": 0.011254019292604502,
+            "author_ratio": 1.0,
+            "diversity": 0.6191922260942624
+          },
+          "once": {
+            "top_share": 0.44964028776978415,
+            "distinct": 245,
+            "coverage": 0.013129689174705252,
+            "author_ratio": 1.0,
+            "diversity": 0.6217669889061208
+          },
+          "select_once": {
+            "top_share": 0.44964028776978415,
+            "distinct": 296,
+            "coverage": 0.015862808145766346,
+            "author_ratio": 1.0,
+            "diversity": 0.6200444389255397
+          },
+          "rolling": {
+            "top_share": 0.44964028776978415,
+            "distinct": 245,
+            "coverage": 0.013129689174705252,
+            "author_ratio": 1.0,
+            "diversity": 0.6217669889061208
+          },
+          "select_rolling": {
+            "top_share": 0.44964028776978415,
+            "distinct": 296,
+            "coverage": 0.015862808145766346,
+            "author_ratio": 1.0,
+            "diversity": 0.6200444389255397
+          }
+        }
+      },
+      "candidates": 18660,
+      "catalog_sha256": "3b22a66fdec6aa5451dba22bd34f8e80857677316f26a6ae56e0dec0c1a381b7",
+      "targets_sha256": "ef97d51fa19495df984c0c90ee2efe7fb42ee9b23f5e41ed95985916b064223a",
+      "history_rows": 63408,
+      "authors_sha256": "a9abba94dba4858b1692935e9c97f51abe47a2e94c21dbcb1de433e2a80e62fa",
+      "flow": {
+        "rows": 9410,
+        "positive": 6691,
+        "cold_user": 146,
+        "seen": 0,
+        "duplicate": 0,
+        "targets": 6545
+      }
+    },
+    {
+      "weeks": [
+        19,
+        20
+      ],
+      "rankings": {
+        "7": {
+          "heat": "f97f694ea1b494dcaac9481dade95a224ade711a3217a86f607ccb9ce1423569",
+          "once": "942c92e22ea4bb846e707935b930b11f341c8a34bc1b7781ca0278008fcd4cce",
+          "select_once": "41878720f1a163f06e66b01a71c6646460c4d9c7e8a076b369224baf90d44a5f",
+          "rolling": "3ad84806a248989b84ba64c225440ec9b7fe153d399ed98bccd07fb8fb8d5cd5",
+          "select_rolling": "9f43237bddbb75e94750bba1f371272d886ff1e82f59fbd0f21fe12b351dac2b"
+        },
+        "42": {
+          "heat": "f97f694ea1b494dcaac9481dade95a224ade711a3217a86f607ccb9ce1423569",
+          "once": "c768e86f2839c2bf1156eb380ba0a4f7a8e0d12dde7884fd6ff3e6ca6060c85f",
+          "select_once": "18bbae05d72a2b0aa71da84349fcb3a44de37cc6a5892fb83289ed99128510c7",
+          "rolling": "6996585c1d98d182c94b3f772600725140ac9184a04df87d1f0fb928d203c277",
+          "select_rolling": "02cfabaa12b7319c908299da2a0ea8b89bd74ad7aeb1980a9b3a30e72112b03c"
+        },
+        "2026": {
+          "heat": "f97f694ea1b494dcaac9481dade95a224ade711a3217a86f607ccb9ce1423569",
+          "once": "71f6a2cb1c719a89e1d24506bd82c97826e8f0dcfaed4e0331ee5496cd63b3c9",
+          "select_once": "29a7750f9b1a44ce1a55926f2bae8342da2ab5cf83ead4048625c2aceafb04c6",
+          "rolling": "52c1d62da1d439d545f19dfb6cd976a892a56a6c95927dee964791e622a953ef",
+          "select_rolling": "f8584d1f6fa1954077f3612a6a68ebc68073364ac3dcfa5df3d10a1bac3cefe8"
+        }
+      },
+      "runs": [
+        {
+          "ns": {
+            "prepare": 51160700,
+            "heat": 60238500,
+            "fit": 3635784700,
+            "serve_heat": 20319900,
+            "serve_once": 1051514400,
+            "serve_select_once": 673100000,
+            "serve_rolling": 1081879700,
+            "serve_select_rolling": 553932600
+          },
+          "order": [
+            "heat",
+            "once",
+            "select_once",
+            "rolling",
+            "select_rolling"
+          ],
+          "calls": {
+            "heat": 0,
+            "once": 1946,
+            "select_once": 1032,
+            "rolling": 1946,
+            "select_rolling": 1032
+          },
+          "rankings": {
+            "heat": "f97f694ea1b494dcaac9481dade95a224ade711a3217a86f607ccb9ce1423569",
+            "once": "c768e86f2839c2bf1156eb380ba0a4f7a8e0d12dde7884fd6ff3e6ca6060c85f",
+            "select_once": "18bbae05d72a2b0aa71da84349fcb3a44de37cc6a5892fb83289ed99128510c7",
+            "rolling": "6996585c1d98d182c94b3f772600725140ac9184a04df87d1f0fb928d203c277",
+            "select_rolling": "02cfabaa12b7319c908299da2a0ea8b89bd74ad7aeb1980a9b3a30e72112b03c"
+          }
+        },
+        {
+          "ns": {
+            "prepare": 43751500,
+            "heat": 34942200,
+            "fit": 3410347900,
+            "serve_once": 920242600,
+            "serve_select_once": 511328400,
+            "serve_rolling": 1025925600,
+            "serve_select_rolling": 590670200,
+            "serve_heat": 18228000
+          },
+          "order": [
+            "once",
+            "select_once",
+            "rolling",
+            "select_rolling",
+            "heat"
+          ],
+          "calls": {
+            "once": 1946,
+            "select_once": 1032,
+            "rolling": 1946,
+            "select_rolling": 1032,
+            "heat": 0
+          },
+          "rankings": {
+            "once": "c768e86f2839c2bf1156eb380ba0a4f7a8e0d12dde7884fd6ff3e6ca6060c85f",
+            "select_once": "18bbae05d72a2b0aa71da84349fcb3a44de37cc6a5892fb83289ed99128510c7",
+            "rolling": "6996585c1d98d182c94b3f772600725140ac9184a04df87d1f0fb928d203c277",
+            "select_rolling": "02cfabaa12b7319c908299da2a0ea8b89bd74ad7aeb1980a9b3a30e72112b03c",
+            "heat": "f97f694ea1b494dcaac9481dade95a224ade711a3217a86f607ccb9ce1423569"
+          }
+        },
+        {
+          "ns": {
+            "prepare": 43638500,
+            "heat": 35328800,
+            "fit": 3484531000,
+            "serve_select_once": 509498800,
+            "serve_rolling": 982203500,
+            "serve_select_rolling": 573117800,
+            "serve_heat": 18271300,
+            "serve_once": 906528400
+          },
+          "order": [
+            "select_once",
+            "rolling",
+            "select_rolling",
+            "heat",
+            "once"
+          ],
+          "calls": {
+            "select_once": 1032,
+            "rolling": 1946,
+            "select_rolling": 1032,
+            "heat": 0,
+            "once": 1946
+          },
+          "rankings": {
+            "select_once": "18bbae05d72a2b0aa71da84349fcb3a44de37cc6a5892fb83289ed99128510c7",
+            "rolling": "6996585c1d98d182c94b3f772600725140ac9184a04df87d1f0fb928d203c277",
+            "select_rolling": "02cfabaa12b7319c908299da2a0ea8b89bd74ad7aeb1980a9b3a30e72112b03c",
+            "heat": "f97f694ea1b494dcaac9481dade95a224ade711a3217a86f607ccb9ce1423569",
+            "once": "c768e86f2839c2bf1156eb380ba0a4f7a8e0d12dde7884fd6ff3e6ca6060c85f"
+          }
+        },
+        {
+          "ns": {
+            "prepare": 48332100,
+            "heat": 36728600,
+            "fit": 3534379100,
+            "serve_rolling": 1015941000,
+            "serve_select_rolling": 608694300,
+            "serve_heat": 19469600,
+            "serve_once": 973826400,
+            "serve_select_once": 501905400
+          },
+          "order": [
+            "rolling",
+            "select_rolling",
+            "heat",
+            "once",
+            "select_once"
+          ],
+          "calls": {
+            "rolling": 1946,
+            "select_rolling": 1032,
+            "heat": 0,
+            "once": 1946,
+            "select_once": 1032
+          },
+          "rankings": {
+            "rolling": "6996585c1d98d182c94b3f772600725140ac9184a04df87d1f0fb928d203c277",
+            "select_rolling": "02cfabaa12b7319c908299da2a0ea8b89bd74ad7aeb1980a9b3a30e72112b03c",
+            "heat": "f97f694ea1b494dcaac9481dade95a224ade711a3217a86f607ccb9ce1423569",
+            "once": "c768e86f2839c2bf1156eb380ba0a4f7a8e0d12dde7884fd6ff3e6ca6060c85f",
+            "select_once": "18bbae05d72a2b0aa71da84349fcb3a44de37cc6a5892fb83289ed99128510c7"
+          }
+        }
+      ],
+      "users": 1278,
+      "users_sha256": "521ee750444345dd529dcd947d899303b1ae10b59545a6e2518b0d16708bba7c",
+      "arms": {
+        "heat": {
+          "ndcg": 0.01316252371542412,
+          "recall": 0.01898310457582758
+        },
+        "once": {
+          "ndcg": 0.014799104630172007,
+          "recall": 0.015789445272361285
+        },
+        "select_once": {
+          "ndcg": 0.013831834311845266,
+          "recall": 0.016970510772675612
+        },
+        "rolling": {
+          "ndcg": 0.015889336770044248,
+          "recall": 0.01668635404501034
+        },
+        "select_rolling": {
+          "ndcg": 0.015353383287784544,
+          "recall": 0.018413458158655926
+        }
+      },
+      "comparisons": [
+        {
+          "left": "heat",
+          "right": "select_once",
+          "delta": 0.000669310596421146,
+          "interval": [
+            -0.001382277270965906,
+            0.002884355014938326
+          ],
+          "seeds": [
+            0.0005825387741332264,
+            0.0004269800977556277,
+            0.0009984129173745836
+          ],
+          "gained": 36,
+          "lost": 30,
+          "tied": 1212,
+          "both_missed": 1199
+        },
+        {
+          "left": "heat",
+          "right": "once",
+          "delta": 0.0016365809147478865,
+          "interval": [
+            -0.0009593740131515149,
+            0.004380284653438504
+          ],
+          "seeds": [
+            0.0015938301529424465,
+            0.0013990250845813525,
+            0.0019168875067198598
+          ],
+          "gained": 45,
+          "lost": 33,
+          "tied": 1200,
+          "both_missed": 1194
+        },
+        {
+          "left": "heat",
+          "right": "rolling",
+          "delta": 0.002726813054620129,
+          "interval": [
+            0.00023007725315887426,
+            0.005370985588975326
+          ],
+          "seeds": [
+            0.00346210334504974,
+            0.002764380529627864,
+            0.0019539552891827835
+          ],
+          "gained": 52,
+          "lost": 29,
+          "tied": 1197,
+          "both_missed": 1191
+        },
+        {
+          "left": "heat",
+          "right": "select_rolling",
+          "delta": 0.0021908595723604245,
+          "interval": [
+            0.0003972770118287471,
+            0.0042092732292054276
+          ],
+          "seeds": [
+            0.0024474236908064856,
+            0.00234180386811989,
+            0.0017833511581548977
+          ],
+          "gained": 43,
+          "lost": 27,
+          "tied": 1208,
+          "both_missed": 1193
+        },
+        {
+          "left": "once",
+          "right": "select_once",
+          "delta": -0.0009672703183267405,
+          "interval": [
+            -0.0025238724898696916,
+            0.00035100713697348965
+          ],
+          "seeds": [
+            -0.0010112913788092204,
+            -0.0009720449868257249,
+            -0.0009184745893452765
+          ],
+          "gained": 7,
+          "lost": 19,
+          "tied": 1252,
+          "both_missed": 1204
+        },
+        {
+          "left": "rolling",
+          "right": "select_rolling",
+          "delta": -0.0005359534822597049,
+          "interval": [
+            -0.002252665499587249,
+            0.0010737098868543954
+          ],
+          "seeds": [
+            -0.0010146796542432545,
+            -0.00042257666150797397,
+            -0.00017060413102788611
+          ],
+          "gained": 10,
+          "lost": 20,
+          "tied": 1248,
+          "both_missed": 1192
+        },
+        {
+          "left": "select_rolling",
+          "right": "select_once",
+          "delta": -0.0015215489759392783,
+          "interval": [
+            -0.0024847196801806963,
+            -0.0006972825877170578
+          ],
+          "seeds": [
+            -0.001864884916673259,
+            -0.0019148237703642624,
+            -0.0007849382407803141
+          ],
+          "gained": 20,
+          "lost": 44,
+          "tied": 1214,
+          "both_missed": 1186
+        },
+        {
+          "left": "rolling",
+          "right": "once",
+          "delta": -0.0010902321398722427,
+          "interval": [
+            -0.0018859734285366818,
+            -0.00030482695321082766
+          ],
+          "seeds": [
+            -0.001868273192107293,
+            -0.0013653554450465113,
+            -3.7067782462923755e-05
+          ],
+          "gained": 24,
+          "lost": 46,
+          "tied": 1208,
+          "both_missed": 1181
+        }
+      ],
+      "exposure": {
+        "7": {
+          "heat": {
+            "top_share": 0.44964028776978415,
+            "distinct": 214,
+            "coverage": 0.009487918421636,
+            "author_ratio": 1.0,
+            "diversity": 0.6200385207808781
+          },
+          "once": {
+            "top_share": 0.44964028776978415,
+            "distinct": 245,
+            "coverage": 0.010862336510751497,
+            "author_ratio": 1.0,
+            "diversity": 0.6269550881512931
+          },
+          "select_once": {
+            "top_share": 0.44964028776978415,
+            "distinct": 304,
+            "coverage": 0.01347816448681002,
+            "author_ratio": 1.0,
+            "diversity": 0.6359445913706053
+          },
+          "rolling": {
+            "top_share": 0.44964028776978415,
+            "distinct": 256,
+            "coverage": 0.011350033252050543,
+            "author_ratio": 1.0,
+            "diversity": 0.6326728613436831
+          },
+          "select_rolling": {
+            "top_share": 0.44964028776978415,
+            "distinct": 300,
+            "coverage": 0.01330082021724673,
+            "author_ratio": 1.0,
+            "diversity": 0.6350479396137882
+          }
+        },
+        "42": {
+          "heat": {
+            "top_share": 0.44964028776978415,
+            "distinct": 214,
+            "coverage": 0.009487918421636,
+            "author_ratio": 1.0,
+            "diversity": 0.6200385207808781
+          },
+          "once": {
+            "top_share": 0.44964028776978415,
+            "distinct": 251,
+            "coverage": 0.01112835291509643,
+            "author_ratio": 1.0,
+            "diversity": 0.6278355178508681
+          },
+          "select_once": {
+            "top_share": 0.44964028776978415,
+            "distinct": 309,
+            "coverage": 0.013699844823764133,
+            "author_ratio": 1.0,
+            "diversity": 0.6371544820698711
+          },
+          "rolling": {
+            "top_share": 0.44964028776978415,
+            "distinct": 252,
+            "coverage": 0.011172688982487253,
+            "author_ratio": 1.0,
+            "diversity": 0.630074425953178
+          },
+          "select_rolling": {
+            "top_share": 0.44964028776978415,
+            "distinct": 299,
+            "coverage": 0.013256484149855908,
+            "author_ratio": 1.0,
+            "diversity": 0.636590303225653
+          }
+        },
+        "2026": {
+          "heat": {
+            "top_share": 0.44964028776978415,
+            "distinct": 214,
+            "coverage": 0.009487918421636,
+            "author_ratio": 1.0,
+            "diversity": 0.6200385207808781
+          },
+          "once": {
+            "top_share": 0.44964028776978415,
+            "distinct": 243,
+            "coverage": 0.010773664375969851,
+            "author_ratio": 1.0,
+            "diversity": 0.6320777179211461
+          },
+          "select_once": {
+            "top_share": 0.44964028776978415,
+            "distinct": 301,
+            "coverage": 0.013345156284637553,
+            "author_ratio": 1.0,
+            "diversity": 0.6376839974953566
+          },
+          "rolling": {
+            "top_share": 0.44964028776978415,
+            "distinct": 259,
+            "coverage": 0.011483041454223011,
+            "author_ratio": 1.0,
+            "diversity": 0.6276832841475626
+          },
+          "select_rolling": {
+            "top_share": 0.44964028776978415,
+            "distinct": 301,
+            "coverage": 0.013345156284637553,
+            "author_ratio": 1.0,
+            "diversity": 0.6332560627957421
+          }
+        }
+      },
+      "candidates": 22555,
+      "catalog_sha256": "c1a2bb6872a8ab41312c10740454b0b168f8936f92f0d646b334cf338cee6491",
+      "targets_sha256": "0d96054b5d28cf17467a4a4cbba1cd6e558cb04c38b9c958ca5ffae62798bb42",
+      "history_rows": 81496,
+      "authors_sha256": "1cb67985d4ea7bb610b584b8bf3f82ae734e28da411ba622a826ed7ae9f15ab3",
+      "flow": {
+        "rows": 8434,
+        "positive": 5958,
+        "cold_user": 128,
+        "seen": 0,
+        "duplicate": 0,
+        "targets": 5830
+      }
+    },
+    {
+      "weeks": [
+        23,
+        24
+      ],
+      "rankings": {
+        "7": {
+          "heat": "e3f276e3f9dcad1431072e856f66d2b97a44561a86df1f2d25c08d761b488a18",
+          "once": "a3debd8076f540edcfbae38d9b9702053177d043b2d903d919d67204b3f56fae",
+          "select_once": "e75503fbfa8bcf464961f0c484ecc629028458632d2b3a9ffab36225715406b2",
+          "rolling": "627726a2f75bd90d4163d4aebc6bbdc14ffd902561b926f95fe409bcab024634",
+          "select_rolling": "f1877e672b9236ed5152f44deb970e186e37fc8e9da60e1df92c176b3f591e84"
+        },
+        "42": {
+          "heat": "e3f276e3f9dcad1431072e856f66d2b97a44561a86df1f2d25c08d761b488a18",
+          "once": "8bf0833df9b5588e92c99661f5cad9a9f176a0b7c3f12930b600a184f3a3390a",
+          "select_once": "313ba81915d58582f65e107371473bc4500139aca04970f4519b142dadbd9756",
+          "rolling": "4372c6f360dbd5a8cb56f4cdb41f8d975256de47495a74a7d54a8845fc4c66a5",
+          "select_rolling": "a246545d707bcf22ec3ca0503b76409ebe3df264bc0b28a89813210ed50036c1"
+        },
+        "2026": {
+          "heat": "e3f276e3f9dcad1431072e856f66d2b97a44561a86df1f2d25c08d761b488a18",
+          "once": "aa096b6eba43083d79bca669f2ff9771df662a116864aa4cb62d9f65a27e4a2c",
+          "select_once": "7582f2758bd97e6d9c2f73c7cfa65b0211b5901c0b1a3df819e2eecf02ed8dba",
+          "rolling": "c469f77f46ead0573bb68361fa899314d23df860a2083308dbbeb40bd72704f3",
+          "select_rolling": "a89ea1fffcfc84c90c3bda5bdf5bbf701077c6ebb82ad53d6cb2b18a1d2b2837"
+        }
+      },
+      "runs": [
+        {
+          "ns": {
+            "prepare": 53652900,
+            "heat": 36482100,
+            "fit": 4302106800,
+            "serve_heat": 17981100,
+            "serve_once": 984407500,
+            "serve_select_once": 532779000,
+            "serve_rolling": 1545488700,
+            "serve_select_rolling": 691510800
+          },
+          "order": [
+            "heat",
+            "once",
+            "select_once",
+            "rolling",
+            "select_rolling"
+          ],
+          "calls": {
+            "heat": 0,
+            "once": 1946,
+            "select_once": 1032,
+            "rolling": 1946,
+            "select_rolling": 1032
+          },
+          "rankings": {
+            "heat": "e3f276e3f9dcad1431072e856f66d2b97a44561a86df1f2d25c08d761b488a18",
+            "once": "8bf0833df9b5588e92c99661f5cad9a9f176a0b7c3f12930b600a184f3a3390a",
+            "select_once": "313ba81915d58582f65e107371473bc4500139aca04970f4519b142dadbd9756",
+            "rolling": "4372c6f360dbd5a8cb56f4cdb41f8d975256de47495a74a7d54a8845fc4c66a5",
+            "select_rolling": "a246545d707bcf22ec3ca0503b76409ebe3df264bc0b28a89813210ed50036c1"
+          }
+        },
+        {
+          "ns": {
+            "prepare": 50103900,
+            "heat": 38558100,
+            "fit": 4378400400,
+            "serve_once": 994950400,
+            "serve_select_once": 618068300,
+            "serve_rolling": 1441299100,
+            "serve_select_rolling": 800297600,
+            "serve_heat": 22131200
+          },
+          "order": [
+            "once",
+            "select_once",
+            "rolling",
+            "select_rolling",
+            "heat"
+          ],
+          "calls": {
+            "once": 1946,
+            "select_once": 1032,
+            "rolling": 1946,
+            "select_rolling": 1032,
+            "heat": 0
+          },
+          "rankings": {
+            "once": "8bf0833df9b5588e92c99661f5cad9a9f176a0b7c3f12930b600a184f3a3390a",
+            "select_once": "313ba81915d58582f65e107371473bc4500139aca04970f4519b142dadbd9756",
+            "rolling": "4372c6f360dbd5a8cb56f4cdb41f8d975256de47495a74a7d54a8845fc4c66a5",
+            "select_rolling": "a246545d707bcf22ec3ca0503b76409ebe3df264bc0b28a89813210ed50036c1",
+            "heat": "e3f276e3f9dcad1431072e856f66d2b97a44561a86df1f2d25c08d761b488a18"
+          }
+        },
+        {
+          "ns": {
+            "prepare": 57996100,
+            "heat": 37539500,
+            "fit": 4548121900,
+            "serve_select_once": 512701600,
+            "serve_rolling": 1197048800,
+            "serve_select_rolling": 656311900,
+            "serve_heat": 18806000,
+            "serve_once": 974452400
+          },
+          "order": [
+            "select_once",
+            "rolling",
+            "select_rolling",
+            "heat",
+            "once"
+          ],
+          "calls": {
+            "select_once": 1032,
+            "rolling": 1946,
+            "select_rolling": 1032,
+            "heat": 0,
+            "once": 1946
+          },
+          "rankings": {
+            "select_once": "313ba81915d58582f65e107371473bc4500139aca04970f4519b142dadbd9756",
+            "rolling": "4372c6f360dbd5a8cb56f4cdb41f8d975256de47495a74a7d54a8845fc4c66a5",
+            "select_rolling": "a246545d707bcf22ec3ca0503b76409ebe3df264bc0b28a89813210ed50036c1",
+            "heat": "e3f276e3f9dcad1431072e856f66d2b97a44561a86df1f2d25c08d761b488a18",
+            "once": "8bf0833df9b5588e92c99661f5cad9a9f176a0b7c3f12930b600a184f3a3390a"
+          }
+        },
+        {
+          "ns": {
+            "prepare": 54451400,
+            "heat": 36703700,
+            "fit": 4573229500,
+            "serve_rolling": 1186099800,
+            "serve_select_rolling": 656940000,
+            "serve_heat": 21350800,
+            "serve_once": 1035771400,
+            "serve_select_once": 512001500
+          },
+          "order": [
+            "rolling",
+            "select_rolling",
+            "heat",
+            "once",
+            "select_once"
+          ],
+          "calls": {
+            "rolling": 1946,
+            "select_rolling": 1032,
+            "heat": 0,
+            "once": 1946,
+            "select_once": 1032
+          },
+          "rankings": {
+            "rolling": "4372c6f360dbd5a8cb56f4cdb41f8d975256de47495a74a7d54a8845fc4c66a5",
+            "select_rolling": "a246545d707bcf22ec3ca0503b76409ebe3df264bc0b28a89813210ed50036c1",
+            "heat": "e3f276e3f9dcad1431072e856f66d2b97a44561a86df1f2d25c08d761b488a18",
+            "once": "8bf0833df9b5588e92c99661f5cad9a9f176a0b7c3f12930b600a184f3a3390a",
+            "select_once": "313ba81915d58582f65e107371473bc4500139aca04970f4519b142dadbd9756"
+          }
+        }
+      ],
+      "users": 1319,
+      "users_sha256": "3bce1fa2cd286569b2c6a132120b5da0905b7c5c3ec861fb49ceaab5a99a2980",
+      "arms": {
+        "heat": {
+          "ndcg": 0.0077781816933861735,
+          "recall": 0.00825924892811747
+        },
+        "once": {
+          "ndcg": 0.007039788736437196,
+          "recall": 0.00694138387193031
+        },
+        "select_once": {
+          "ndcg": 0.007082482843963513,
+          "recall": 0.006987332363671068
+        },
+        "rolling": {
+          "ndcg": 0.008108586226723878,
+          "recall": 0.010108237929712936
+        },
+        "select_rolling": {
+          "ndcg": 0.008258829916348779,
+          "recall": 0.009308390190896281
+        }
+      },
+      "comparisons": [
+        {
+          "left": "heat",
+          "right": "select_once",
+          "delta": -0.0006956988494226605,
+          "interval": [
+            -0.0013738805726967729,
+            -9.000046802366647e-05
+          ],
+          "seeds": [
+            -0.0009979830302462012,
+            -0.0007985898269979902,
+            -0.0002905236910237901
+          ],
+          "gained": 11,
+          "lost": 22,
+          "tied": 1286,
+          "both_missed": 1255
+        },
+        {
+          "left": "heat",
+          "right": "once",
+          "delta": -0.0007383929569489777,
+          "interval": [
+            -0.0014244504789915492,
+            -0.00012212280202146433
+          ],
+          "seeds": [
+            -0.0010574206867880324,
+            -0.0008580274835398214,
+            -0.0002997307005190792
+          ],
+          "gained": 12,
+          "lost": 23,
+          "tied": 1284,
+          "both_missed": 1254
+        },
+        {
+          "left": "heat",
+          "right": "rolling",
+          "delta": 0.00033040453333770404,
+          "interval": [
+            -0.0011329617807208162,
+            0.001898673323656845
+          ],
+          "seeds": [
+            0.00015471734869665447,
+            1.2126164641678451e-05,
+            0.0008243700866747793
+          ],
+          "gained": 42,
+          "lost": 40,
+          "tied": 1237,
+          "both_missed": 1233
+        },
+        {
+          "left": "heat",
+          "right": "select_rolling",
+          "delta": 0.00048064822296260457,
+          "interval": [
+            -0.0007805118071257228,
+            0.0018086911786414856
+          ],
+          "seeds": [
+            0.00041350094851683807,
+            0.0004772684036207042,
+            0.0005511753167502712
+          ],
+          "gained": 37,
+          "lost": 36,
+          "tied": 1246,
+          "both_missed": 1239
+        },
+        {
+          "left": "once",
+          "right": "select_once",
+          "delta": 4.269410752631714e-05,
+          "interval": [
+            -5.02306470465421e-05,
+            0.00017831296962549355
+          ],
+          "seeds": [
+            5.943765654183118e-05,
+            5.943765654183118e-05,
+            9.207009495289083e-06
+          ],
+          "gained": 1,
+          "lost": 1,
+          "tied": 1317,
+          "both_missed": 1267
+        },
+        {
+          "left": "rolling",
+          "right": "select_rolling",
+          "delta": 0.00015024368962490044,
+          "interval": [
+            -0.0006403577763429222,
+            0.0009152788748080082
+          ],
+          "seeds": [
+            0.00025878359982018365,
+            0.0004651422389790257,
+            -0.0002731947699245081
+          ],
+          "gained": 15,
+          "lost": 18,
+          "tied": 1286,
+          "both_missed": 1241
+        },
+        {
+          "left": "select_rolling",
+          "right": "select_once",
+          "delta": -0.001176347072385265,
+          "interval": [
+            -0.002532881198579339,
+            0.00010221211817634005
+          ],
+          "seeds": [
+            -0.0014114839787630394,
+            -0.0012758582306186942,
+            -0.0008416990077740613
+          ],
+          "gained": 30,
+          "lost": 42,
+          "tied": 1247,
+          "both_missed": 1240
+        },
+        {
+          "left": "rolling",
+          "right": "once",
+          "delta": -0.0010687974902866817,
+          "interval": [
+            -0.0025763730210247486,
+            0.0003865624648220572
+          ],
+          "seeds": [
+            -0.0012121380354846868,
+            -0.0008701536481814997,
+            -0.0011241007871938585
+          ],
+          "gained": 33,
+          "lost": 45,
+          "tied": 1241,
+          "both_missed": 1236
+        }
+      ],
+      "exposure": {
+        "7": {
+          "heat": {
+            "top_share": 0.44964028776978415,
+            "distinct": 212,
+            "coverage": 0.008053487311958669,
+            "author_ratio": 1.0,
+            "diversity": 0.6211004578636026
+          },
+          "once": {
+            "top_share": 0.44964028776978415,
+            "distinct": 260,
+            "coverage": 0.009876918401458745,
+            "author_ratio": 1.0,
+            "diversity": 0.6262412119514817
+          },
+          "select_once": {
+            "top_share": 0.44964028776978415,
+            "distinct": 321,
+            "coverage": 0.012194195411031759,
+            "author_ratio": 1.0,
+            "diversity": 0.6439889351831058
+          },
+          "rolling": {
+            "top_share": 0.44964028776978415,
+            "distinct": 276,
+            "coverage": 0.010484728764625436,
+            "author_ratio": 1.0,
+            "diversity": 0.6420295008943268
+          },
+          "select_rolling": {
+            "top_share": 0.44964028776978415,
+            "distinct": 324,
+            "coverage": 0.012308159854125512,
+            "author_ratio": 1.0,
+            "diversity": 0.657766745839465
+          }
+        },
+        "42": {
+          "heat": {
+            "top_share": 0.44964028776978415,
+            "distinct": 212,
+            "coverage": 0.008053487311958669,
+            "author_ratio": 1.0,
+            "diversity": 0.6211004578636026
+          },
+          "once": {
+            "top_share": 0.44964028776978415,
+            "distinct": 248,
+            "coverage": 0.009421060629083726,
+            "author_ratio": 1.0,
+            "diversity": 0.6277623336512574
+          },
+          "select_once": {
+            "top_share": 0.44964028776978415,
+            "distinct": 313,
+            "coverage": 0.011890290229448413,
+            "author_ratio": 1.0,
+            "diversity": 0.6449660631392058
+          },
+          "rolling": {
+            "top_share": 0.44964028776978415,
+            "distinct": 280,
+            "coverage": 0.01063668135541711,
+            "author_ratio": 1.0,
+            "diversity": 0.6418729871042571
+          },
+          "select_rolling": {
+            "top_share": 0.44964028776978415,
+            "distinct": 328,
+            "coverage": 0.012460112444917185,
+            "author_ratio": 1.0,
+            "diversity": 0.6565568551401992
+          }
+        },
+        "2026": {
+          "heat": {
+            "top_share": 0.44964028776978415,
+            "distinct": 212,
+            "coverage": 0.008053487311958669,
+            "author_ratio": 1.0,
+            "diversity": 0.6211004578636026
+          },
+          "once": {
+            "top_share": 0.44964028776978415,
+            "distinct": 248,
+            "coverage": 0.009421060629083726,
+            "author_ratio": 1.0,
+            "diversity": 0.6306897544762574
+          },
+          "select_once": {
+            "top_share": 0.44964028776978415,
+            "distinct": 311,
+            "coverage": 0.011814313934052575,
+            "author_ratio": 1.0,
+            "diversity": 0.6464479771305982
+          },
+          "rolling": {
+            "top_share": 0.44964028776978415,
+            "distinct": 268,
+            "coverage": 0.01018082358304209,
+            "author_ratio": 1.0,
+            "diversity": 0.6453153393553979
+          },
+          "select_rolling": {
+            "top_share": 0.44964028776978415,
+            "distinct": 320,
+            "coverage": 0.01215620726333384,
+            "author_ratio": 1.0,
+            "diversity": 0.6560751604372029
+          }
+        }
+      },
+      "candidates": 26324,
+      "catalog_sha256": "6f41df39ea00eb83a59c9d09de7336a7b8d9c4cde24c985d222b841d53591207",
+      "targets_sha256": "f74087fe6356aaf58facc52c6cef081a1b679704ba898d243a4ffa3d5b58afe7",
+      "history_rows": 99093,
+      "authors_sha256": "d2a3027b1e954ca15b344791fa5bf33bcde6603300f374ba2bde3f6f23bb2d82",
+      "flow": {
+        "rows": 9573,
+        "positive": 7176,
+        "cold_user": 122,
+        "seen": 0,
+        "duplicate": 0,
+        "targets": 7054
+      }
+    }
+  ],
+  "pooled": {
+    "users": 1669,
+    "users_sha256": "6eaf78e245a062bc7d89de7b5fc95fdf45c2970c52d861e0bc1f9be79dd66bfe",
+    "arms": {
+      "heat": {
+        "ndcg": 0.01730093852598165,
+        "recall": 0.022830055868242067
+      },
+      "once": {
+        "ndcg": 0.01713498210234798,
+        "recall": 0.021046514437605822
+      },
+      "select_once": {
+        "ndcg": 0.016912791633537302,
+        "recall": 0.021499296266754855
+      },
+      "rolling": {
+        "ndcg": 0.017807527995237944,
+        "recall": 0.02233979551225915
+      },
+      "select_rolling": {
+        "ndcg": 0.017722008383493592,
+        "recall": 0.022664253923190613
+      }
+    },
+    "comparisons": [
+      {
+        "left": "heat",
+        "right": "select_once",
+        "delta": -0.0003881468924443485,
+        "interval": [
+          -0.0016562445333837747,
+          0.0006839654050898985
+        ],
+        "seeds": [
+          -0.0004304934486461264,
+          -0.000546205091318251,
+          -0.00018774213736866806
+        ],
+        "gained": 94,
+        "lost": 86,
+        "tied": 1489,
+        "both_missed": 1380
+      },
+      {
+        "left": "heat",
+        "right": "once",
+        "delta": -0.00016595642363366898,
+        "interval": [
+          -0.0017173206340134859,
+          0.0012631844948853643
+        ],
+        "seeds": [
+          -0.00030918047698080727,
+          -0.00031396128887605586,
+          0.00012527249495585622
+        ],
+        "gained": 111,
+        "lost": 96,
+        "tied": 1462,
+        "both_missed": 1370
+      },
+      {
+        "left": "heat",
+        "right": "rolling",
+        "delta": 0.0005065894692562937,
+        "interval": [
+          -0.001040450691731777,
+          0.0019437239532980137
+        ],
+        "seeds": [
+          0.0006466688348314834,
+          0.0003235685516872074,
+          0.00054953102125019
+        ],
+        "gained": 143,
+        "lost": 101,
+        "tied": 1425,
+        "both_missed": 1352
+      },
+      {
+        "left": "heat",
+        "right": "select_rolling",
+        "delta": 0.0004210698575119401,
+        "interval": [
+          -0.0008344584999883006,
+          0.0015496337144010302
+        ],
+        "seeds": [
+          0.0005581300681522466,
+          0.0003882209344058609,
+          0.00031685856997771254
+        ],
+        "gained": 122,
+        "lost": 89,
+        "tied": 1458,
+        "both_missed": 1365
+      },
+      {
+        "left": "once",
+        "right": "select_once",
+        "delta": -0.0002221904688106795,
+        "interval": [
+          -0.0011393526386893839,
+          0.0007102755663151081
+        ],
+        "seeds": [
+          -0.00012131297166531912,
+          -0.00023224380244219516,
+          -0.0003130146323245243
+        ],
+        "gained": 27,
+        "lost": 37,
+        "tied": 1605,
+        "both_missed": 1397
+      },
+      {
+        "left": "rolling",
+        "right": "select_rolling",
+        "delta": -8.551961174435354e-05,
+        "interval": [
+          -0.0010436954410093546,
+          0.0009249812725220884
+        ],
+        "seeds": [
+          -8.853876667923672e-05,
+          6.465238271865347e-05,
+          -0.0002326724512724775
+        ],
+        "gained": 42,
+        "lost": 52,
+        "tied": 1575,
+        "both_missed": 1366
+      },
+      {
+        "left": "select_rolling",
+        "right": "select_once",
+        "delta": -0.0008092167499562886,
+        "interval": [
+          -0.00130264315480082,
+          -0.00034972159311557596
+        ],
+        "seeds": [
+          -0.000988623516798373,
+          -0.0009344260257241119,
+          -0.0005046007073463806
+        ],
+        "gained": 47,
+        "lost": 82,
+        "tied": 1540,
+        "both_missed": 1368
+      },
+      {
+        "left": "rolling",
+        "right": "once",
+        "delta": -0.0006725458928899627,
+        "interval": [
+          -0.0011625184288065029,
+          -0.0001789689063161245
+        ],
+        "seeds": [
+          -0.0009558493118122907,
+          -0.0006375298405632634,
+          -0.00042425852629433385
+        ],
+        "gained": 54,
+        "lost": 86,
+        "tied": 1529,
+        "both_missed": 1359
+      }
+    ]
+  },
+  "bands": [
+    {
+      "minimum": 2,
+      "maximum": 9,
+      "warm": 914,
+      "users": 684,
+      "users_sha256": "0b775bbc4a11832ae103c73de4db9c57e03024e95fd83d0f40e6bc320e4ea4c4",
+      "arms": {
+        "heat": {
+          "ndcg": 0.016761299887830837,
+          "recall": 0.02523369661527556
+        },
+        "once": {
+          "ndcg": 0.016085341529907295,
+          "recall": 0.023223188172018582
+        },
+        "select_once": {
+          "ndcg": 0.015233014241705027,
+          "recall": 0.024137205387205384
+        },
+        "rolling": {
+          "ndcg": 0.016106536481592715,
+          "recall": 0.023638472115567633
+        },
+        "select_rolling": {
+          "ndcg": 0.01529759249804294,
+          "recall": 0.02408305767223896
+        }
+      },
+      "comparisons": [
+        {
+          "left": "heat",
+          "right": "select_once",
+          "delta": -0.0015282856461258094,
+          "interval": [
+            -0.003953809233287105,
+            0.00011890188836546532
+          ],
+          "seeds": [
+            -0.001569247066106381,
+            -0.0015737662857035802,
+            -0.0014418435865674669
+          ],
+          "gained": 3,
+          "lost": 8,
+          "tied": 673,
+          "both_missed": 625
+        },
+        {
+          "left": "heat",
+          "right": "once",
+          "delta": -0.0006759583579235424,
+          "interval": [
+            -0.003978746796634197,
+            0.002172261526537541
+          ],
+          "seeds": [
+            -0.0008723374067901745,
+            -0.000632959977095422,
+            -0.0005225776898850306
+          ],
+          "gained": 19,
+          "lost": 15,
+          "tied": 650,
+          "both_missed": 617
+        },
+        {
+          "left": "heat",
+          "right": "rolling",
+          "delta": -0.0006547634062381238,
+          "interval": [
+            -0.004021338800906521,
+            0.0022031418761824
+          ],
+          "seeds": [
+            -0.0009941800183389516,
+            -0.0006943135653163201,
+            -0.00027579663505909974
+          ],
+          "gained": 24,
+          "lost": 18,
+          "tied": 642,
+          "both_missed": 613
+        },
+        {
+          "left": "heat",
+          "right": "select_rolling",
+          "delta": -0.001463707389787895,
+          "interval": [
+            -0.003867562298084035,
+            0.00014151037149526672
+          ],
+          "seeds": [
+            -0.0016788850830862848,
+            -0.001422079892706757,
+            -0.0012901571935706433
+          ],
+          "gained": 3,
+          "lost": 10,
+          "tied": 671,
+          "both_missed": 624
+        },
+        {
+          "left": "once",
+          "right": "select_once",
+          "delta": -0.0008523272882022668,
+          "interval": [
+            -0.0029643835956425168,
+            0.0014366909998088902
+          ],
+          "seeds": [
+            -0.0006969096593162066,
+            -0.0009408063086081582,
+            -0.000919265896682436
+          ],
+          "gained": 13,
+          "lost": 19,
+          "tied": 652,
+          "both_missed": 619
+        },
+        {
+          "left": "rolling",
+          "right": "select_rolling",
+          "delta": -0.0008089439835497712,
+          "interval": [
+            -0.0030351656046726234,
+            0.0016472170653789278
+          ],
+          "seeds": [
+            -0.0006847050647473332,
+            -0.0007277663273904367,
+            -0.0010143605585115436
+          ],
+          "gained": 16,
+          "lost": 23,
+          "tied": 645,
+          "both_missed": 615
+        },
+        {
+          "left": "select_rolling",
+          "right": "select_once",
+          "delta": -6.457825633791443e-05,
+          "interval": [
+            -0.0005956217125622714,
+            0.0003929629070577292
+          ],
+          "seeds": [
+            0.00010963801697990366,
+            -0.00015168639299682345,
+            -0.00015168639299682345
+          ],
+          "gained": 4,
+          "lost": 4,
+          "tied": 676,
+          "both_missed": 626
+        },
+        {
+          "left": "rolling",
+          "right": "once",
+          "delta": -2.1194951685418626e-05,
+          "interval": [
+            -0.0006015044091919284,
+            0.0005957532658873799
+          ],
+          "seeds": [
+            0.00012184261154877697,
+            6.135358822089804e-05,
+            -0.00024678105482593086
+          ],
+          "gained": 8,
+          "lost": 10,
+          "tied": 666,
+          "both_missed": 618
+        }
+      ]
+    },
+    {
+      "minimum": 10,
+      "maximum": 29,
+      "warm": 611,
+      "users": 578,
+      "users_sha256": "460293514f8da6da71258db0d91d902847088a7be177002652e9cb91bbfa2e3d",
+      "arms": {
+        "heat": {
+          "ndcg": 0.01782419013291614,
+          "recall": 0.02477574008715877
+        },
+        "once": {
+          "ndcg": 0.018110631152992565,
+          "recall": 0.02289339903478696
+        },
+        "select_once": {
+          "ndcg": 0.018480782726913603,
+          "recall": 0.023087921288132744
+        },
+        "rolling": {
+          "ndcg": 0.019382741452495175,
+          "recall": 0.025507047383248844
+        },
+        "select_rolling": {
+          "ndcg": 0.019915281809877436,
+          "recall": 0.025887395600967304
+        }
+      },
+      "comparisons": [
+        {
+          "left": "heat",
+          "right": "select_once",
+          "delta": 0.0006565925939974659,
+          "interval": [
+            -0.0011438716281993884,
+            0.0026266979857897926
+          ],
+          "seeds": [
+            0.0005073143164728448,
+            0.00040414354815614876,
+            0.0010583199173634043
+          ],
+          "gained": 43,
+          "lost": 28,
+          "tied": 507,
+          "both_missed": 478
+        },
+        {
+          "left": "heat",
+          "right": "once",
+          "delta": 0.0002864410200764274,
+          "interval": [
+            -0.0016448679671594514,
+            0.00233490646791071
+          ],
+          "seeds": [
+            5.442717543841047e-05,
+            5.340305778154958e-05,
+            0.0007514928270093219
+          ],
+          "gained": 44,
+          "lost": 30,
+          "tied": 504,
+          "both_missed": 477
+        },
+        {
+          "left": "heat",
+          "right": "rolling",
+          "delta": 0.001558551319579039,
+          "interval": [
+            -0.0004985428509072005,
+            0.00365484990459098
+          ],
+          "seeds": [
+            0.001883246622797198,
+            0.0013563720549052915,
+            0.0014360352810346274
+          ],
+          "gained": 50,
+          "lost": 30,
+          "tied": 498,
+          "both_missed": 475
+        },
+        {
+          "left": "heat",
+          "right": "select_rolling",
+          "delta": 0.002091091676961298,
+          "interval": [
+            0.0001489391762352221,
+            0.004121073409171413
+          ],
+          "seeds": [
+            0.002379223608459854,
+            0.0019784352197919327,
+            0.0019156162026321077
+          ],
+          "gained": 49,
+          "lost": 29,
+          "tied": 500,
+          "both_missed": 475
+        },
+        {
+          "left": "once",
+          "right": "select_once",
+          "delta": 0.00037015157392103856,
+          "interval": [
+            -7.30614425712266e-05,
+            0.0010173616499216192
+          ],
+          "seeds": [
+            0.00045288714103443426,
+            0.00035074049037459916,
+            0.00030682709035408226
+          ],
+          "gained": 6,
+          "lost": 6,
+          "tied": 566,
+          "both_missed": 490
+        },
+        {
+          "left": "rolling",
+          "right": "select_rolling",
+          "delta": 0.0005325403573822591,
+          "interval": [
+            3.254299336660033e-05,
+            0.001200802289041957
+          ],
+          "seeds": [
+            0.0004959769856626561,
+            0.0006220631648866411,
+            0.00047958092159748004
+          ],
+          "gained": 10,
+          "lost": 9,
+          "tied": 559,
+          "both_missed": 479
+        },
+        {
+          "left": "select_rolling",
+          "right": "select_once",
+          "delta": -0.001434499082963832,
+          "interval": [
+            -0.0026407695619173103,
+            -0.00037426163585630796
+          ],
+          "seeds": [
+            -0.001871909291987009,
+            -0.001574291671635784,
+            -0.0008572962852687033
+          ],
+          "gained": 18,
+          "lost": 30,
+          "tied": 530,
+          "both_missed": 472
+        },
+        {
+          "left": "rolling",
+          "right": "once",
+          "delta": -0.0012721102995026116,
+          "interval": [
+            -0.0023967769450015954,
+            -0.0002262341547317901
+          ],
+          "seeds": [
+            -0.0018288194473587874,
+            -0.001302968997123742,
+            -0.0006845424540253055
+          ],
+          "gained": 19,
+          "lost": 30,
+          "tied": 529,
+          "both_missed": 473
+        }
+      ]
+    },
+    {
+      "minimum": 30,
+      "maximum": null,
+      "warm": 421,
+      "users": 407,
+      "users_sha256": "86942b3c5de6510a5fb40e1d8f0014b6a6672ad415b238b9ee3b81e45d9a3b26",
+      "arms": {
+        "heat": {
+          "ndcg": 0.017464755232829372,
+          "recall": 0.01602736360901659
+        },
+        "once": {
+          "ndcg": 0.01751343173447786,
+          "recall": 0.014765570625544337
+        },
+        "select_once": {
+          "ndcg": 0.017509029677865984,
+          "recall": 0.014809971694900845
+        },
+        "rolling": {
+          "ndcg": 0.018429161452335384,
+          "recall": 0.01565928844077255
+        },
+        "select_rolling": {
+          "ndcg": 0.018681685103882732,
+          "recall": 0.015702490645293825
+        }
+      },
+      "comparisons": [
+        {
+          "left": "heat",
+          "right": "select_once",
+          "delta": 4.427444503661097e-05,
+          "interval": [
+            -0.0019123800581436407,
+            0.0017638210637556653
+          ],
+          "seeds": [
+            0.00015145885136382177,
+            -0.00016893152045003952,
+            0.0001502960041960507
+          ],
+          "gained": 48,
+          "lost": 50,
+          "tied": 309,
+          "both_missed": 277
+        },
+        {
+          "left": "heat",
+          "right": "once",
+          "delta": 4.867650164848767e-05,
+          "interval": [
+            -0.0019140866022886623,
+            0.0017953657436243777
+          ],
+          "seeds": [
+            0.00012087877828037044,
+            -0.00029956691449288514,
+            0.0003247176411579776
+          ],
+          "gained": 48,
+          "lost": 51,
+          "tied": 308,
+          "both_missed": 276
+        },
+        {
+          "left": "heat",
+          "right": "rolling",
+          "delta": 0.0009644062195060104,
+          "interval": [
+            -0.0010696571526756205,
+            0.0028570820616383987
+          ],
+          "seeds": [
+            0.0016481397294860155,
+            0.0005674775029657338,
+            0.0006776014260662819
+          ],
+          "gained": 69,
+          "lost": 53,
+          "tied": 285,
+          "both_missed": 264
+        },
+        {
+          "left": "heat",
+          "right": "select_rolling",
+          "delta": 0.0012169298710533608,
+          "interval": [
+            -0.0008034148685005282,
+            0.003103573395001479
+          ],
+          "seeds": [
+            0.0017314133535315062,
+            0.0011722551083416866,
+            0.0007471211512868898
+          ],
+          "gained": 70,
+          "lost": 50,
+          "tied": 287,
+          "both_missed": 266
+        },
+        {
+          "left": "once",
+          "right": "select_once",
+          "delta": -4.4020566118767045e-06,
+          "interval": [
+            -0.0004886357105136515,
+            0.00047418016409102364
+          ],
+          "seeds": [
+            3.058007308345131e-05,
+            0.00013063539404284557,
+            -0.00017442163696192696
+          ],
+          "gained": 8,
+          "lost": 12,
+          "tied": 387,
+          "both_missed": 288
+        },
+        {
+          "left": "rolling",
+          "right": "select_rolling",
+          "delta": 0.00025252365154735046,
+          "interval": [
+            -0.000366490256271745,
+            0.000967047541282694
+          ],
+          "seeds": [
+            8.327362404549062e-05,
+            0.0006047776053759528,
+            6.951972522060793e-05
+          ],
+          "gained": 16,
+          "lost": 20,
+          "tied": 371,
+          "both_missed": 272
+        },
+        {
+          "left": "select_rolling",
+          "right": "select_once",
+          "delta": -0.00117265542601675,
+          "interval": [
+            -0.001867443944763043,
+            -0.0005344144132500938
+          ],
+          "seeds": [
+            -0.0015799545021676843,
+            -0.0013411866287917262,
+            -0.0005968251470908391
+          ],
+          "gained": 25,
+          "lost": 48,
+          "tied": 334,
+          "both_missed": 270
+        },
+        {
+          "left": "rolling",
+          "right": "once",
+          "delta": -0.0009157297178575227,
+          "interval": [
+            -0.001689113610196963,
+            -0.00015119209952491435
+          ],
+          "seeds": [
+            -0.0015272609512056452,
+            -0.0008670444174586189,
+            -0.00035288378490830417
+          ],
+          "gained": 27,
+          "lost": 46,
+          "tied": 334,
+          "both_missed": 268
+        }
+      ]
+    }
+  ],
+  "attribution": {
+    "pooled": {
+      "all": {
+        "users": 1648,
+        "events": 56829,
+        "stages": {
+          "outside": 25518,
+          "retrieval": 23441,
+          "fusion": 2134,
+          "rank": 4205,
+          "displaced": 596,
+          "hit": 935
+        },
+        "rescued": 290,
+        "deepest": {
+          "outside": 143,
+          "retrieval": 471,
+          "fusion": 121,
+          "rank": 460,
+          "displaced": 139,
+          "hit": 314
+        }
+      },
+      "missed": {
+        "users": 1307,
+        "events": 36558,
+        "stages": {
+          "outside": 17484,
+          "retrieval": 14837,
+          "fusion": 1344,
+          "rank": 2496,
+          "displaced": 397,
+          "hit": 0
+        },
+        "rescued": 0,
+        "deepest": {
+          "outside": 143,
+          "retrieval": 471,
+          "fusion": 121,
+          "rank": 448,
+          "displaced": 124,
+          "hit": 0
+        }
+      }
+    },
+    "slices": [
+      {
+        "weeks": [
+          15,
+          16
+        ],
+        "seed": 7,
+        "all": {
+          "users": 1322,
+          "events": 6531,
+          "stages": {
+            "outside": 3202,
+            "retrieval": 2248,
+            "fusion": 278,
+            "rank": 505,
+            "displaced": 135,
+            "hit": 163
+          },
+          "rescued": 32,
+          "deepest": {
+            "outside": 242,
+            "retrieval": 420,
+            "fusion": 109,
+            "rank": 288,
+            "displaced": 114,
+            "hit": 149
+          }
+        },
+        "missed": {
+          "users": 1007,
+          "events": 4245,
+          "stages": {
+            "outside": 2195,
+            "retrieval": 1451,
+            "fusion": 181,
+            "rank": 322,
+            "displaced": 96,
+            "hit": 0
+          },
+          "rescued": 0,
+          "deepest": {
+            "outside": 228,
+            "retrieval": 377,
+            "fusion": 92,
+            "rank": 222,
+            "displaced": 88,
+            "hit": 0
+          }
+        }
+      },
+      {
+        "weeks": [
+          15,
+          16
+        ],
+        "seed": 42,
+        "all": {
+          "users": 1322,
+          "events": 6531,
+          "stages": {
+            "outside": 3202,
+            "retrieval": 2261,
+            "fusion": 284,
+            "rank": 476,
+            "displaced": 137,
+            "hit": 171
+          },
+          "rescued": 37,
+          "deepest": {
+            "outside": 242,
+            "retrieval": 422,
+            "fusion": 114,
+            "rank": 271,
+            "displaced": 116,
+            "hit": 157
+          }
+        },
+        "missed": {
+          "users": 1007,
+          "events": 4245,
+          "stages": {
+            "outside": 2195,
+            "retrieval": 1459,
+            "fusion": 188,
+            "rank": 307,
+            "displaced": 96,
+            "hit": 0
+          },
+          "rescued": 0,
+          "deepest": {
+            "outside": 228,
+            "retrieval": 379,
+            "fusion": 96,
+            "rank": 216,
+            "displaced": 88,
+            "hit": 0
+          }
+        }
+      },
+      {
+        "weeks": [
+          15,
+          16
+        ],
+        "seed": 2026,
+        "all": {
+          "users": 1322,
+          "events": 6531,
+          "stages": {
+            "outside": 3202,
+            "retrieval": 2266,
+            "fusion": 271,
+            "rank": 486,
+            "displaced": 136,
+            "hit": 170
+          },
+          "rescued": 37,
+          "deepest": {
+            "outside": 242,
+            "retrieval": 425,
+            "fusion": 107,
+            "rank": 279,
+            "displaced": 115,
+            "hit": 154
+          }
+        },
+        "missed": {
+          "users": 1007,
+          "events": 4245,
+          "stages": {
+            "outside": 2195,
+            "retrieval": 1465,
+            "fusion": 172,
+            "rank": 318,
+            "displaced": 95,
+            "hit": 0
+          },
+          "rescued": 0,
+          "deepest": {
+            "outside": 228,
+            "retrieval": 381,
+            "fusion": 90,
+            "rank": 221,
+            "displaced": 87,
+            "hit": 0
+          }
+        }
+      },
+      {
+        "weeks": [
+          19,
+          20
+        ],
+        "seed": 7,
+        "all": {
+          "users": 1261,
+          "events": 5612,
+          "stages": {
+            "outside": 2543,
+            "retrieval": 2422,
+            "fusion": 168,
+            "rank": 363,
+            "displaced": 40,
+            "hit": 76
+          },
+          "rescued": 33,
+          "deepest": {
+            "outside": 227,
+            "retrieval": 595,
+            "fusion": 92,
+            "rank": 241,
+            "displaced": 35,
+            "hit": 71
+          }
+        },
+        "missed": {
+          "users": 961,
+          "events": 3554,
+          "stages": {
+            "outside": 1693,
+            "retrieval": 1524,
+            "fusion": 105,
+            "rank": 208,
+            "displaced": 24,
+            "hit": 0
+          },
+          "rescued": 0,
+          "deepest": {
+            "outside": 204,
+            "retrieval": 496,
+            "fusion": 71,
+            "rank": 167,
+            "displaced": 23,
+            "hit": 0
+          }
+        }
+      },
+      {
+        "weeks": [
+          19,
+          20
+        ],
+        "seed": 42,
+        "all": {
+          "users": 1261,
+          "events": 5612,
+          "stages": {
+            "outside": 2543,
+            "retrieval": 2418,
+            "fusion": 172,
+            "rank": 369,
+            "displaced": 39,
+            "hit": 71
+          },
+          "rescued": 25,
+          "deepest": {
+            "outside": 227,
+            "retrieval": 595,
+            "fusion": 89,
+            "rank": 250,
+            "displaced": 34,
+            "hit": 66
+          }
+        },
+        "missed": {
+          "users": 961,
+          "events": 3554,
+          "stages": {
+            "outside": 1693,
+            "retrieval": 1525,
+            "fusion": 104,
+            "rank": 208,
+            "displaced": 24,
+            "hit": 0
+          },
+          "rescued": 0,
+          "deepest": {
+            "outside": 204,
+            "retrieval": 497,
+            "fusion": 67,
+            "rank": 170,
+            "displaced": 23,
+            "hit": 0
+          }
+        }
+      },
+      {
+        "weeks": [
+          19,
+          20
+        ],
+        "seed": 2026,
+        "all": {
+          "users": 1261,
+          "events": 5612,
+          "stages": {
+            "outside": 2543,
+            "retrieval": 2413,
+            "fusion": 166,
+            "rank": 373,
+            "displaced": 42,
+            "hit": 75
+          },
+          "rescued": 29,
+          "deepest": {
+            "outside": 227,
+            "retrieval": 594,
+            "fusion": 88,
+            "rank": 244,
+            "displaced": 38,
+            "hit": 70
+          }
+        },
+        "missed": {
+          "users": 961,
+          "events": 3554,
+          "stages": {
+            "outside": 1693,
+            "retrieval": 1518,
+            "fusion": 109,
+            "rank": 210,
+            "displaced": 24,
+            "hit": 0
+          },
+          "rescued": 0,
+          "deepest": {
+            "outside": 204,
+            "retrieval": 495,
+            "fusion": 70,
+            "rank": 169,
+            "displaced": 23,
+            "hit": 0
+          }
+        }
+      },
+      {
+        "weeks": [
+          23,
+          24
+        ],
+        "seed": 7,
+        "all": {
+          "users": 1301,
+          "events": 6800,
+          "stages": {
+            "outside": 2761,
+            "retrieval": 3124,
+            "fusion": 269,
+            "rank": 551,
+            "displaced": 24,
+            "hit": 71
+          },
+          "rescued": 31,
+          "deepest": {
+            "outside": 226,
+            "retrieval": 558,
+            "fusion": 106,
+            "rank": 320,
+            "displaced": 23,
+            "hit": 68
+          }
+        },
+        "missed": {
+          "users": 1003,
+          "events": 4387,
+          "stages": {
+            "outside": 1940,
+            "retrieval": 1956,
+            "fusion": 166,
+            "rank": 312,
+            "displaced": 13,
+            "hit": 0
+          },
+          "rescued": 0,
+          "deepest": {
+            "outside": 201,
+            "retrieval": 477,
+            "fusion": 81,
+            "rank": 231,
+            "displaced": 13,
+            "hit": 0
+          }
+        }
+      },
+      {
+        "weeks": [
+          23,
+          24
+        ],
+        "seed": 42,
+        "all": {
+          "users": 1301,
+          "events": 6800,
+          "stages": {
+            "outside": 2761,
+            "retrieval": 3144,
+            "fusion": 258,
+            "rank": 544,
+            "displaced": 23,
+            "hit": 70
+          },
+          "rescued": 31,
+          "deepest": {
+            "outside": 226,
+            "retrieval": 562,
+            "fusion": 105,
+            "rank": 321,
+            "displaced": 20,
+            "hit": 67
+          }
+        },
+        "missed": {
+          "users": 1003,
+          "events": 4387,
+          "stages": {
+            "outside": 1940,
+            "retrieval": 1972,
+            "fusion": 151,
+            "rank": 310,
+            "displaced": 14,
+            "hit": 0
+          },
+          "rescued": 0,
+          "deepest": {
+            "outside": 201,
+            "retrieval": 480,
+            "fusion": 78,
+            "rank": 230,
+            "displaced": 14,
+            "hit": 0
+          }
+        }
+      },
+      {
+        "weeks": [
+          23,
+          24
+        ],
+        "seed": 2026,
+        "all": {
+          "users": 1301,
+          "events": 6800,
+          "stages": {
+            "outside": 2761,
+            "retrieval": 3145,
+            "fusion": 268,
+            "rank": 538,
+            "displaced": 20,
+            "hit": 68
+          },
+          "rescued": 35,
+          "deepest": {
+            "outside": 226,
+            "retrieval": 563,
+            "fusion": 105,
+            "rank": 324,
+            "displaced": 19,
+            "hit": 64
+          }
+        },
+        "missed": {
+          "users": 1003,
+          "events": 4387,
+          "stages": {
+            "outside": 1940,
+            "retrieval": 1967,
+            "fusion": 168,
+            "rank": 301,
+            "displaced": 11,
+            "hit": 0
+          },
+          "rescued": 0,
+          "deepest": {
+            "outside": 201,
+            "retrieval": 480,
+            "fusion": 83,
+            "rank": 228,
+            "displaced": 11,
+            "hit": 0
+          }
+        }
+      }
+    ],
+    "missed_sha256": "11f79ce0f179927f3e6df45997540593bcf3b0f6d3533d4f862a77d0fcfb85a9"
+  },
+  "costs": {
+    "heat": {
+      "passes_ms": [
+        326.4146,
+        306.8178,
+        313.7738
+      ],
+      "median_ms": 313.7738,
+      "calls": 0,
+      "fits": 0
+    },
+    "once": {
+      "passes_ms": [
+        5793.2118,
+        5855.532,
+        5986.2333
+      ],
+      "median_ms": 5855.532,
+      "calls": 5838,
+      "fits": 1
+    },
+    "select_once": {
+      "passes_ms": [
+        4595.8369,
+        4569.2925,
+        4541.4001
+      ],
+      "median_ms": 4569.2925,
+      "calls": 3096,
+      "fits": 1
+    },
+    "rolling": {
+      "passes_ms": [
+        14122.1158,
+        14202.4258,
+        14279.9859
+      ],
+      "median_ms": 14202.4258,
+      "calls": 5838,
+      "fits": 3
+    },
+    "select_rolling": {
+      "passes_ms": [
+        12589.1146,
+        12816.7196,
+        12903.3065
+      ],
+      "median_ms": 12816.7196,
+      "calls": 3096,
+      "fits": 3
+    }
+  },
+  "gates": {
+    "heat": {
+      "worst": {
+        "top_share": 0.44964028776978415,
+        "coverage": 0.008053487311958669,
+        "diversity": 0.6191922260942624,
+        "author_ratio": 1.0
+      },
+      "checks": {
+        "top_share": true,
+        "coverage": true,
+        "diversity": true,
+        "author_ratio": true,
+        "budget": true
+      },
+      "eligible": true
+    },
+    "once": {
+      "worst": {
+        "top_share": 0.44964028776978415,
+        "coverage": 0.009421060629083726,
+        "diversity": 0.6168052586942565,
+        "author_ratio": 1.0
+      },
+      "checks": {
+        "top_share": true,
+        "coverage": true,
+        "diversity": true,
+        "author_ratio": true,
+        "budget": true
+      },
+      "eligible": true
+    },
+    "select_once": {
+      "worst": {
+        "top_share": 0.44964028776978415,
+        "coverage": 0.011814313934052575,
+        "diversity": 0.6174739033598682,
+        "author_ratio": 1.0
+      },
+      "checks": {
+        "top_share": true,
+        "coverage": true,
+        "diversity": true,
+        "author_ratio": true,
+        "budget": true
+      },
+      "eligible": true
+    },
+    "rolling": {
+      "worst": {
+        "top_share": 0.44964028776978415,
+        "coverage": 0.01018082358304209,
+        "diversity": 0.6168052586942565,
+        "author_ratio": 1.0
+      },
+      "checks": {
+        "top_share": true,
+        "coverage": true,
+        "diversity": true,
+        "author_ratio": true,
+        "budget": false
+      },
+      "eligible": false
+    },
+    "select_rolling": {
+      "worst": {
+        "top_share": 0.44964028776978415,
+        "coverage": 0.01215620726333384,
+        "diversity": 0.6174739033598682,
+        "author_ratio": 1.0
+      },
+      "checks": {
+        "top_share": true,
+        "coverage": true,
+        "diversity": true,
+        "author_ratio": true,
+        "budget": false
+      },
+      "eligible": false
+    }
+  },
+  "decision": "insufficient",
+  "measured_at": "2026-12-23T12:28:20.932978+00:00",
+  "environment": {
+    "os": "Windows-11-10.0.22631-SP0",
+    "cpu": "Intel64 Family 6 Model 191 Stepping 2, GenuineIntel",
+    "logical_cpus": 20,
+    "python": "3.14.0",
+    "numpy": "2.3.4",
+    "pandas": "2.3.3",
+    "threadpoolctl": "3.6.0",
+    "pools": [
+      {
+        "internal_api": "openblas",
+        "version": "0.3.30",
+        "num_threads": 1
+      }
+    ],
+    "clock": "perf_counter_ns"
+  }
+}

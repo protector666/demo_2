@@ -68,7 +68,7 @@ def verdict(primary, gates):
     return primary["right"] if ci[0] > 0 else primary["left"]
 
 
-def score(initial, source, w, tables, plan):
+def score(initial, source, w, tables, plan, *, all_constrained=False):
     span = w["weeks"]
     end = span[0]-1
     frame = history(initial,source,end)
@@ -82,8 +82,8 @@ def score(initial, source, w, tables, plan):
                             protocol={"top_k":plan["top_k"], "counts":{"test":flow}})
     hashes = {s:{k:evaluation.digest(v) for k,v in r.items()} for s,r in tables.items()}
     require(hashes == w["rankings"] and set(tables) == set(map(str,plan["seeds"])) and
-            all(set(v)==set(PATHS) for v in tables.values()) and
-            all(len({r[k] for r in hashes.values()}) == 1 for k in ("heat","safe_heat")), "榜单摘要或种子错误。")
+            all(set(v)==set(plan["policies"]) for v in tables.values()) and
+            all(len({r[k] for r in hashes.values()}) == 1 for k in (("heat",) if all_constrained else ("heat","safe_heat"))), "榜单摘要或种子错误。")
     exposure_rows = {s:{} for s in tables}
     scores, recalls = {}, {}
     for name in plan["policies"]:
@@ -91,7 +91,7 @@ def score(initial, source, w, tables, plan):
         for seed in map(str,plan["seeds"]):
             rows = tables[seed][name]
             exposure_rows[seed][name] = exposure(rows, initial.users, seen, authors, plan["top_k"],
-                                                  plan["cap"] if name.startswith("safe_") else None)
+                                                  plan["cap"] if all_constrained or name.startswith("safe_") else None)
             ranker = SimpleNamespace(rank=lambda u,k:rows[u])
             for item in evaluation.evaluate_rankings(proto,ranker,bootstrap_samples=0)["per_user"]:
                 nd[item["user_id"]].append(item["ndcg"])

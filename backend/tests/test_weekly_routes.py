@@ -40,7 +40,8 @@ def test_weekly_publication_rejects_missing_or_changed_files(tmp_path, monkeypat
         routes.sparse_report(previous)
 
 
-@pytest.mark.parametrize("name,load,sha", [("fusion",routes.fusion_report,routes.FUSION_SHA),
+@pytest.mark.parametrize("name,load,sha", [("budget",routes.budget_report,routes.BUDGET_SHA),
+                                           ("fusion",routes.fusion_report,routes.FUSION_SHA),
                                            ("weekly",routes.weekly_report,routes.REPORT_SHA),
                                            ("cadence",routes.cadence_report,routes.CADENCE_SHA),
                                            ("refresh",routes.refresh_report,routes.REFRESH_SHA)])
@@ -70,7 +71,7 @@ def test_vk_current_file_download_and_switch_guard(client, monkeypatch, name, lo
 
 
 @pytest.mark.parametrize("study,load", [("refresh",routes.refresh_report),("cadence",routes.cadence_report),
-                                       ("fusion",routes.fusion_report)])
+                                       ("fusion",routes.fusion_report),("budget",routes.budget_report)])
 def test_refresh_requires_both_original_and_new_evidence(tmp_path, monkeypatch, client, study, load):
     url = "/api/experiments/" + study
     assert client.get(url).status_code == 422
@@ -82,7 +83,9 @@ def test_refresh_requires_both_original_and_new_evidence(tmp_path, monkeypatch, 
     original = routes.experiment_artifacts.PROJECT / "docs"
     files = ["refresh-plan.json","refresh-results.json","weekly-plan.json","weekly-results.json",
              "vk-source-verification.json"]
-    if study == "fusion":
+    if study == "budget":
+        files.extend(["budget-plan.json","budget-results.json"])
+    if study in ("fusion","budget"):
         files.extend(["fusion-plan.json","fusion-results.json"])
     if study != "refresh":
         files.extend(["cadence-plan.json","cadence-results.json"])

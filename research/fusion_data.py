@@ -15,15 +15,17 @@ def locked_plan():
     return json.loads(path.read_bytes())
 
 
-def cohort(data, source, plan):
-    earlier = weekly_routes.cadence_report()
-    require(evaluation.digest(earlier) == plan["previous_sha256"], "前期样本凭证不符。")
+def cohort(data, source, plan, *, exclude_fusion=False):
+    reports = [weekly_routes.weekly_report(), weekly_routes.refresh_report(), weekly_routes.cadence_report()]
+    if exclude_fusion:
+        reports.append(weekly_routes.fusion_report())
+    require(evaluation.digest(reports[-1]) == plan["previous_sha256"], "前期样本凭证不符。")
     pool = set(vk.read_weeks(source, plan["history"]).user_id)
     old = vk.verify_inputs(data, source, plan)
     sizes = [len(old)]
-    for report in (weekly_routes.weekly_report(), weekly_routes.refresh_report(), earlier):
+    for report in reports:
         ids = vk.allocate(pool, old, report["plan"]["sample"])
-        receipt = report["sample"] if report is earlier else report["history"]
+        receipt = report["sample"] if "sample" in report else report["history"]
         require(report["plan"]["history"] == plan["history"] and
                 evaluation.digest(sorted(ids)) == receipt["users_sha256"], "排除样本不符。")
         sizes.append(len(ids))
