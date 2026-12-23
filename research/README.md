@@ -1,5 +1,9 @@
 # 可选的真实算法训练
 
+## 持平原因与同用户跨周复核
+
+`replay_sparse.py` 复用第十七阶段三组快照和榜单，拆分未命中及命中同分。另由 `run_weekly.py` 读取 VK 官方训练周的独立样本，先用 `weekly_data.py` 冻结候选、已见集合与榜单，再用 `weekly_analysis.py` 逐窗评分和按人配对。两种来源的结果分开解释。命令、数据要求和报告指纹见[第十八阶段](../docs/STAGE18.md#复算步骤)。
+
 ## 跨窗决策复核
 
 [第十七阶段](../docs/STAGE17.md#复算步骤)沿用 `requirements-reliability.txt`。用 `window_data.py` 从核验过的来源构建三个互斥用户组，`run_window_validation.py` 在各自窗口拟合并重放。普通工作台只读取[已冻结汇总](../docs/window-results.json)，无需生成用户文件或重新计时。

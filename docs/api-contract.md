@@ -76,6 +76,14 @@
 - `pooled` 按日期等权，用户只在各自日期内重采样。指标和 `minimum_delta` 是比例，页面乘 100 显示百分点。原始计时是纳秒，预算与中位数是毫秒。`decision.review` 仅用于判断是否进入人工复核，实际默认模型不变。
 - `download=1` 直接返回锁定报告 JSON。页面试算只使用内存中的副本，试算值不随请求或附件传递。接口不触发训练、计时和版本激活。复算见[第十七阶段](STAGE17.md#复算步骤)。
 
+### 持平诊断与同用户跨周复核
+
+两个只读 GET 均要求 `dataset_id` 与 `expected_version`。匹配时返回 `{available:true,sha256,report}`。来源、就绪状态或当前样本无对应研究时返回 `{available:false,reason}`。版本冲突、读取期间切换、配套证据损坏或不可用时请求下载均返回 409。缺少必填参数返回 422。
+
+- `/api/experiments/sparsity` 仅适用清华 ShortVideo。沿用跨窗决策的凭证链，核对[命中汇总](sparse-results.json)所指的原始报告摘要。返回逐日与合计的四类命中、命中同分和得分变化人数。逐日 `without_day` 为去掉该日后两日等权 NDCG 差值。
+- `/api/experiments/weekly` 仅适用 VK-LSVD。核对活动样本、来源记录、来源清单、[方案](weekly-plan.json)及[汇总](weekly-results.json)。活动样本仅用来排除已有用户。请求期间不重新训练或遍历原始周文件。`download=1` 返回原精度 JSON 附件，无响应外层。
+- `panel` 为三窗均合格的用户，`bands` 为其历史活跃度分组，`eligible` 为逐窗各自合格人群。仅前两者包含配对变化 `change`。`windows[].flow` 为分组前整个样本的目标排除统计。差值为 BPR 减热门，原值乘 100 转为百分点。差值恒定或少于 30 人时 `interval` 为 null。详见[复算说明](STAGE18.md#复算步骤)。
+
 ### 推荐效果诊断
 
 `POST /api/experiments/diagnostics` 是只读分析。提供 `expected_version` 和按基准、对比排序的 `experiment_ids`，接受 1 至 2 个不同实验。仅限当前 ShortVideo 版本的同快照、同协议、同 K 测试榜单。每次核验快照、实验文件、模型摘要与保存记录，按原评估器复算用户、目标时间、命中与指标。生产训练与数据写入路径不参与读取。
