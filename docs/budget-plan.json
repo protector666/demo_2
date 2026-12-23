@@ -1,0 +1,145 @@
+{
+  "dataset_id": "vk_lsvd",
+  "source_sha256": "7f9f5ebbae6362e72a59f6690fa12b0cb2471e7c54f78fa2b46dcb78820fbbb5",
+  "source_manifest_sha256": "f5c3f278990745c684c6c733e65fdfb8bef431ccbd62d6335972158aa06a4b71",
+  "excluded_version": "v2-eb544ef0f5c5a29653f014b4",
+  "excluded_sha256": "8146e877dacfd350186e6067d2ed01106bc3bf7dafa21a52ff1bddb6f679ce7e",
+  "history": [
+    0,
+    12
+  ],
+  "bpr": {
+    "factors": 32,
+    "regularization": 0.002,
+    "batch_size": 256,
+    "learning_rate": 0.03,
+    "epochs": 30
+  },
+  "seeds": [
+    7,
+    42,
+    2026
+  ],
+  "top_k": 10,
+  "relevance": "timespent > 3 or like; BPR training adds share or bookmark. Initial warm users >=2 relevant distinct items. Score if any distinct relevant unseen target; include out-of-catalog.",
+  "interval": {
+    "samples": 5000,
+    "seed": 2266,
+    "minimum_users": 30,
+    "level": 0.95,
+    "unit": "paired percentile bootstrap by user, suppress constant differences"
+  },
+  "schema": "vk-budget-v1",
+  "previous_sha256": "006729776f5b8fa8c64dd7c8d7f904cf4031c1f2036fb7d1047bfc19ae11c706",
+  "sample": {
+    "users": 2400,
+    "seed": 22066,
+    "order": "week 00-12 ascending SHA256(seed:user_id), exclude workspace and complete cohorts 18 through 21"
+  },
+  "windows": [
+    [
+      15,
+      16
+    ],
+    [
+      19,
+      20
+    ],
+    [
+      23,
+      24
+    ]
+  ],
+  "bands": [
+    [
+      2,
+      9
+    ],
+    [
+      10,
+      29
+    ],
+    [
+      30,
+      null
+    ]
+  ],
+  "band_basis": "distinct relevant items in weeks 00-12 only",
+  "policies": {
+    "heat": [],
+    "once": [
+      14
+    ],
+    "select_once": [
+      14
+    ],
+    "rolling": [
+      14,
+      18,
+      22
+    ],
+    "select_rolling": [
+      14,
+      18,
+      22
+    ]
+  },
+  "ranking": "All arms use current two-week heat, historical catalog and seen filter, stage 21 constrained allocation. For selected users fuse current heat with BPR at latest listed checkpoint over its catalog minus current seen. select_* calls BPR only for >=10 initial distinct relevant items; all training uses entire historical sample. Same depth and reciprocal rule as stage 21.",
+  "depth": 200,
+  "offset": 20,
+  "heat_weight": 0.6,
+  "allocation": "Order users by SHA256(21063:user_id); greedily take nine eligible items then scan from SHA256(21064:user_id) modulo depth for slot ten. At most one item per author per list, per-video cap floor(0.45*N). Never relax.",
+  "cap": 0.45,
+  "limits": {
+    "max_top_share": 0.6,
+    "min_coverage": 0.005,
+    "min_diversity": 0.5,
+    "min_author_ratio": 0.95,
+    "budget_ms": 9000
+  },
+  "diversity": "1 minus mean intersection size over all unordered distinct user pairs divided by 10. Author ratio is mean distinct authors per list divided by 10. Coverage over current catalog. Concentration top ten items' share of all positions.",
+  "timing": {
+    "seed": 42,
+    "threads": 1,
+    "repeats": 3,
+    "unit": "Single thread, perf_counter_ns. Seed 42 warmup plus three rotated passes per batch. Each policy pays prepare, heat, scheduled shared fit, own routing/retrieval/fusion and allocation. Median of three cumulative three-batch sums. Exclude disk, metadata loading, hashing and evaluation."
+  },
+  "contrasts": [
+    [
+      "heat",
+      "select_once"
+    ],
+    [
+      "heat",
+      "once"
+    ],
+    [
+      "heat",
+      "rolling"
+    ],
+    [
+      "heat",
+      "select_rolling"
+    ],
+    [
+      "once",
+      "select_once"
+    ],
+    [
+      "rolling",
+      "select_rolling"
+    ],
+    [
+      "select_rolling",
+      "select_once"
+    ],
+    [
+      "rolling",
+      "once"
+    ]
+  ],
+  "primary": "select_once minus heat, same paired user macro as stage 21; require both eligible and 95% lower bound above minimum_gain. Other comparisons and groups exploratory. No deployment.",
+  "minimum_history": 10,
+  "minimum_gain": 0.001,
+  "attribution": "Replay stage 21 both-missed users on safe_blend. Each distinct target per user/window/seed: outside current catalog, neither top 200, lost at fusion depth, below top ten, removed from raw ten by constraints, or delivered. Separate constraint rescues. Also audit all scored users. No causal attribution."
+}
