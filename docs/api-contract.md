@@ -108,6 +108,13 @@
 - `pooled`、`bands[]`、`windows[]` 的 `arms` 为比例，`comparisons` 按方案顺序给出右减左的 NDCG@10 差和 95% 区间。区间可为空。`both_missed` 为 `tied` 中双方所有评分榜单都未命中的人数。无评分用户的组只给边界与人数。
 - `windows[].exposure` 按种子、策略记录全体出榜分布。`costs` 记录三批累计毫秒数和中位数。`gates` 给出各项最差比例、逐项结果和总资格。`decision` 限全期第一组比较，取通过门槛且区间支持的策略名、`ineligible` 或 `uncertain`。见[协议与验收](STAGE21.md)。
 
+### VK 未命中与预算
+
+`GET /api/experiments/budget` 要求 `dataset_id=vk_lsvd`、`expected_version`。复核当前版本、快照、来源、历轮凭证及[预设方案](budget-plan.json)和[匿名结果](budget-results.json)。缺参 422，版本冲突、凭证异常或下载不可用 409。没有匹配样本时返回 `available:false` 及原因。正常返回 `available`、`sha256`、`report`。`download=1` 仅下载匿名报告。
+
+- `attribution` 限上一轮用户。`pooled` 为全期，`slices` 分窗口和种子。各有全部评分人群 `all` 和全期双侧未命中人群 `missed`。`stages` 以 `events` 为分母，`deepest` 以 `users` 为分母。`rescued` 是 `hit` 的子集。
+- 顶层 `sample`、`pooled`、`bands`、`windows` 属于独立样本，配对方向为右减左。成本 `costs` 记录三批累计毫秒、拟合次数和 BPR 调用人次。`gates` 按最差出榜分布和累计耗时中位数判断。`decision` 仅适用于全期首组比较，双方达标且区间下限严格超过最小收益时为 `supported`，资格不符为 `ineligible`，其余为 `insufficient`。见[验收记录](STAGE22.md)。
+
 ### 推荐效果诊断
 
 `POST /api/experiments/diagnostics` 是只读分析。提供 `expected_version` 和按基准、对比排序的 `experiment_ids`，接受 1 至 2 个不同实验。仅限当前 ShortVideo 版本的同快照、同协议、同 K 测试榜单。每次核验快照、实验文件、模型摘要与保存记录，按原评估器复算用户、目标时间、命中与指标。生产训练与数据写入路径不参与读取。

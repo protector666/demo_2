@@ -1,6 +1,6 @@
 # PulseLens 项目现状
 
-**2026-12-23 开发进度**　[第二十一阶段](STAGE21.md)已在本地 `feature/stage21-vk-fusion` 完成验收，66 项中完成 65 项。方案 `c93f6e2`，实现 `96932cf`，复核 `b0cdd68`。同一预算和分配规则下，VK 约束融合比约束热度全期 NDCG@10 高 0.3577 个百分点。末窗区间含零，1,307 人双侧未命中，保留默认策略。第十四至二十一阶段未推送。第十三阶段已同步至 [GitHub 功能分支](https://github.com/protector666/demo_2/tree/feature/stage13-recovery-validation)。开发版本为 `1.32.0-rc.1`，保留 `1.31.0` 正式清单。QA-001 异机安装、移动端与答辩暂缓。
+**2026-12-23 开发进度**　[第二十二阶段](STAGE22.md)已在本地 `feature/stage22-vk-budget` 完成验收，70 项中完成 69 项。方案 `cf6c96e`，实现 `7acbdf7`。上轮双侧未命中目标次数的 88.41% 落在目录外或两路召回前。独立样本中按需仅首窗训练满足 9 秒预算，未达到预设收益要求，保留默认策略。第十四至二十二阶段未推送。第十三阶段已同步至 [GitHub 功能分支](https://github.com/protector666/demo_2/tree/feature/stage13-recovery-validation)。开发版本为 `1.32.0-rc.1`，保留 `1.31.0` 正式清单。QA-001 异机安装、移动端与答辩暂缓。
 
 ## 开发进度
 

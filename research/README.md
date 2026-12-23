@@ -1,5 +1,9 @@
 # 可选的真实算法训练
 
+## VK 未命中与预算
+
+`miss_attribution.py` 重建第二十一阶段候选并核对最终榜单。`measure_budget.py` 在独立样本上比较调用人群与训练时点。`run_budget.py` 计算三批累计成本、约束及配对收益，支持从下载报告重放两批用户。协议与复核命令见[第二十二阶段](../docs/STAGE22.md#复算步骤)。
+
 ## VK 近期热度与 BPR 融合
 
 `fusion_data.py` 固定历史分组、倒数名次融合和出榜约束。`measure_fusion.py` 从历史出榜、分段计时，不读取目标窗评分。`run_fusion.py` 调用 `fusion_analysis.py` 与前期配对统计，汇总不同策略的得分、双侧未命中、分布门槛及预算，也可从下载文件重训。见[第二十一阶段复算步骤](../docs/STAGE21.md#复算步骤)。
