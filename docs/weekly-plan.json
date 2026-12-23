@@ -1,0 +1,72 @@
+{
+  "schema": "vk-frozen-horizon-v1",
+  "dataset_id": "vk_lsvd",
+  "source_sha256": "7f9f5ebbae6362e72a59f6690fa12b0cb2471e7c54f78fa2b46dcb78820fbbb5",
+  "source_manifest_sha256": "f5c3f278990745c684c6c733e65fdfb8bef431ccbd62d6335972158aa06a4b71",
+  "excluded_version": "v2-eb544ef0f5c5a29653f014b4",
+  "excluded_sha256": "8146e877dacfd350186e6067d2ed01106bc3bf7dafa21a52ff1bddb6f679ce7e",
+  "sample": {
+    "users": 8000,
+    "seed": 18051,
+    "order": "ascending SHA256(seed:user_id) in prefix only after excluding users of the existing VK snapshot"
+  },
+  "history": [
+    0,
+    12
+  ],
+  "windows": [
+    [
+      13,
+      16
+    ],
+    [
+      17,
+      20
+    ],
+    [
+      21,
+      24
+    ]
+  ],
+  "weeks": "inclusive official training weeks only, no validation or test outcomes, no within-week order",
+  "top_k": 10,
+  "seeds": [
+    7,
+    42,
+    2026
+  ],
+  "bpr": {
+    "factors": 32,
+    "regularization": 0.002,
+    "batch_size": 256,
+    "learning_rate": 0.03,
+    "epochs": 30
+  },
+  "relevance": "timespent > 3 seconds or like. BPR training additionally uses share or bookmark only",
+  "population": "at least two distinct relevant history items; fixed history catalog, exclude all history exposures, distinct novel in-catalog targets per window",
+  "ranking": "freeze all lists before reading outcomes. VK popularity counts distinct relevant users per item. No ranking or seen updates between windows.",
+  "primary": "late minus early change in (mean of three BPR NDCG@10 scores minus popularity), paired within users eligible in all three windows",
+  "bands": [
+    [
+      2,
+      9
+    ],
+    [
+      10,
+      29
+    ],
+    [
+      30,
+      null
+    ]
+  ],
+  "band_basis": "number of distinct relevant history items",
+  "secondary": "window-specific eligible populations, fixed-panel history bands, recall, target attrition and both-miss counts. No adoption rule, no comparison across sources.",
+  "interval": {
+    "seed": 1851,
+    "samples": 5000,
+    "level": 0.95,
+    "minimum_users": 30,
+    "unit": "paired user, averaging seeds and taking change before resampling. Suppress constant differences."
+  }
+}
