@@ -40,7 +40,8 @@ def test_weekly_publication_rejects_missing_or_changed_files(tmp_path, monkeypat
         routes.sparse_report(previous)
 
 
-@pytest.mark.parametrize("name,load,sha", [("weekly",routes.weekly_report,routes.REPORT_SHA),
+@pytest.mark.parametrize("name,load,sha", [("fusion",routes.fusion_report,routes.FUSION_SHA),
+                                           ("weekly",routes.weekly_report,routes.REPORT_SHA),
                                            ("cadence",routes.cadence_report,routes.CADENCE_SHA),
                                            ("refresh",routes.refresh_report,routes.REFRESH_SHA)])
 def test_vk_current_file_download_and_switch_guard(client, monkeypatch, name, load, sha):
@@ -68,7 +69,8 @@ def test_vk_current_file_download_and_switch_guard(client, monkeypatch, name, lo
     assert client.get(url,params={**params,"download":1}).status_code == 409
 
 
-@pytest.mark.parametrize("study,load", [("refresh",routes.refresh_report),("cadence",routes.cadence_report)])
+@pytest.mark.parametrize("study,load", [("refresh",routes.refresh_report),("cadence",routes.cadence_report),
+                                       ("fusion",routes.fusion_report)])
 def test_refresh_requires_both_original_and_new_evidence(tmp_path, monkeypatch, client, study, load):
     url = "/api/experiments/" + study
     assert client.get(url).status_code == 422
@@ -80,12 +82,14 @@ def test_refresh_requires_both_original_and_new_evidence(tmp_path, monkeypatch, 
     original = routes.experiment_artifacts.PROJECT / "docs"
     files = ["refresh-plan.json","refresh-results.json","weekly-plan.json","weekly-results.json",
              "vk-source-verification.json"]
-    if study == "cadence":
+    if study == "fusion":
+        files.extend(["fusion-plan.json","fusion-results.json"])
+    if study != "refresh":
         files.extend(["cadence-plan.json","cadence-results.json"])
     for name in files:
         (docs/name).write_bytes((original/name).read_bytes())
     monkeypatch.setattr(routes.experiment_artifacts, "PROJECT", tmp_path)
-    assert load()["sample" if study == "cadence" else "history"]["overlap"] == 0
+    assert load()["sample" if study != "refresh" else "history"]["overlap"] == 0
     for name in files:
         (docs/name).write_bytes(b"{}")
         with pytest.raises((KeyError,ValueError)):

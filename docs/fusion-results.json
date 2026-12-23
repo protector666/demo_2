@@ -1,0 +1,2142 @@
+{
+  "plan": {
+    "dataset_id": "vk_lsvd",
+    "source_sha256": "7f9f5ebbae6362e72a59f6690fa12b0cb2471e7c54f78fa2b46dcb78820fbbb5",
+    "source_manifest_sha256": "f5c3f278990745c684c6c733e65fdfb8bef431ccbd62d6335972158aa06a4b71",
+    "excluded_version": "v2-eb544ef0f5c5a29653f014b4",
+    "excluded_sha256": "8146e877dacfd350186e6067d2ed01106bc3bf7dafa21a52ff1bddb6f679ce7e",
+    "history": [
+      0,
+      12
+    ],
+    "bpr": {
+      "factors": 32,
+      "regularization": 0.002,
+      "batch_size": 256,
+      "learning_rate": 0.03,
+      "epochs": 30
+    },
+    "seeds": [
+      7,
+      42,
+      2026
+    ],
+    "top_k": 10,
+    "relevance": "timespent > 3 or like; BPR training adds share or bookmark. Initial warm users >=2 relevant distinct items. Score if any distinct relevant unseen target; include out-of-catalog.",
+    "interval": {
+      "samples": 5000,
+      "seed": 2162,
+      "minimum_users": 30,
+      "level": 0.95,
+      "unit": "paired percentile bootstrap by user, suppress constant differences"
+    },
+    "schema": "vk-fusion-v1",
+    "previous_sha256": "de57f401c2c8bc71b32cd024064b650daea7f5624c5160accd371ec62bc3b81c",
+    "sample": {
+      "users": 2400,
+      "seed": 21062,
+      "order": "week 00-12 ascending SHA256(seed:user_id), exclude workspace and all stage 18-20 cohorts"
+    },
+    "windows": [
+      [
+        15,
+        16
+      ],
+      [
+        19,
+        20
+      ],
+      [
+        23,
+        24
+      ]
+    ],
+    "bands": [
+      [
+        2,
+        9
+      ],
+      [
+        10,
+        29
+      ],
+      [
+        30,
+        null
+      ]
+    ],
+    "band_basis": "distinct relevant items in weeks 00-12 only",
+    "policies": [
+      "heat",
+      "bpr",
+      "blend",
+      "safe_heat",
+      "safe_blend"
+    ],
+    "ranking": "Entire historical catalog excluding seen. Heat by distinct relevant users in last two weeks. BPR refit on all past observations. String item ID breaks ties. Weighted reciprocal rank fusion over union of top depths, missing contributes zero.",
+    "depth": 200,
+    "offset": 20,
+    "heat_weight": 0.6,
+    "allocation": "Order users by SHA256(21063:user_id); greedily take nine eligible items then scan from SHA256(21064:user_id) modulo depth for slot ten. At most one item per author per list, per-video cap floor(0.45*N). Never relax.",
+    "cap": 0.45,
+    "limits": {
+      "max_top_share": 0.6,
+      "min_coverage": 0.005,
+      "min_diversity": 0.5,
+      "min_author_ratio": 0.95,
+      "budget_ms": 45000
+    },
+    "diversity": "1 minus mean intersection size over all unordered distinct user pairs divided by 10. Author ratio is mean distinct authors per list divided by 10. Coverage over current catalog. Concentration top ten items' share of all positions.",
+    "timing": {
+      "seed": 42,
+      "threads": 1,
+      "repeats": 3,
+      "unit": "perf_counter_ns. Per cutoff one warmup then three rotated passes. Charge common preparation plus all required retrieval, fit, fusion and allocation stages to each policy. Median of three cumulative sums for three batches. Exclude disk, metric scoring and serialization."
+    },
+    "contrasts": [
+      [
+        "safe_heat",
+        "safe_blend"
+      ],
+      [
+        "heat",
+        "safe_blend"
+      ],
+      [
+        "bpr",
+        "safe_blend"
+      ],
+      [
+        "blend",
+        "safe_blend"
+      ],
+      [
+        "heat",
+        "blend"
+      ],
+      [
+        "bpr",
+        "blend"
+      ],
+      [
+        "heat",
+        "safe_heat"
+      ]
+    ],
+    "primary": "safe_blend minus safe_heat, paired user macro across eligible windows. Only compare deployable options meeting all exposure bounds in every window and seed plus common cumulative budget. No winner unless both eligible and interval excludes zero. Groups and remaining contrasts exploratory. No deployment."
+  },
+  "plan_sha256": "d661b0edc2a3e5f88fe14cc24d13493370c0873966551b3e2cfe84ea33b15552",
+  "sample": {
+    "pool": 81116,
+    "exclusions": [
+      1000,
+      8000,
+      4800,
+      2600
+    ],
+    "overlap": 0,
+    "selected": 2400,
+    "users_sha256": "b8c85b5c6eb28098a210f438c9885bfa4a1adeadbbf6345957d78884e43c9752",
+    "warm": 1921,
+    "warm_sha256": "199eb44d35f3a5fdc1787b0bf44e6b6486722441278385002dddc79036e56902",
+    "rows": 50906
+  },
+  "windows": [
+    {
+      "weeks": [
+        15,
+        16
+      ],
+      "rankings": {
+        "7": {
+          "heat": "771c9c8d065a0ecb0744b377d2c7eb5bc7fe135a70c6a02b59fe0047fdeec4da",
+          "bpr": "ae7b86ff86dee2ed32f92cde63a9fc850811d160ef87e26f8d5d6b72ad2cd1c3",
+          "blend": "fca18b666a0e7ca5eb8fb6c2c9425a00ce9ffacd8d763e9952ba905d012e98f9",
+          "safe_heat": "18d387c1b4b8dca0be32aca2da191d9d17cd9d7ce2d51f5737a3cf5c3d8b7394",
+          "safe_blend": "7165f2a252f61611e2be45a586938d305c481c0c1b11dd887b867ac8b9078adf"
+        },
+        "42": {
+          "heat": "771c9c8d065a0ecb0744b377d2c7eb5bc7fe135a70c6a02b59fe0047fdeec4da",
+          "bpr": "d5d3ad8cd42f32748fe5f70d738a8e2503eff84c6d029d717925eaf63dc5f651",
+          "blend": "9641dddb3953adfbdfbbdb78468363a4bbe01ea1da48cda2383962b66cb73732",
+          "safe_heat": "18d387c1b4b8dca0be32aca2da191d9d17cd9d7ce2d51f5737a3cf5c3d8b7394",
+          "safe_blend": "54ea89dc4e479e7513ad48faa906b20522f300381611df561b377f0074d8bf33"
+        },
+        "2026": {
+          "heat": "771c9c8d065a0ecb0744b377d2c7eb5bc7fe135a70c6a02b59fe0047fdeec4da",
+          "bpr": "733e4ea31c691136e425da7cedb40f66e6d980a04b471c9404d66a9a202a0fd5",
+          "blend": "638440be89d15b22260cc4f5dda2176b90222fd5ecc656bd443775ad0063d896",
+          "safe_heat": "18d387c1b4b8dca0be32aca2da191d9d17cd9d7ce2d51f5737a3cf5c3d8b7394",
+          "safe_blend": "f24403854de5472f85346fe5318b15cda0b7502a8e8567365e72dcca48a30955"
+        }
+      },
+      "runs": [
+        {
+          "ns": {
+            "prepare": 40732600,
+            "heat": 48419700,
+            "fit": 2729097000,
+            "bpr": 630602400,
+            "blend": 157193000,
+            "out_heat": 2319600,
+            "out_bpr": 415400,
+            "out_blend": 444800,
+            "out_safe_heat": 17149300,
+            "out_safe_blend": 20654400
+          },
+          "order": [
+            "heat",
+            "bpr",
+            "blend",
+            "safe_heat",
+            "safe_blend"
+          ],
+          "bpr_first": false,
+          "rankings": {
+            "heat": "771c9c8d065a0ecb0744b377d2c7eb5bc7fe135a70c6a02b59fe0047fdeec4da",
+            "bpr": "d5d3ad8cd42f32748fe5f70d738a8e2503eff84c6d029d717925eaf63dc5f651",
+            "blend": "9641dddb3953adfbdfbbdb78468363a4bbe01ea1da48cda2383962b66cb73732",
+            "safe_heat": "18d387c1b4b8dca0be32aca2da191d9d17cd9d7ce2d51f5737a3cf5c3d8b7394",
+            "safe_blend": "54ea89dc4e479e7513ad48faa906b20522f300381611df561b377f0074d8bf33"
+          }
+        },
+        {
+          "ns": {
+            "prepare": 52416500,
+            "fit": 2685017200,
+            "bpr": 757678600,
+            "heat": 35095300,
+            "blend": 163875300,
+            "out_bpr": 1333700,
+            "out_blend": 445000,
+            "out_safe_heat": 23478600,
+            "out_safe_blend": 26585100,
+            "out_heat": 553100
+          },
+          "order": [
+            "bpr",
+            "blend",
+            "safe_heat",
+            "safe_blend",
+            "heat"
+          ],
+          "bpr_first": true,
+          "rankings": {
+            "bpr": "d5d3ad8cd42f32748fe5f70d738a8e2503eff84c6d029d717925eaf63dc5f651",
+            "blend": "9641dddb3953adfbdfbbdb78468363a4bbe01ea1da48cda2383962b66cb73732",
+            "safe_heat": "18d387c1b4b8dca0be32aca2da191d9d17cd9d7ce2d51f5737a3cf5c3d8b7394",
+            "safe_blend": "54ea89dc4e479e7513ad48faa906b20522f300381611df561b377f0074d8bf33",
+            "heat": "771c9c8d065a0ecb0744b377d2c7eb5bc7fe135a70c6a02b59fe0047fdeec4da"
+          }
+        },
+        {
+          "ns": {
+            "prepare": 44383200,
+            "heat": 53072500,
+            "fit": 3187314400,
+            "bpr": 679357300,
+            "blend": 156567600,
+            "out_blend": 2345700,
+            "out_safe_heat": 20690400,
+            "out_safe_blend": 20959400,
+            "out_heat": 797200,
+            "out_bpr": 816200
+          },
+          "order": [
+            "blend",
+            "safe_heat",
+            "safe_blend",
+            "heat",
+            "bpr"
+          ],
+          "bpr_first": false,
+          "rankings": {
+            "blend": "9641dddb3953adfbdfbbdb78468363a4bbe01ea1da48cda2383962b66cb73732",
+            "safe_heat": "18d387c1b4b8dca0be32aca2da191d9d17cd9d7ce2d51f5737a3cf5c3d8b7394",
+            "safe_blend": "54ea89dc4e479e7513ad48faa906b20522f300381611df561b377f0074d8bf33",
+            "heat": "771c9c8d065a0ecb0744b377d2c7eb5bc7fe135a70c6a02b59fe0047fdeec4da",
+            "bpr": "d5d3ad8cd42f32748fe5f70d738a8e2503eff84c6d029d717925eaf63dc5f651"
+          }
+        },
+        {
+          "ns": {
+            "prepare": 42939200,
+            "fit": 2608329500,
+            "bpr": 616767000,
+            "heat": 34028900,
+            "blend": 170458900,
+            "out_safe_heat": 24652600,
+            "out_safe_blend": 29551500,
+            "out_heat": 617900,
+            "out_bpr": 562000,
+            "out_blend": 569800
+          },
+          "order": [
+            "safe_heat",
+            "safe_blend",
+            "heat",
+            "bpr",
+            "blend"
+          ],
+          "bpr_first": true,
+          "rankings": {
+            "safe_heat": "18d387c1b4b8dca0be32aca2da191d9d17cd9d7ce2d51f5737a3cf5c3d8b7394",
+            "safe_blend": "54ea89dc4e479e7513ad48faa906b20522f300381611df561b377f0074d8bf33",
+            "heat": "771c9c8d065a0ecb0744b377d2c7eb5bc7fe135a70c6a02b59fe0047fdeec4da",
+            "bpr": "d5d3ad8cd42f32748fe5f70d738a8e2503eff84c6d029d717925eaf63dc5f651",
+            "blend": "9641dddb3953adfbdfbbdb78468363a4bbe01ea1da48cda2383962b66cb73732"
+          }
+        }
+      ],
+      "users": 1322,
+      "users_sha256": "727b1a20fd9332671578ffc80039f550aed8de556983753ee145e11151be2087",
+      "arms": {
+        "heat": {
+          "ndcg": 0.04227917615321892,
+          "recall": 0.0495614247045584
+        },
+        "bpr": {
+          "ndcg": 0.02632786749195711,
+          "recall": 0.04644717930818612
+        },
+        "blend": {
+          "ndcg": 0.045575583666133235,
+          "recall": 0.055571264928225776
+        },
+        "safe_heat": {
+          "ndcg": 0.024740057104288605,
+          "recall": 0.03011097304954195
+        },
+        "safe_blend": {
+          "ndcg": 0.028090267383626782,
+          "recall": 0.03689919278550129
+        }
+      },
+      "comparisons": [
+        {
+          "left": "safe_heat",
+          "right": "safe_blend",
+          "delta": 0.003350210279338174,
+          "interval": [
+            0.0010755856549860428,
+            0.005716198408888447
+          ],
+          "seeds": [
+            0.0026447492474147077,
+            0.004095083616412251,
+            0.0033107979741875634
+          ],
+          "gained": 69,
+          "lost": 40,
+          "tied": 1213
+        },
+        {
+          "left": "heat",
+          "right": "safe_blend",
+          "delta": -0.01418890876959214,
+          "interval": [
+            -0.01899724446682127,
+            -0.009407099078682379
+          ],
+          "seeds": [
+            -0.014894369801515605,
+            -0.013444035432518063,
+            -0.01422832107474275
+          ],
+          "gained": 76,
+          "lost": 123,
+          "tied": 1123
+        },
+        {
+          "left": "bpr",
+          "right": "safe_blend",
+          "delta": 0.00176239989166967,
+          "interval": [
+            -0.001996197545903201,
+            0.0054768662760680716
+          ],
+          "seeds": [
+            0.002677592463508983,
+            -0.003139507084775705,
+            0.005749114296275732
+          ],
+          "gained": 155,
+          "lost": 131,
+          "tied": 1036
+        },
+        {
+          "left": "blend",
+          "right": "safe_blend",
+          "delta": -0.017485316282506456,
+          "interval": [
+            -0.02221346044967214,
+            -0.012856949409654475
+          ],
+          "seeds": [
+            -0.01755052533214236,
+            -0.01703578906299362,
+            -0.017869634452383393
+          ],
+          "gained": 47,
+          "lost": 125,
+          "tied": 1150
+        },
+        {
+          "left": "heat",
+          "right": "blend",
+          "delta": 0.0032964075129143177,
+          "interval": [
+            0.0017943375178558789,
+            0.0049638202266082225
+          ],
+          "seeds": [
+            0.0026561555306267516,
+            0.0035917536304755572,
+            0.003641313377640644
+          ],
+          "gained": 66,
+          "lost": 33,
+          "tied": 1223
+        },
+        {
+          "left": "bpr",
+          "right": "blend",
+          "delta": 0.019247716174176126,
+          "interval": [
+            0.016026851359188014,
+            0.022354317893562032
+          ],
+          "seeds": [
+            0.02022811779565134,
+            0.013896281978217915,
+            0.023618748748659126
+          ],
+          "gained": 243,
+          "lost": 30,
+          "tied": 1049
+        },
+        {
+          "left": "heat",
+          "right": "safe_heat",
+          "delta": -0.017539119048930314,
+          "interval": [
+            -0.022285760740792616,
+            -0.012926057039926756
+          ],
+          "seeds": [
+            -0.017539119048930314,
+            -0.017539119048930314,
+            -0.017539119048930314
+          ],
+          "gained": 29,
+          "lost": 114,
+          "tied": 1179
+        }
+      ],
+      "exposure": {
+        "7": {
+          "heat": {
+            "top_share": 0.9384174908901614,
+            "distinct": 21,
+            "coverage": 0.0011708296164139162,
+            "author_ratio": 1.0,
+            "diversity": 0.10533180418184973
+          },
+          "bpr": {
+            "top_share": 0.8471629359708485,
+            "distinct": 94,
+            "coverage": 0.00524085637823372,
+            "author_ratio": 0.9682457053617908,
+            "diversity": 0.24437727745965643
+          },
+          "blend": {
+            "top_share": 0.8846954711087975,
+            "distinct": 26,
+            "coverage": 0.0014495985727029437,
+            "author_ratio": 1.0,
+            "diversity": 0.1722346217247961
+          },
+          "safe_heat": {
+            "top_share": 0.4497657470067673,
+            "distinct": 211,
+            "coverage": 0.011764049955396967,
+            "author_ratio": 1.0,
+            "diversity": 0.6158384847301752
+          },
+          "safe_blend": {
+            "top_share": 0.4497657470067673,
+            "distinct": 231,
+            "coverage": 0.012879125780553077,
+            "author_ratio": 1.0,
+            "diversity": 0.6190097930765226
+          }
+        },
+        "42": {
+          "heat": {
+            "top_share": 0.9384174908901614,
+            "distinct": 21,
+            "coverage": 0.0011708296164139162,
+            "author_ratio": 1.0,
+            "diversity": 0.10533180418184973
+          },
+          "bpr": {
+            "top_share": 0.8450806871421135,
+            "distinct": 93,
+            "coverage": 0.0051851025869759145,
+            "author_ratio": 0.9260801665799063,
+            "diversity": 0.24117115651570364
+          },
+          "blend": {
+            "top_share": 0.8832378969286829,
+            "distinct": 27,
+            "coverage": 0.0015053523639607493,
+            "author_ratio": 1.0,
+            "diversity": 0.16853651526982472
+          },
+          "safe_heat": {
+            "top_share": 0.4497657470067673,
+            "distinct": 211,
+            "coverage": 0.011764049955396967,
+            "author_ratio": 1.0,
+            "diversity": 0.6158384847301752
+          },
+          "safe_blend": {
+            "top_share": 0.4497657470067673,
+            "distinct": 238,
+            "coverage": 0.013269402319357717,
+            "author_ratio": 1.0,
+            "diversity": 0.621096271473191
+          }
+        },
+        "2026": {
+          "heat": {
+            "top_share": 0.9384174908901614,
+            "distinct": 21,
+            "coverage": 0.0011708296164139162,
+            "author_ratio": 1.0,
+            "diversity": 0.10533180418184973
+          },
+          "bpr": {
+            "top_share": 0.8304008328995315,
+            "distinct": 94,
+            "coverage": 0.00524085637823372,
+            "author_ratio": 0.949713690786049,
+            "diversity": 0.2473155799930592
+          },
+          "blend": {
+            "top_share": 0.888912024986986,
+            "distinct": 27,
+            "coverage": 0.0015053523639607493,
+            "author_ratio": 1.0,
+            "diversity": 0.16524070579559258
+          },
+          "safe_heat": {
+            "top_share": 0.4497657470067673,
+            "distinct": 211,
+            "coverage": 0.011764049955396967,
+            "author_ratio": 1.0,
+            "diversity": 0.6158384847301752
+          },
+          "safe_blend": {
+            "top_share": 0.4497657470067673,
+            "distinct": 234,
+            "coverage": 0.013046387154326494,
+            "author_ratio": 1.0,
+            "diversity": 0.6214406016831511
+          }
+        }
+      },
+      "candidates": 17936,
+      "catalog_sha256": "bcbf100d73429511ad0c0e03295168ddcef5e97b0d6d2d44c511cab5517d096b",
+      "targets_sha256": "595241040f652ac266d6e3aae126c7eaa9f2afa78ce9e82ac755118a4584c98b",
+      "history_rows": 60466,
+      "authors_sha256": "c439eeb8b76265af1afb90b890751e4fda7c3df42e318ba7e8e3a85df83c1866",
+      "flow": {
+        "rows": 9331,
+        "positive": 6754,
+        "cold_user": 223,
+        "seen": 0,
+        "duplicate": 0,
+        "targets": 6531
+      }
+    },
+    {
+      "weeks": [
+        19,
+        20
+      ],
+      "rankings": {
+        "7": {
+          "heat": "cb840837067c80b361295abd125d1f5296529dcf8c80f540ae92bbde6fcf28e1",
+          "bpr": "d9468075e6550ac41ef5186c1b3f947361d3c0d46ab6e3c5c315dcfd28316839",
+          "blend": "9cf6743489778311cdedaeca33223da14db02ac60b81fa4885bf5702a0e851ee",
+          "safe_heat": "6af3433085ffbd1a801b0ba247c8a35ba9c92681e6f7e4855bfdf5f9e8d5fbe5",
+          "safe_blend": "c61ac3e4d48c986425bd8de741a1940ac6af99100233bfaa810dea024db728c2"
+        },
+        "42": {
+          "heat": "cb840837067c80b361295abd125d1f5296529dcf8c80f540ae92bbde6fcf28e1",
+          "bpr": "e8e5b2d3902d0bca2b205844110be8f95c5209c997826021387086f801e7bf9b",
+          "blend": "ea2b0d661799779e1656fbc39a85ef83a0d82790d3c4fe4bc3e52d7a86821cc6",
+          "safe_heat": "6af3433085ffbd1a801b0ba247c8a35ba9c92681e6f7e4855bfdf5f9e8d5fbe5",
+          "safe_blend": "b39f1ae57217f09615f3895b91d4a6a644d6bb5dd9840026a22192820b47a1a1"
+        },
+        "2026": {
+          "heat": "cb840837067c80b361295abd125d1f5296529dcf8c80f540ae92bbde6fcf28e1",
+          "bpr": "63d1563ab406d46953a764825d329f70c88791acde6c1ec80026d3fa9b71064e",
+          "blend": "82a02dc8a8808be9de5aaac7f292f726683c5413851ac8cbfd7110505d6668cd",
+          "safe_heat": "6af3433085ffbd1a801b0ba247c8a35ba9c92681e6f7e4855bfdf5f9e8d5fbe5",
+          "safe_blend": "79d315c57f0bee585b41519ee06f5066fa619c4a4dc29196d9f87f6ff14bd069"
+        }
+      },
+      "runs": [
+        {
+          "ns": {
+            "prepare": 47822500,
+            "heat": 34512200,
+            "fit": 3500087800,
+            "bpr": 794201200,
+            "blend": 160119800,
+            "out_heat": 2133300,
+            "out_bpr": 365700,
+            "out_blend": 458200,
+            "out_safe_heat": 19089000,
+            "out_safe_blend": 22113700
+          },
+          "order": [
+            "heat",
+            "bpr",
+            "blend",
+            "safe_heat",
+            "safe_blend"
+          ],
+          "bpr_first": false,
+          "rankings": {
+            "heat": "cb840837067c80b361295abd125d1f5296529dcf8c80f540ae92bbde6fcf28e1",
+            "bpr": "e8e5b2d3902d0bca2b205844110be8f95c5209c997826021387086f801e7bf9b",
+            "blend": "ea2b0d661799779e1656fbc39a85ef83a0d82790d3c4fe4bc3e52d7a86821cc6",
+            "safe_heat": "6af3433085ffbd1a801b0ba247c8a35ba9c92681e6f7e4855bfdf5f9e8d5fbe5",
+            "safe_blend": "b39f1ae57217f09615f3895b91d4a6a644d6bb5dd9840026a22192820b47a1a1"
+          }
+        },
+        {
+          "ns": {
+            "prepare": 49059100,
+            "fit": 3286026900,
+            "bpr": 754202100,
+            "heat": 34291500,
+            "blend": 158434600,
+            "out_bpr": 1266500,
+            "out_blend": 334700,
+            "out_safe_heat": 19834600,
+            "out_safe_blend": 22168300,
+            "out_heat": 476600
+          },
+          "order": [
+            "bpr",
+            "blend",
+            "safe_heat",
+            "safe_blend",
+            "heat"
+          ],
+          "bpr_first": true,
+          "rankings": {
+            "bpr": "e8e5b2d3902d0bca2b205844110be8f95c5209c997826021387086f801e7bf9b",
+            "blend": "ea2b0d661799779e1656fbc39a85ef83a0d82790d3c4fe4bc3e52d7a86821cc6",
+            "safe_heat": "6af3433085ffbd1a801b0ba247c8a35ba9c92681e6f7e4855bfdf5f9e8d5fbe5",
+            "safe_blend": "b39f1ae57217f09615f3895b91d4a6a644d6bb5dd9840026a22192820b47a1a1",
+            "heat": "cb840837067c80b361295abd125d1f5296529dcf8c80f540ae92bbde6fcf28e1"
+          }
+        },
+        {
+          "ns": {
+            "prepare": 43676000,
+            "heat": 34751300,
+            "fit": 3385764600,
+            "bpr": 725976400,
+            "blend": 161657600,
+            "out_blend": 2102400,
+            "out_safe_heat": 19306600,
+            "out_safe_blend": 22559900,
+            "out_heat": 667900,
+            "out_bpr": 531700
+          },
+          "order": [
+            "blend",
+            "safe_heat",
+            "safe_blend",
+            "heat",
+            "bpr"
+          ],
+          "bpr_first": false,
+          "rankings": {
+            "blend": "ea2b0d661799779e1656fbc39a85ef83a0d82790d3c4fe4bc3e52d7a86821cc6",
+            "safe_heat": "6af3433085ffbd1a801b0ba247c8a35ba9c92681e6f7e4855bfdf5f9e8d5fbe5",
+            "safe_blend": "b39f1ae57217f09615f3895b91d4a6a644d6bb5dd9840026a22192820b47a1a1",
+            "heat": "cb840837067c80b361295abd125d1f5296529dcf8c80f540ae92bbde6fcf28e1",
+            "bpr": "e8e5b2d3902d0bca2b205844110be8f95c5209c997826021387086f801e7bf9b"
+          }
+        },
+        {
+          "ns": {
+            "prepare": 45504200,
+            "fit": 3285133600,
+            "bpr": 722268500,
+            "heat": 36803500,
+            "blend": 159944700,
+            "out_safe_heat": 20347900,
+            "out_safe_blend": 22038200,
+            "out_heat": 581500,
+            "out_bpr": 507600,
+            "out_blend": 440300
+          },
+          "order": [
+            "safe_heat",
+            "safe_blend",
+            "heat",
+            "bpr",
+            "blend"
+          ],
+          "bpr_first": true,
+          "rankings": {
+            "safe_heat": "6af3433085ffbd1a801b0ba247c8a35ba9c92681e6f7e4855bfdf5f9e8d5fbe5",
+            "safe_blend": "b39f1ae57217f09615f3895b91d4a6a644d6bb5dd9840026a22192820b47a1a1",
+            "heat": "cb840837067c80b361295abd125d1f5296529dcf8c80f540ae92bbde6fcf28e1",
+            "bpr": "e8e5b2d3902d0bca2b205844110be8f95c5209c997826021387086f801e7bf9b",
+            "blend": "ea2b0d661799779e1656fbc39a85ef83a0d82790d3c4fe4bc3e52d7a86821cc6"
+          }
+        }
+      ],
+      "users": 1261,
+      "users_sha256": "db9346c67ac156ab9d17c1737b918051616097c646b785da67dabfd8111b82df",
+      "arms": {
+        "heat": {
+          "ndcg": 0.012275580157465105,
+          "recall": 0.02147976892999116
+        },
+        "bpr": {
+          "ndcg": 0.01746070560366502,
+          "recall": 0.018190876144688173
+        },
+        "blend": {
+          "ndcg": 0.02122555641283907,
+          "recall": 0.019863937701699936
+        },
+        "safe_heat": {
+          "ndcg": 0.00963948951120334,
+          "recall": 0.015174421853852581
+        },
+        "safe_blend": {
+          "ndcg": 0.015348213232618656,
+          "recall": 0.016314586190846424
+        }
+      },
+      "comparisons": [
+        {
+          "left": "safe_heat",
+          "right": "safe_blend",
+          "delta": 0.005708723721415316,
+          "interval": [
+            0.003029606916189149,
+            0.008770931373665825
+          ],
+          "seeds": [
+            0.005819695275836158,
+            0.005540177447868032,
+            0.005766298440541758
+          ],
+          "gained": 66,
+          "lost": 30,
+          "tied": 1165
+        },
+        {
+          "left": "heat",
+          "right": "safe_blend",
+          "delta": 0.003072633075153551,
+          "interval": [
+            -0.0005004693444027612,
+            0.006836424653818678
+          ],
+          "seeds": [
+            0.003183604629574393,
+            0.002904086801606267,
+            0.003130207794279993
+          ],
+          "gained": 78,
+          "lost": 47,
+          "tied": 1136
+        },
+        {
+          "left": "bpr",
+          "right": "safe_blend",
+          "delta": -0.002112492371046364,
+          "interval": [
+            -0.0061724673589596615,
+            0.0018960490246287373
+          ],
+          "seeds": [
+            -0.0025533426784892363,
+            -0.0036589526424148466,
+            -0.00012518179223500902
+          ],
+          "gained": 74,
+          "lost": 50,
+          "tied": 1137
+        },
+        {
+          "left": "blend",
+          "right": "safe_blend",
+          "delta": -0.0058773431802204195,
+          "interval": [
+            -0.010270969100474045,
+            -0.0017808338407251008
+          ],
+          "seeds": [
+            -0.005640003938057064,
+            -0.006075633014808783,
+            -0.00591639258779541
+          ],
+          "gained": 45,
+          "lost": 39,
+          "tied": 1177
+        },
+        {
+          "left": "heat",
+          "right": "blend",
+          "delta": 0.00894997625537397,
+          "interval": [
+            0.00576387450130125,
+            0.012382518672285637
+          ],
+          "seeds": [
+            0.008823608567631458,
+            0.00897971981641505,
+            0.009046600382075403
+          ],
+          "gained": 71,
+          "lost": 26,
+          "tied": 1164
+        },
+        {
+          "left": "bpr",
+          "right": "blend",
+          "delta": 0.003764850809174055,
+          "interval": [
+            0.0015174872424656503,
+            0.006073191486932832
+          ],
+          "seeds": [
+            0.0030866612595678274,
+            0.0024166803723939365,
+            0.005791210795560401
+          ],
+          "gained": 73,
+          "lost": 26,
+          "tied": 1162
+        },
+        {
+          "left": "heat",
+          "right": "safe_heat",
+          "delta": -0.0026360906462617652,
+          "interval": [
+            -0.0054314365042779245,
+            0.00014863507701371012
+          ],
+          "seeds": [
+            -0.0026360906462617652,
+            -0.0026360906462617652,
+            -0.0026360906462617652
+          ],
+          "gained": 29,
+          "lost": 43,
+          "tied": 1189
+        }
+      ],
+      "exposure": {
+        "7": {
+          "heat": {
+            "top_share": 0.9055700156168662,
+            "distinct": 22,
+            "coverage": 0.0010153689943231642,
+            "author_ratio": 1.0,
+            "diversity": 0.14621296416796803
+          },
+          "bpr": {
+            "top_share": 0.82051015096304,
+            "distinct": 150,
+            "coverage": 0.006922970415839756,
+            "author_ratio": 0.8637688703800104,
+            "diversity": 0.2822226921742148
+          },
+          "blend": {
+            "top_share": 0.8851639770952628,
+            "distinct": 37,
+            "coverage": 0.00170766603590714,
+            "author_ratio": 1.0,
+            "diversity": 0.18250656125281972
+          },
+          "safe_heat": {
+            "top_share": 0.4497657470067673,
+            "distinct": 213,
+            "coverage": 0.009830617990492454,
+            "author_ratio": 1.0,
+            "diversity": 0.6168042360749609
+          },
+          "safe_blend": {
+            "top_share": 0.4497657470067673,
+            "distinct": 250,
+            "coverage": 0.011538284026399594,
+            "author_ratio": 1.0,
+            "diversity": 0.6247198724622592
+          }
+        },
+        "42": {
+          "heat": {
+            "top_share": 0.9055700156168662,
+            "distinct": 22,
+            "coverage": 0.0010153689943231642,
+            "author_ratio": 1.0,
+            "diversity": 0.14621296416796803
+          },
+          "bpr": {
+            "top_share": 0.8011452368558043,
+            "distinct": 136,
+            "coverage": 0.006276826510361379,
+            "author_ratio": 0.8649661634565331,
+            "diversity": 0.31394163196251956
+          },
+          "blend": {
+            "top_share": 0.8594482040603852,
+            "distinct": 32,
+            "coverage": 0.001476900355379148,
+            "author_ratio": 1.0,
+            "diversity": 0.20241990933541554
+          },
+          "safe_heat": {
+            "top_share": 0.4497657470067673,
+            "distinct": 213,
+            "coverage": 0.009830617990492454,
+            "author_ratio": 1.0,
+            "diversity": 0.6168042360749609
+          },
+          "safe_blend": {
+            "top_share": 0.4497657470067673,
+            "distinct": 250,
+            "coverage": 0.011538284026399594,
+            "author_ratio": 1.0,
+            "diversity": 0.6232003730695819
+          }
+        },
+        "2026": {
+          "heat": {
+            "top_share": 0.9055700156168662,
+            "distinct": 22,
+            "coverage": 0.0010153689943231642,
+            "author_ratio": 1.0,
+            "diversity": 0.14621296416796803
+          },
+          "bpr": {
+            "top_share": 0.7627798021863613,
+            "distinct": 137,
+            "coverage": 0.0063229796464669774,
+            "author_ratio": 0.8650182196772515,
+            "diversity": 0.3494162111747354
+          },
+          "blend": {
+            "top_share": 0.8696512233211868,
+            "distinct": 35,
+            "coverage": 0.001615359763695943,
+            "author_ratio": 1.0,
+            "diversity": 0.19099080340100638
+          },
+          "safe_heat": {
+            "top_share": 0.4497657470067673,
+            "distinct": 213,
+            "coverage": 0.009830617990492454,
+            "author_ratio": 1.0,
+            "diversity": 0.6168042360749609
+          },
+          "safe_blend": {
+            "top_share": 0.4497657470067673,
+            "distinct": 255,
+            "coverage": 0.011769049706927586,
+            "author_ratio": 1.0,
+            "diversity": 0.6227493276071491
+          }
+        }
+      },
+      "candidates": 21667,
+      "catalog_sha256": "c8b8313b84cf4e17425e0c74548c4bcec3747af27613a06e5fc5d2abeedfb06f",
+      "targets_sha256": "6a4feebf3c13f22a8a78e80385312f4e412465831b418c10a4be90ec37f72c2e",
+      "history_rows": 78227,
+      "authors_sha256": "7f1f25a0ce94933f69f6224a0e1d6a39716c17dccab766a4d88a547dd13b1136",
+      "flow": {
+        "rows": 8330,
+        "positive": 5819,
+        "cold_user": 207,
+        "seen": 0,
+        "duplicate": 0,
+        "targets": 5612
+      }
+    },
+    {
+      "weeks": [
+        23,
+        24
+      ],
+      "rankings": {
+        "7": {
+          "heat": "6f2c10b73248a24b6ecb4f886fb5296500eabc5847eebf0039c43079206b961c",
+          "bpr": "51fae60c32517425a358ed46356739a11c4712b2c6b853d1212bcaecdf0eb187",
+          "blend": "bcec7a5a4fc02024026a03d9456f6e981e552d7eafe59416c6585edb8d86b6ef",
+          "safe_heat": "4104986ddc23b11af43fe1b8ed93ef50e7514233c42da4e11b8405752a304519",
+          "safe_blend": "29a518278ce4bd41dbb11866e9ea0b96317a855f64b4f206bdb4ca0b52998e0b"
+        },
+        "42": {
+          "heat": "6f2c10b73248a24b6ecb4f886fb5296500eabc5847eebf0039c43079206b961c",
+          "bpr": "03a0bbf0d10447de0a448cd61f011d809d5096e618a2ebee1540040e8348fd42",
+          "blend": "5f1961820f94b747f37626da7e95301bf9b89c73d10fb7fc3a700dd1acbb3890",
+          "safe_heat": "4104986ddc23b11af43fe1b8ed93ef50e7514233c42da4e11b8405752a304519",
+          "safe_blend": "3ef35fa4ac3f9ade1bd64c9ec1f743b36eb7d6e70494e488c11e0c4b8d3cd108"
+        },
+        "2026": {
+          "heat": "6f2c10b73248a24b6ecb4f886fb5296500eabc5847eebf0039c43079206b961c",
+          "bpr": "0c5418d11d11ca8340c41fd90699d577b8ba2a56a15662380199b6918a4f0f9a",
+          "blend": "d7021d4b3dff7406e0330083ea35224e76568901396eb8dcc8ba6fddfa4c56db",
+          "safe_heat": "4104986ddc23b11af43fe1b8ed93ef50e7514233c42da4e11b8405752a304519",
+          "safe_blend": "3707b7a85e92a89cba9af76cd40ed316e52dc74ef56b7e7d9c54f30843b4a463"
+        }
+      },
+      "runs": [
+        {
+          "ns": {
+            "prepare": 50802700,
+            "heat": 36011400,
+            "fit": 4102202700,
+            "bpr": 878702900,
+            "blend": 159752700,
+            "out_heat": 2232800,
+            "out_bpr": 357800,
+            "out_blend": 481800,
+            "out_safe_heat": 18745300,
+            "out_safe_blend": 21477200
+          },
+          "order": [
+            "heat",
+            "bpr",
+            "blend",
+            "safe_heat",
+            "safe_blend"
+          ],
+          "bpr_first": false,
+          "rankings": {
+            "heat": "6f2c10b73248a24b6ecb4f886fb5296500eabc5847eebf0039c43079206b961c",
+            "bpr": "03a0bbf0d10447de0a448cd61f011d809d5096e618a2ebee1540040e8348fd42",
+            "blend": "5f1961820f94b747f37626da7e95301bf9b89c73d10fb7fc3a700dd1acbb3890",
+            "safe_heat": "4104986ddc23b11af43fe1b8ed93ef50e7514233c42da4e11b8405752a304519",
+            "safe_blend": "3ef35fa4ac3f9ade1bd64c9ec1f743b36eb7d6e70494e488c11e0c4b8d3cd108"
+          }
+        },
+        {
+          "ns": {
+            "prepare": 52780800,
+            "fit": 4293846500,
+            "bpr": 869432000,
+            "heat": 35862000,
+            "blend": 164129700,
+            "out_bpr": 1673400,
+            "out_blend": 359400,
+            "out_safe_heat": 18231500,
+            "out_safe_blend": 20615800,
+            "out_heat": 464300
+          },
+          "order": [
+            "bpr",
+            "blend",
+            "safe_heat",
+            "safe_blend",
+            "heat"
+          ],
+          "bpr_first": true,
+          "rankings": {
+            "bpr": "03a0bbf0d10447de0a448cd61f011d809d5096e618a2ebee1540040e8348fd42",
+            "blend": "5f1961820f94b747f37626da7e95301bf9b89c73d10fb7fc3a700dd1acbb3890",
+            "safe_heat": "4104986ddc23b11af43fe1b8ed93ef50e7514233c42da4e11b8405752a304519",
+            "safe_blend": "3ef35fa4ac3f9ade1bd64c9ec1f743b36eb7d6e70494e488c11e0c4b8d3cd108",
+            "heat": "6f2c10b73248a24b6ecb4f886fb5296500eabc5847eebf0039c43079206b961c"
+          }
+        },
+        {
+          "ns": {
+            "prepare": 51083500,
+            "heat": 36084100,
+            "fit": 4072920800,
+            "bpr": 855622400,
+            "blend": 158136200,
+            "out_blend": 2305400,
+            "out_safe_heat": 18873200,
+            "out_safe_blend": 21155200,
+            "out_heat": 790200,
+            "out_bpr": 875800
+          },
+          "order": [
+            "blend",
+            "safe_heat",
+            "safe_blend",
+            "heat",
+            "bpr"
+          ],
+          "bpr_first": false,
+          "rankings": {
+            "blend": "5f1961820f94b747f37626da7e95301bf9b89c73d10fb7fc3a700dd1acbb3890",
+            "safe_heat": "4104986ddc23b11af43fe1b8ed93ef50e7514233c42da4e11b8405752a304519",
+            "safe_blend": "3ef35fa4ac3f9ade1bd64c9ec1f743b36eb7d6e70494e488c11e0c4b8d3cd108",
+            "heat": "6f2c10b73248a24b6ecb4f886fb5296500eabc5847eebf0039c43079206b961c",
+            "bpr": "03a0bbf0d10447de0a448cd61f011d809d5096e618a2ebee1540040e8348fd42"
+          }
+        },
+        {
+          "ns": {
+            "prepare": 51129600,
+            "fit": 4129878800,
+            "bpr": 852075200,
+            "heat": 37622300,
+            "blend": 162540000,
+            "out_safe_heat": 20427100,
+            "out_safe_blend": 21945100,
+            "out_heat": 464600,
+            "out_bpr": 464300,
+            "out_blend": 426800
+          },
+          "order": [
+            "safe_heat",
+            "safe_blend",
+            "heat",
+            "bpr",
+            "blend"
+          ],
+          "bpr_first": true,
+          "rankings": {
+            "safe_heat": "4104986ddc23b11af43fe1b8ed93ef50e7514233c42da4e11b8405752a304519",
+            "safe_blend": "3ef35fa4ac3f9ade1bd64c9ec1f743b36eb7d6e70494e488c11e0c4b8d3cd108",
+            "heat": "6f2c10b73248a24b6ecb4f886fb5296500eabc5847eebf0039c43079206b961c",
+            "bpr": "03a0bbf0d10447de0a448cd61f011d809d5096e618a2ebee1540040e8348fd42",
+            "blend": "5f1961820f94b747f37626da7e95301bf9b89c73d10fb7fc3a700dd1acbb3890"
+          }
+        }
+      ],
+      "users": 1301,
+      "users_sha256": "1963866555fa270b955f502b3e8dd3ef0ce30c443915b450fd6a956a6179cb4c",
+      "arms": {
+        "heat": {
+          "ndcg": 0.007601064277287118,
+          "recall": 0.007501516199642674
+        },
+        "bpr": {
+          "ndcg": 0.0013038103100691493,
+          "recall": 0.0015755769027092454
+        },
+        "blend": {
+          "ndcg": 0.008600829103011362,
+          "recall": 0.009170653936668924
+        },
+        "safe_heat": {
+          "ndcg": 0.008166697666035425,
+          "recall": 0.009256188084061605
+        },
+        "safe_blend": {
+          "ndcg": 0.009083111749859367,
+          "recall": 0.008945076985676977
+        }
+      },
+      "comparisons": [
+        {
+          "left": "safe_heat",
+          "right": "safe_blend",
+          "delta": 0.0009164140838239414,
+          "interval": [
+            -0.0010199748406940358,
+            0.0028565192303148957
+          ],
+          "seeds": [
+            0.0005091587771222586,
+            0.0015722328282350556,
+            0.0006678506461145098
+          ],
+          "gained": 50,
+          "lost": 44,
+          "tied": 1207
+        },
+        {
+          "left": "heat",
+          "right": "safe_blend",
+          "delta": 0.0014820474725722496,
+          "interval": [
+            -0.00184957412507215,
+            0.004384123446538677
+          ],
+          "seeds": [
+            0.0010747921658705668,
+            0.002137866216983364,
+            0.0012334840348628181
+          ],
+          "gained": 77,
+          "lost": 26,
+          "tied": 1198
+        },
+        {
+          "left": "bpr",
+          "right": "safe_blend",
+          "delta": 0.007779301439790217,
+          "interval": [
+            0.005260859213377272,
+            0.010586033065963882
+          ],
+          "seeds": [
+            0.007583315293434519,
+            0.00811017310443255,
+            0.007644415921503586
+          ],
+          "gained": 82,
+          "lost": 20,
+          "tied": 1199
+        },
+        {
+          "left": "blend",
+          "right": "safe_blend",
+          "delta": 0.0004822826468480047,
+          "interval": [
+            -0.0024673837139486047,
+            0.0030627177185250432
+          ],
+          "seeds": [
+            -0.00018073177293828648,
+            0.0010601774302920997,
+            0.0005674022831902007
+          ],
+          "gained": 56,
+          "lost": 27,
+          "tied": 1218
+        },
+        {
+          "left": "heat",
+          "right": "blend",
+          "delta": 0.000999764825724245,
+          "interval": [
+            -1.5166913013086072e-05,
+            0.0020064218808721794
+          ],
+          "seeds": [
+            0.0012555239388088533,
+            0.0010776887866912643,
+            0.0006660817516726173
+          ],
+          "gained": 47,
+          "lost": 26,
+          "tied": 1228
+        },
+        {
+          "left": "bpr",
+          "right": "blend",
+          "delta": 0.007297018792942213,
+          "interval": [
+            0.0042915612320409925,
+            0.01078919485569347
+          ],
+          "seeds": [
+            0.0077640470663728044,
+            0.007049995674140449,
+            0.007077013638313386
+          ],
+          "gained": 65,
+          "lost": 21,
+          "tied": 1215
+        },
+        {
+          "left": "heat",
+          "right": "safe_heat",
+          "delta": 0.0005656333887483083,
+          "interval": [
+            -0.00288874179970909,
+            0.0034898506455969683
+          ],
+          "seeds": [
+            0.0005656333887483083,
+            0.0005656333887483083,
+            0.0005656333887483083
+          ],
+          "gained": 39,
+          "lost": 24,
+          "tied": 1238
+        }
+      ],
+      "exposure": {
+        "7": {
+          "heat": {
+            "top_share": 0.967048412285268,
+            "distinct": 17,
+            "coverage": 0.0006692913385826771,
+            "author_ratio": 1.0,
+            "diversity": 0.05916064766614615
+          },
+          "bpr": {
+            "top_share": 0.7879229567933368,
+            "distinct": 195,
+            "coverage": 0.0076771653543307086,
+            "author_ratio": 0.8774076002082248,
+            "diversity": 0.340400507548152
+          },
+          "blend": {
+            "top_share": 0.8984383133784487,
+            "distinct": 39,
+            "coverage": 0.0015354330708661416,
+            "author_ratio": 1.0,
+            "diversity": 0.14924621507895197
+          },
+          "safe_heat": {
+            "top_share": 0.4497657470067673,
+            "distinct": 212,
+            "coverage": 0.008346456692913385,
+            "author_ratio": 1.0,
+            "diversity": 0.62035078301232
+          },
+          "safe_blend": {
+            "top_share": 0.4497657470067673,
+            "distinct": 260,
+            "coverage": 0.010236220472440945,
+            "author_ratio": 1.0,
+            "diversity": 0.6376439137601944
+          }
+        },
+        "42": {
+          "heat": {
+            "top_share": 0.967048412285268,
+            "distinct": 17,
+            "coverage": 0.0006692913385826771,
+            "author_ratio": 1.0,
+            "diversity": 0.05916064766614615
+          },
+          "bpr": {
+            "top_share": 0.7721499219156689,
+            "distinct": 207,
+            "coverage": 0.008149606299212598,
+            "author_ratio": 0.8690786048932847,
+            "diversity": 0.3567183433107757
+          },
+          "blend": {
+            "top_share": 0.9066631962519521,
+            "distinct": 43,
+            "coverage": 0.0016929133858267717,
+            "author_ratio": 1.0,
+            "diversity": 0.145624349297241
+          },
+          "safe_heat": {
+            "top_share": 0.4497657470067673,
+            "distinct": 212,
+            "coverage": 0.008346456692913385,
+            "author_ratio": 1.0,
+            "diversity": 0.62035078301232
+          },
+          "safe_blend": {
+            "top_share": 0.4497657470067673,
+            "distinct": 272,
+            "coverage": 0.010708661417322834,
+            "author_ratio": 1.0,
+            "diversity": 0.6385063118167621
+          }
+        },
+        "2026": {
+          "heat": {
+            "top_share": 0.967048412285268,
+            "distinct": 17,
+            "coverage": 0.0006692913385826771,
+            "author_ratio": 1.0,
+            "diversity": 0.05916064766614615
+          },
+          "bpr": {
+            "top_share": 0.7607496095783446,
+            "distinct": 190,
+            "coverage": 0.007480314960629921,
+            "author_ratio": 0.8688703800104113,
+            "diversity": 0.35590209092486547
+          },
+          "blend": {
+            "top_share": 0.8764185320145758,
+            "distinct": 41,
+            "coverage": 0.0016141732283464568,
+            "author_ratio": 1.0,
+            "diversity": 0.16644022210654175
+          },
+          "safe_heat": {
+            "top_share": 0.4497657470067673,
+            "distinct": 212,
+            "coverage": 0.008346456692913385,
+            "author_ratio": 1.0,
+            "diversity": 0.62035078301232
+          },
+          "safe_blend": {
+            "top_share": 0.4497657470067673,
+            "distinct": 264,
+            "coverage": 0.010393700787401575,
+            "author_ratio": 1.0,
+            "diversity": 0.6344753709005726
+          }
+        }
+      },
+      "candidates": 25400,
+      "catalog_sha256": "292e54da389e188ab84dfb8ed012a689100093b3193deecefab6fadf8e045db6",
+      "targets_sha256": "b5a01df4f79cb5ccf4bf8015ed08e8c68fc4b4db338cfae7e5238a63d12a2234",
+      "history_rows": 95190,
+      "authors_sha256": "13f25b14cf2518a278404b9f296bbc8b68e90b2ea2659c0879e42eba2f1187af",
+      "flow": {
+        "rows": 9388,
+        "positive": 7052,
+        "cold_user": 252,
+        "seen": 0,
+        "duplicate": 0,
+        "targets": 6800
+      }
+    }
+  ],
+  "pooled": {
+    "users": 1648,
+    "users_sha256": "de2a4bd94315b15d58cf0c0f6eb17ee384ed773ca520241b11ec52a8f746ee80",
+    "arms": {
+      "heat": {
+        "ndcg": 0.021514773814063373,
+        "recall": 0.028470148780669717
+      },
+      "bpr": {
+        "ndcg": 0.015155702347331575,
+        "recall": 0.023930535142989
+      },
+      "blend": {
+        "ndcg": 0.025818193033708296,
+        "recall": 0.030846772069244948
+      },
+      "safe_heat": {
+        "ndcg": 0.014420409346062944,
+        "recall": 0.019621229760467127
+      },
+      "safe_blend": {
+        "ndcg": 0.01799773986657381,
+        "recall": 0.022669745206052208
+      }
+    },
+    "comparisons": [
+      {
+        "left": "safe_heat",
+        "right": "safe_blend",
+        "delta": 0.0035773305205108684,
+        "interval": [
+          0.0019996468967459803,
+          0.0052724165154923374
+        ],
+        "seeds": [
+          0.0031869666148667862,
+          0.004108071096440546,
+          0.003436953850225273
+        ],
+        "gained": 169,
+        "lost": 102,
+        "tied": 1377
+      },
+      {
+        "left": "heat",
+        "right": "safe_blend",
+        "delta": -0.0035170339474895583,
+        "interval": [
+          -0.006217062717439745,
+          -0.0008353243598179038
+        ],
+        "seeds": [
+          -0.00390739785313364,
+          -0.00298629337155988,
+          -0.0036574106177751533
+        ],
+        "gained": 197,
+        "lost": 181,
+        "tied": 1270
+      },
+      {
+        "left": "bpr",
+        "right": "safe_blend",
+        "delta": 0.002842037519242238,
+        "interval": [
+          0.0003922371378053396,
+          0.005142084437047878
+        ],
+        "seeds": [
+          0.0027059613036776327,
+          0.0008230851267930012,
+          0.004997066127256081
+        ],
+        "gained": 281,
+        "lost": 172,
+        "tied": 1195
+      },
+      {
+        "left": "blend",
+        "right": "safe_blend",
+        "delta": -0.007820453167134483,
+        "interval": [
+          -0.010526047756989022,
+          -0.0051472602623326095
+        ],
+        "seeds": [
+          -0.008135332901586814,
+          -0.0073764988899707356,
+          -0.0079495277098459
+        ],
+        "gained": 124,
+        "lost": 178,
+        "tied": 1346
+      },
+      {
+        "left": "heat",
+        "right": "blend",
+        "delta": 0.004303419219644925,
+        "interval": [
+          0.003046738196574877,
+          0.0056665401241417016
+        ],
+        "seeds": [
+          0.004227935048453173,
+          0.004390205518410855,
+          0.004292117092070747
+        ],
+        "gained": 168,
+        "lost": 77,
+        "tied": 1403
+      },
+      {
+        "left": "bpr",
+        "right": "blend",
+        "delta": 0.010662490686376721,
+        "interval": [
+          0.00873997027011126,
+          0.01275025640115109
+        ],
+        "seeds": [
+          0.010841294205264446,
+          0.008199584016763736,
+          0.01294659383710198
+        ],
+        "gained": 349,
+        "lost": 63,
+        "tied": 1236
+      },
+      {
+        "left": "heat",
+        "right": "safe_heat",
+        "delta": -0.007094364468000426,
+        "interval": [
+          -0.009623115782315377,
+          -0.004686895910963753
+        ],
+        "seeds": [
+          -0.007094364468000426,
+          -0.007094364468000426,
+          -0.007094364468000426
+        ],
+        "gained": 77,
+        "lost": 170,
+        "tied": 1401
+      }
+    ]
+  },
+  "bands": [
+    {
+      "minimum": 2,
+      "maximum": 9,
+      "warm": 905,
+      "users": 668,
+      "users_sha256": "85a8267d96ebc29724ceec046bef8b6972486b8e36298e8a3d78b38f9d4d44e6",
+      "arms": {
+        "heat": {
+          "ndcg": 0.024070341075636017,
+          "recall": 0.03665651153832686
+        },
+        "bpr": {
+          "ndcg": 0.017041803432971347,
+          "recall": 0.03212141739421545
+        },
+        "blend": {
+          "ndcg": 0.02832068444568504,
+          "recall": 0.03889964432038179
+        },
+        "safe_heat": {
+          "ndcg": 0.013317363354287431,
+          "recall": 0.021962684905877466
+        },
+        "safe_blend": {
+          "ndcg": 0.017800376915386322,
+          "recall": 0.027382599045851486
+        }
+      },
+      "comparisons": [
+        {
+          "left": "safe_heat",
+          "right": "safe_blend",
+          "delta": 0.004483013561098891,
+          "interval": [
+            0.0012010976976030627,
+            0.00818926553642043
+          ],
+          "seeds": [
+            0.004444008989825408,
+            0.004816400647578496,
+            0.004188631045892768
+          ],
+          "gained": 34,
+          "lost": 20,
+          "tied": 614
+        },
+        {
+          "left": "heat",
+          "right": "safe_blend",
+          "delta": -0.006269964160249695,
+          "interval": [
+            -0.011996202383537385,
+            -0.0009405810008864771
+          ],
+          "seeds": [
+            -0.006308968731523179,
+            -0.005936577073770091,
+            -0.006564346675455819
+          ],
+          "gained": 38,
+          "lost": 49,
+          "tied": 581
+        },
+        {
+          "left": "bpr",
+          "right": "safe_blend",
+          "delta": 0.0007585734824149724,
+          "interval": [
+            -0.003923267917328466,
+            0.005643183434890128
+          ],
+          "seeds": [
+            0.0006938403630387473,
+            -0.0020034776522177456,
+            0.003585357736423915
+          ],
+          "gained": 62,
+          "lost": 47,
+          "tied": 559
+        },
+        {
+          "left": "blend",
+          "right": "safe_blend",
+          "delta": -0.010520307530298721,
+          "interval": [
+            -0.01630198644262143,
+            -0.0050863839348184985
+          ],
+          "seeds": [
+            -0.011052217508877301,
+            -0.010030291991726064,
+            -0.010478413090292798
+          ],
+          "gained": 27,
+          "lost": 49,
+          "tied": 592
+        },
+        {
+          "left": "heat",
+          "right": "blend",
+          "delta": 0.0042503433700490255,
+          "interval": [
+            0.0019195148253120038,
+            0.006879174145528995
+          ],
+          "seeds": [
+            0.004743248777354124,
+            0.004093714917955973,
+            0.003914066414836978
+          ],
+          "gained": 23,
+          "lost": 16,
+          "tied": 629
+        },
+        {
+          "left": "bpr",
+          "right": "blend",
+          "delta": 0.011278881012713694,
+          "interval": [
+            0.007522097435236739,
+            0.01550039237359373
+          ],
+          "seeds": [
+            0.011746057871916049,
+            0.00802681433950832,
+            0.014063770826716712
+          ],
+          "gained": 83,
+          "lost": 15,
+          "tied": 570
+        },
+        {
+          "left": "heat",
+          "right": "safe_heat",
+          "delta": -0.010752977721348587,
+          "interval": [
+            -0.015962873097494668,
+            -0.006013738416376714
+          ],
+          "seeds": [
+            -0.010752977721348587,
+            -0.010752977721348587,
+            -0.010752977721348587
+          ],
+          "gained": 16,
+          "lost": 49,
+          "tied": 603
+        }
+      ]
+    },
+    {
+      "minimum": 10,
+      "maximum": 29,
+      "warm": 641,
+      "users": 615,
+      "users_sha256": "83bfcbf977549ddafa5f1589a70389e9b834c73c6f073bb54c7d198f0967fbc3",
+      "arms": {
+        "heat": {
+          "ndcg": 0.01803675599493139,
+          "recall": 0.02318277089495861
+        },
+        "bpr": {
+          "ndcg": 0.01357836149276756,
+          "recall": 0.0210405104993368
+        },
+        "blend": {
+          "ndcg": 0.022746706288134456,
+          "recall": 0.027442523160844095
+        },
+        "safe_heat": {
+          "ndcg": 0.014918998244629104,
+          "recall": 0.020281422298476993
+        },
+        "safe_blend": {
+          "ndcg": 0.017607137284506358,
+          "recall": 0.02142917908244063
+        }
+      },
+      "comparisons": [
+        {
+          "left": "safe_heat",
+          "right": "safe_blend",
+          "delta": 0.0026881390398772534,
+          "interval": [
+            0.0008484138540423398,
+            0.00467616014210344
+          ],
+          "seeds": [
+            0.0017231605598591266,
+            0.0037985091703089916,
+            0.0025427473894636425
+          ],
+          "gained": 62,
+          "lost": 35,
+          "tied": 518
+        },
+        {
+          "left": "heat",
+          "right": "safe_blend",
+          "delta": -0.00042961871042503173,
+          "interval": [
+            -0.0036538748427646143,
+            0.002665489752270487
+          ],
+          "seeds": [
+            -0.0013945971904431584,
+            0.0006807514200067064,
+            -0.0005750103608386426
+          ],
+          "gained": 75,
+          "lost": 57,
+          "tied": 483
+        },
+        {
+          "left": "bpr",
+          "right": "safe_blend",
+          "delta": 0.004028775791738799,
+          "interval": [
+            0.000872404392529261,
+            0.007275625086437818
+          ],
+          "seeds": [
+            0.003609700356810957,
+            0.0030064572065442393,
+            0.005470169811861202
+          ],
+          "gained": 106,
+          "lost": 62,
+          "tied": 447
+        },
+        {
+          "left": "blend",
+          "right": "safe_blend",
+          "delta": -0.005139569003628097,
+          "interval": [
+            -0.008251596649583654,
+            -0.002253716972684007
+          ],
+          "seeds": [
+            -0.00570112761842359,
+            -0.004175037914562096,
+            -0.005542541477898603
+          ],
+          "gained": 44,
+          "lost": 65,
+          "tied": 506
+        },
+        {
+          "left": "heat",
+          "right": "blend",
+          "delta": 0.004709950293203065,
+          "interval": [
+            0.002991823973192097,
+            0.00664788630672502
+          ],
+          "seeds": [
+            0.004306530427980433,
+            0.0048557893345688025,
+            0.0049675311170599605
+          ],
+          "gained": 62,
+          "lost": 20,
+          "tied": 533
+        },
+        {
+          "left": "bpr",
+          "right": "blend",
+          "delta": 0.009168344795366897,
+          "interval": [
+            0.006905165530276855,
+            0.011641864938592527
+          ],
+          "seeds": [
+            0.009310827975234548,
+            0.0071814951211063354,
+            0.011012711289759804
+          ],
+          "gained": 134,
+          "lost": 20,
+          "tied": 461
+        },
+        {
+          "left": "heat",
+          "right": "safe_heat",
+          "delta": -0.003117757750302285,
+          "interval": [
+            -0.00601121355842558,
+            -0.00029432082114891074
+          ],
+          "seeds": [
+            -0.003117757750302285,
+            -0.003117757750302285,
+            -0.003117757750302285
+          ],
+          "gained": 28,
+          "lost": 54,
+          "tied": 533
+        }
+      ]
+    },
+    {
+      "minimum": 30,
+      "maximum": null,
+      "warm": 375,
+      "users": 365,
+      "users_sha256": "eabdea9198fa95d7b101518fd1eb11965e3fa448563f074c17e3ed459a2409b1",
+      "arms": {
+        "heat": {
+          "ndcg": 0.02269795745251718,
+          "recall": 0.02239685310285428
+        },
+        "bpr": {
+          "ndcg": 0.01436159029349459,
+          "recall": 0.013809592162240586
+        },
+        "blend": {
+          "ndcg": 0.026413535733235544,
+          "recall": 0.02184483895940143
+        },
+        "safe_heat": {
+          "ndcg": 0.01559904646904337,
+          "recall": 0.01422366688920638
+        },
+        "safe_blend": {
+          "ndcg": 0.019017079700449784,
+          "recall": 0.0161348460308062
+        }
+      },
+      "comparisons": [
+        {
+          "left": "safe_heat",
+          "right": "safe_blend",
+          "delta": 0.0034180332314064136,
+          "interval": [
+            0.0015654127393763461,
+            0.005551700619333607
+          ],
+          "seeds": [
+            0.003352819813106103,
+            0.0033333216290727524,
+            0.0035679582520403855
+          ],
+          "gained": 73,
+          "lost": 47,
+          "tied": 245
+        },
+        {
+          "left": "heat",
+          "right": "safe_blend",
+          "delta": -0.0036808777520673983,
+          "interval": [
+            -0.007860536246219251,
+            0.00036595106285549825
+          ],
+          "seeds": [
+            -0.003746091170367709,
+            -0.00376558935440106,
+            -0.0035309527314334264
+          ],
+          "gained": 84,
+          "lost": 75,
+          "tied": 206
+        },
+        {
+          "left": "bpr",
+          "right": "safe_blend",
+          "delta": 0.004655489406955192,
+          "interval": [
+            0.0013887485697290183,
+            0.008004918531581029
+          ],
+          "seeds": [
+            0.004865679853457854,
+            0.002317249804415377,
+            0.006783538562992348
+          ],
+          "gained": 113,
+          "lost": 63,
+          "tied": 189
+        },
+        {
+          "left": "blend",
+          "right": "safe_blend",
+          "delta": -0.007396456032785763,
+          "interval": [
+            -0.011353635961038439,
+            -0.003660597565867492
+          ],
+          "seeds": [
+            -0.00689850367275212,
+            -0.007913936445871432,
+            -0.007376927979733736
+          ],
+          "gained": 53,
+          "lost": 64,
+          "tied": 248
+        },
+        {
+          "left": "heat",
+          "right": "blend",
+          "delta": 0.0037155782807183645,
+          "interval": [
+            0.001560264489389509,
+            0.00626132707876851
+          ],
+          "seeds": [
+            0.0031524125023844104,
+            0.004148347091470372,
+            0.0038459752483003106
+          ],
+          "gained": 83,
+          "lost": 41,
+          "tied": 241
+        },
+        {
+          "left": "bpr",
+          "right": "blend",
+          "delta": 0.012051945439740955,
+          "interval": [
+            0.0089883999040917,
+            0.015352684019060375
+          ],
+          "seeds": [
+            0.011764183526209972,
+            0.010231186250286808,
+            0.014160466542726085
+          ],
+          "gained": 132,
+          "lost": 28,
+          "tied": 205
+        },
+        {
+          "left": "heat",
+          "right": "safe_heat",
+          "delta": -0.007098910983473812,
+          "interval": [
+            -0.01092948553104844,
+            -0.003389401649343554
+          ],
+          "seeds": [
+            -0.007098910983473812,
+            -0.007098910983473812,
+            -0.007098910983473812
+          ],
+          "gained": 33,
+          "lost": 67,
+          "tied": 265
+        }
+      ]
+    }
+  ],
+  "costs": {
+    "heat": {
+      "passes_ms": [
+        260.9992,
+        265.3059,
+        249.6917
+      ],
+      "median_ms": 260.9992
+    },
+    "bpr": {
+      "passes_ms": [
+        12804.7333,
+        13048.3223,
+        12355.5595
+      ],
+      "median_ms": 12804.7333
+    },
+    "blend": {
+      "passes_ms": [
+        13393.2872,
+        13653.1214,
+        12956.8608
+      ],
+      "median_ms": 13393.2872
+    },
+    "safe_heat": {
+      "passes_ms": [
+        321.0499,
+        321.9208,
+        313.4553
+      ],
+      "median_ms": 321.0499
+    },
+    "safe_blend": {
+      "passes_ms": [
+        13461.5173,
+        13711.0424,
+        13028.9587
+      ],
+      "median_ms": 13461.5173
+    }
+  },
+  "gates": {
+    "heat": {
+      "worst": {
+        "top_share": 0.967048412285268,
+        "coverage": 0.0006692913385826771,
+        "diversity": 0.05916064766614615,
+        "author_ratio": 1.0
+      },
+      "checks": {
+        "top_share": false,
+        "coverage": false,
+        "diversity": false,
+        "author_ratio": true,
+        "budget": true
+      },
+      "eligible": false
+    },
+    "bpr": {
+      "worst": {
+        "top_share": 0.8471629359708485,
+        "coverage": 0.0051851025869759145,
+        "diversity": 0.24117115651570364,
+        "author_ratio": 0.8637688703800104
+      },
+      "checks": {
+        "top_share": false,
+        "coverage": true,
+        "diversity": false,
+        "author_ratio": false,
+        "budget": true
+      },
+      "eligible": false
+    },
+    "blend": {
+      "worst": {
+        "top_share": 0.9066631962519521,
+        "coverage": 0.0014495985727029437,
+        "diversity": 0.145624349297241,
+        "author_ratio": 1.0
+      },
+      "checks": {
+        "top_share": false,
+        "coverage": false,
+        "diversity": false,
+        "author_ratio": true,
+        "budget": true
+      },
+      "eligible": false
+    },
+    "safe_heat": {
+      "worst": {
+        "top_share": 0.4497657470067673,
+        "coverage": 0.008346456692913385,
+        "diversity": 0.6158384847301752,
+        "author_ratio": 1.0
+      },
+      "checks": {
+        "top_share": true,
+        "coverage": true,
+        "diversity": true,
+        "author_ratio": true,
+        "budget": true
+      },
+      "eligible": true
+    },
+    "safe_blend": {
+      "worst": {
+        "top_share": 0.4497657470067673,
+        "coverage": 0.010236220472440945,
+        "diversity": 0.6190097930765226,
+        "author_ratio": 1.0
+      },
+      "checks": {
+        "top_share": true,
+        "coverage": true,
+        "diversity": true,
+        "author_ratio": true,
+        "budget": true
+      },
+      "eligible": true
+    }
+  },
+  "decision": "safe_blend",
+  "measured_at": "2026-12-23T12:08:04.544001+00:00",
+  "environment": {
+    "os": "Windows-11-10.0.22631-SP0",
+    "cpu": "Intel64 Family 6 Model 191 Stepping 2, GenuineIntel",
+    "logical_cpus": 20,
+    "python": "3.14.0",
+    "numpy": "2.3.4",
+    "pandas": "2.3.3",
+    "threadpoolctl": "3.6.0",
+    "pools": [
+      {
+        "internal_api": "openblas",
+        "version": "0.3.30",
+        "num_threads": 1
+      }
+    ],
+    "clock": "perf_counter_ns"
+  }
+}

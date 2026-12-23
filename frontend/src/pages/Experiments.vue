@@ -8,6 +8,7 @@ import ExperimentRecords from './ExperimentRecords.vue'
 import ResearchTabs from '../components/research/ResearchTabs.vue'
 import WeeklyStudy from '../components/research/WeeklyStudy.vue'
 import RefreshStudy from '../components/research/RefreshStudy.vue'
+import FusionStudy from '../components/research/FusionStudy.vue'
 import CadenceStudy from '../components/research/CadenceStudy.vue'
 
 const vkMode=ref('official')
@@ -16,10 +17,11 @@ watch(()=>state.dataset,()=>{vkMode.value='official'})
 
 <template>
   <template v-if="state.dataset==='vk_lsvd'">
-    <ResearchTabs v-model="vkMode" label="VK 研究分区" :items="[['official','官方划分基线'],['weekly','同用户跨周复核'],['refresh','动态更新对照'],['cadence','重训间隔与挤出']]"/>
+    <ResearchTabs v-model="vkMode" label="VK 研究分区" :items="[['official','官方划分基线'],['weekly','同用户跨周复核'],['refresh','动态更新对照'],['cadence','重训间隔与挤出'],['fusion','热度融合']]"/>
     <VkBenchmark v-show="vkMode==='official'"/>
     <WeeklyStudy v-if="vkMode==='weekly'"/>
     <RefreshStudy v-if="vkMode==='refresh'"/>
+    <FusionStudy v-if="vkMode==='fusion'"/>
     <CadenceStudy v-if="vkMode==='cadence'"/>
   </template>
   <KuairandBenchmark v-else-if="state.dataset===KUAIRAND_DATASET"/>

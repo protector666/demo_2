@@ -13,6 +13,7 @@ REPORT_SHA = "6fab0cfb4cc047f1594b8bf2d1547cfc0ddfa11312087bbaad101a6975e72555"
 REFRESH_SHA = "09c4a201f286a2f10afedd31682ad3f47d9d34ae17116857ddeb0ac7a6e03460"
 SPARSE_SHA = "7960d4f50b7fb0ebb1c65cd1fc3c8d7850cb8a024724e568bf1ad56499c30905"
 CADENCE_SHA = "de57f401c2c8bc71b32cd024064b650daea7f5624c5160accd371ec62bc3b81c"
+FUSION_SHA = "69fa66cbce94146ed792f8fbe3b1955d0419fd094f931011923ea0243fb73e33"
 
 
 def sparse_report(previous):
@@ -58,6 +59,18 @@ def cadence_report():
     if report["plan"]["previous_sha256"] != evaluation.digest(refresh_report()):
         raise ValueError("新旧视频拆解与原更新报告不符。")
     return report
+
+
+def fusion_report():
+    report = vk_report("fusion", FUSION_SHA)
+    if report["plan"]["previous_sha256"] != evaluation.digest(cadence_report()):
+        raise ValueError("融合报告与排除样本不符。")
+    return report
+
+
+@router.get("/api/experiments/fusion")
+def fusion(request: Request, dataset_id: DatasetId, expected_version: str, download: bool = False):
+    return checked_vk(request, dataset_id, expected_version, download, fusion_report, "fusion", "热度融合")
 
 
 @router.get("/api/experiments/cadence")

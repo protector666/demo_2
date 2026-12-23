@@ -43,7 +43,7 @@ def paired(users, scores, plan):
 
 
 def summary(scores, recall, plan):
-    users = sorted(scores["two"])
+    users = sorted(scores[next(iter(plan["policies"]))])
     require(users and all(set(scores[k]) == set(users) == set(recall[k]) for k in plan["policies"]),
             "各策略评分用户必须一致。")
     arms = {k:dict(ndcg=mean([mean(scores[k][u]) for u in users]),

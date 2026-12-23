@@ -1,0 +1,24 @@
+.fusion-study .review-choices {font-size:13px;color:var(--muted)}
+.fusion-study .review-verdict {margin:14px 0 20px}
+.fusion-study .fusion-row {
+  grid-template-columns:100px 98px minmax(90px,1fr) 62px 122px 125px;
+  min-height:42px;column-gap:12px
+}
+.fusion-row.uncertain {--ink:var(--muted)}
+.fusion-row.fusion-label {color:var(--muted);font-size:12px;min-height:34px}
+.fusion-study .fusion-title {margin:22px 0 8px}
+.fusion-study .fusion-grid {width:100%;white-space:nowrap;margin:0 0 10px}
+.app .fusion-study .table-scroll :is(th,td) {padding:10px 8px;text-align:right;font-size:13px}
+.fusion-grid th:first-child {text-align:left}
+.fusion-grid thead small {display:block;font-weight:400;margin-top:3px}
+.fusion-grid tbody small {color:var(--teal);font-size:12px}
+.fusion-grid .chosen {background:var(--accent-soft)}
+.app .fusion-grid .chosen th {background:transparent;box-shadow:inset 3px 0 var(--accent)}
+.fusion-grid .fail {color:var(--rose);font-weight:600}
+.fusion-study .review-notes,.fusion-study details .review-choices {margin-top:16px}
+@container (max-width:850px) {
+  .fusion-study .fusion-row {grid-template-columns:76px 86px minmax(80px,1fr) 54px 110px 106px;column-gap:6px;font-size:12px}
+  .fusion-row strong {font-size:12px}
+  .app .fusion-study .table-scroll :is(th,td) {font-size:12px;padding:9px 4px}
+  .fusion-study .review-verdict {padding:14px;gap:12px}
+}
