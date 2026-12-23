@@ -1,5 +1,9 @@
 # 可选的真实算法训练
 
+## VK 重训间隔与新旧视频竞争
+
+`video_competition.py` 重放上一轮动态更新的本地榜单。`measure_cadence.py` 按 `cadence_data.py` 的用户和时间范围出榜，使用 `cadence_timing.py` 按实际到期时点累计计时。`run_cadence.py` 与 `cadence_analysis.py` 负责聚合、按人配对及下载后重训复算。`cadence_concentration.py` 另按已冻结的出榜列表复核集中度。数据要求和命令见[第二十阶段](../docs/STAGE20.md#复算步骤)。
+
 ## VK 动态更新对照
 
 `run_refresh.py` 在被评估窗口前分别生成四种策略的榜单。`refresh_data.py` 复用上轮抽样与训练规则，排除工作台和上轮完整样本。`refresh_analysis.py` 保留目录外目标，按用户配对。`refresh_timing.py` 分开测量已见集合、更新准备、拟合和整批出榜。重放命令、证据与局限见[第十九阶段](../docs/STAGE19.md#复算步骤)。

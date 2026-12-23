@@ -92,6 +92,15 @@
 - `coverage` 是可达目标数除以全部目标数。`conditional_ndcg` 仅用有可达目标的人和目录内目标。`seeds` 区分不可达之外的排序未命中与前十命中。`comparisons` 按 `right` 减 `left`，差值乘 100 转成百分点。区间为 null 时不展示置信结论。
 - `timing.runs` 第一项是预热，`ns` 保存纳秒原值与各策略对应的计时项，`summary` 汇总其余四轮，耗时单位为毫秒。口径和重放见[第十九阶段](STAGE19.md)。
 
+### VK 重训间隔与挤出
+
+`GET /api/experiments/cadence` 要求 `dataset_id=vk_lsvd`、`expected_version`。复用动态更新的只读校验链，另核对[间隔方案](cadence-plan.json)和[匿名报告](cadence-results.json)。成功返回 `available`、`report`、`sha256`。无匹配版本返回 `available:false` 及原因。版本冲突、校验失败或下载不可用返回 409。用 `download=1` 下载原精度匿名报告，不包含逐人推荐。
+
+- `competition` 为旧动态更新榜单按周次、入榜规则与种子的命中分解。`gain - loss - discount = delta`，依次计新增命中、被挤出命中与留榜降位。各项是归一化得分，乘 100 转为百分点。
+- `sample`、`windows` 与 `pooled` 对应另外抽取的用户。各窗评价全体合格用户。全期先对本人合格窗口取平均再对人等权。`comparisons` 使用右组减左组。区间为 null 时不推断方向。
+- `exploratory_concentration` 是评分后的附加检查，按窗列出各策略的出榜视频去重数与频次最高的十个视频所占位置比例。先按种子计算再平均，分母是整批出榜位置数。
+- `costs` 以毫秒记录五次出榜按轮累计值、中位数、范围及分项。`windows[].runs` 第一轮为预热，纳秒原值仅用于复核。预算为客户端临时试算，不改变报告。详见[复算步骤](STAGE20.md#复算步骤)。
+
 ### 推荐效果诊断
 
 `POST /api/experiments/diagnostics` 是只读分析。提供 `expected_version` 和按基准、对比排序的 `experiment_ids`，接受 1 至 2 个不同实验。仅限当前 ShortVideo 版本的同快照、同协议、同 K 测试榜单。每次核验快照、实验文件、模型摘要与保存记录，按原评估器复算用户、目标时间、命中与指标。生产训练与数据写入路径不参与读取。
