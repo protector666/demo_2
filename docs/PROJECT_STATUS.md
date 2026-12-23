@@ -1,6 +1,6 @@
 # PulseLens 项目现状
 
-**2026-12-23 开发进度**　[第二十阶段](STAGE20.md)已在本地 `feature/stage20-vk-cadence` 完成验收，62 项中完成 61 项。锁定方案 `ae4603e`，实现 `295dd25`。VK 每 4 周比每 2 周重训的全期 NDCG@10 低 0.6630 个百分点。近期热度得分高但推荐高度集中，保留默认策略。第十四至二十阶段未推送。第十三阶段已同步至 [GitHub 功能分支](https://github.com/protector666/demo_2/tree/feature/stage13-recovery-validation)。开发版本为 `1.32.0-rc.1`，保留 `1.31.0` 正式清单。QA-001 异机安装、移动端与答辩暂缓。
+**2026-12-23 开发进度**　[第二十一阶段](STAGE21.md)已在本地 `feature/stage21-vk-fusion` 完成验收，66 项中完成 65 项。方案 `c93f6e2`，实现 `96932cf`，复核 `b0cdd68`。同一预算和分配规则下，VK 约束融合比约束热度全期 NDCG@10 高 0.3577 个百分点。末窗区间含零，1,307 人双侧未命中，保留默认策略。第十四至二十一阶段未推送。第十三阶段已同步至 [GitHub 功能分支](https://github.com/protector666/demo_2/tree/feature/stage13-recovery-validation)。开发版本为 `1.32.0-rc.1`，保留 `1.31.0` 正式清单。QA-001 异机安装、移动端与答辩暂缓。
 
 ## 开发进度
 

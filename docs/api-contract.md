@@ -101,6 +101,13 @@
 - `exploratory_concentration` 是评分后的附加检查，按窗列出各策略的出榜视频去重数与频次最高的十个视频所占位置比例。先按种子计算再平均，分母是整批出榜位置数。
 - `costs` 以毫秒记录五次出榜按轮累计值、中位数、范围及分项。`windows[].runs` 第一轮为预热，纳秒原值仅用于复核。预算为客户端临时试算，不改变报告。详见[复算步骤](STAGE20.md#复算步骤)。
 
+### VK 热度融合
+
+`GET /api/experiments/fusion` 要求 `dataset_id=vk_lsvd` 和 `expected_version`。沿用间隔研究的来源、版本、快照及历史报告链校验，额外核对[融合方案](fusion-plan.json)和[匿名结果](fusion-results.json)。缺参数返回 422，无匹配样本返回 `available:false` 及原因，版本冲突、文件不符或不可下载返回 409。正常返回 `available`、`report` 与 `sha256`。`download=1` 下载报告本身，不含用户标识或逐人榜单。
+
+- `pooled`、`bands[]`、`windows[]` 的 `arms` 为比例，`comparisons` 按方案顺序给出右减左的 NDCG@10 差和 95% 区间。区间可为空。`both_missed` 为 `tied` 中双方所有评分榜单都未命中的人数。无评分用户的组只给边界与人数。
+- `windows[].exposure` 按种子、策略记录全体出榜分布。`costs` 记录三批累计毫秒数和中位数。`gates` 给出各项最差比例、逐项结果和总资格。`decision` 限全期第一组比较，取通过门槛且区间支持的策略名、`ineligible` 或 `uncertain`。见[协议与验收](STAGE21.md)。
+
 ### 推荐效果诊断
 
 `POST /api/experiments/diagnostics` 是只读分析。提供 `expected_version` 和按基准、对比排序的 `experiment_ids`，接受 1 至 2 个不同实验。仅限当前 ShortVideo 版本的同快照、同协议、同 K 测试榜单。每次核验快照、实验文件、模型摘要与保存记录，按原评估器复算用户、目标时间、命中与指标。生产训练与数据写入路径不参与读取。

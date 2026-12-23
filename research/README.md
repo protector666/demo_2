@@ -1,5 +1,9 @@
 # 可选的真实算法训练
 
+## VK 近期热度与 BPR 融合
+
+`fusion_data.py` 固定历史分组、倒数名次融合和出榜约束。`measure_fusion.py` 从历史出榜、分段计时，不读取目标窗评分。`run_fusion.py` 调用 `fusion_analysis.py` 与前期配对统计，汇总不同策略的得分、双侧未命中、分布门槛及预算，也可从下载文件重训。见[第二十一阶段复算步骤](../docs/STAGE21.md#复算步骤)。
+
 ## VK 重训间隔与新旧视频竞争
 
 `video_competition.py` 重放上一轮动态更新的本地榜单。`measure_cadence.py` 按 `cadence_data.py` 的用户和时间范围出榜，使用 `cadence_timing.py` 按实际到期时点累计计时。`run_cadence.py` 与 `cadence_analysis.py` 负责聚合、按人配对及下载后重训复算。`cadence_concentration.py` 另按已冻结的出榜列表复核集中度。数据要求和命令见[第二十阶段](../docs/STAGE20.md#复算步骤)。
