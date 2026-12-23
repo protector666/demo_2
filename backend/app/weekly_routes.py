@@ -1,4 +1,4 @@
-"""Read-only VK horizon study and ShortVideo tie diagnostics, always separate."""
+"""Read-only VK horizon and refresh studies plus independent ShortVideo tie diagnostics."""
 import json
 
 from fastapi import APIRouter, HTTPException, Request
@@ -10,6 +10,7 @@ from .reliability_routes import checked_study
 
 router = APIRouter()
 REPORT_SHA = "6fab0cfb4cc047f1594b8bf2d1547cfc0ddfa11312087bbaad101a6975e72555"
+REFRESH_SHA = "09c4a201f286a2f10afedd31682ad3f47d9d34ae17116857ddeb0ac7a6e03460"
 SPARSE_SHA = "7960d4f50b7fb0ebb1c65cd1fc3c8d7850cb8a024724e568bf1ad56499c30905"
 
 
@@ -27,22 +28,43 @@ def sparsity(request: Request, dataset_id: DatasetId, expected_version: str):
     return checked_study(request, dataset_id, expected_version, False, linked=sparse_report)
 
 
-def weekly_report():
+def vk_report(name, digest):
     docs = experiment_artifacts.PROJECT / "docs"
-    path = docs / "weekly-plan.json"
-    report = json.loads((docs / "weekly-results.json").read_bytes())
+    path = docs / f"{name}-plan.json"
+    report = json.loads((docs / f"{name}-results.json").read_bytes())
     plan = report["plan"]
-    if (evaluation.digest(report) != REPORT_SHA or pipeline.sha256_file(path) != report["plan_sha256"]
+    if (evaluation.digest(report) != digest or pipeline.sha256_file(path) != report["plan_sha256"]
             or json.loads(path.read_bytes()) != plan or
             pipeline.sha256_file(docs / "vk-source-verification.json") != plan["source_manifest_sha256"]):
         raise ValueError("周次报告、预设方案或 VK 来源清单不符。")
     return report
 
 
+def weekly_report():
+    return vk_report("weekly", REPORT_SHA)
+
+
+def refresh_report():
+    report = vk_report("refresh", REFRESH_SHA)
+    previous = weekly_report()
+    if report["plan"]["previous_sha256"] != evaluation.digest(previous):
+        raise ValueError("排除人群与上轮研究不符。")
+    return report
+
+
+@router.get("/api/experiments/refresh")
+def refresh(request: Request, dataset_id: DatasetId, expected_version: str, download: bool = False):
+    return checked_vk(request, dataset_id, expected_version, download, refresh_report, "refresh", "动态更新")
+
+
 @router.get("/api/experiments/weekly")
 def weekly(request: Request, dataset_id: DatasetId, expected_version: str, download: bool = False):
+    return checked_vk(request, dataset_id, expected_version, download, weekly_report, "weekly", "跨周")
+
+
+def checked_vk(request, dataset_id, expected_version, download, load, name, title):
     def missing():
-        reason = "此版本没有匹配的跨周研究。请核对 VK 样本与来源。"
+        reason = f"此版本没有匹配的{title}研究。请核对 VK 样本与来源。"
         if download:
             raise HTTPException(409, reason)
         return {"available": False, "reason": reason}
@@ -54,7 +76,7 @@ def weekly(request: Request, dataset_id: DatasetId, expected_version: str, downl
     if expected_version != dataset["version"]:
         raise HTTPException(409, "VK 版本已变化，请刷新后再试。")
     try:
-        report = weekly_report()
+        report = load()
         plan = report["plan"]
         if dataset["version"] != plan["excluded_version"]:
             return missing()
@@ -68,7 +90,7 @@ def weekly(request: Request, dataset_id: DatasetId, expected_version: str, downl
         if not current or current["status"] != "ready" or current["version"] != expected_version:
             raise ValueError("读取期间 VK 版本变化。")
     except (OSError, ValueError, KeyError, TypeError, AttributeError) as exc:
-        raise HTTPException(409, "无法核验跨周报告、排除样本或来源清单。") from exc
+        raise HTTPException(409, f"无法核验{title}报告、排除样本或来源清单。") from exc
     if download:
-        return JSONResponse(report, headers={"Content-Disposition": 'attachment; filename="PulseLens-VK-weekly.json"'})
-    return {"available": True, "sha256": REPORT_SHA, "report": report}
+        return JSONResponse(report, headers={"Content-Disposition": f'attachment; filename="PulseLens-VK-{name}.json"'})
+    return {"available": True, "sha256": evaluation.digest(report), "report": report}

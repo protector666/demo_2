@@ -40,8 +40,10 @@ def test_weekly_publication_rejects_missing_or_changed_files(tmp_path, monkeypat
         routes.sparse_report(previous)
 
 
-def test_vk_current_file_download_and_switch_guard(client, monkeypatch):
-    plan = routes.weekly_report()["plan"]
+@pytest.mark.parametrize("name,load,sha", [("weekly",routes.weekly_report,routes.REPORT_SHA),
+                                           ("refresh",routes.refresh_report,routes.REFRESH_SHA)])
+def test_vk_current_file_download_and_switch_guard(client, monkeypatch, name, load, sha):
+    plan = load()["plan"]
     active = dict(id="vk_lsvd", status="ready", version=plan["excluded_version"],
                   quality=dict(source_quality=dict(status="official_files_verified",
                                                    source_sha256=plan["source_sha256"])))
@@ -51,11 +53,11 @@ def test_vk_current_file_download_and_switch_guard(client, monkeypatch):
     original = routes.pipeline.sha256_file
     monkeypatch.setattr(routes.pipeline, "sha256_file",
                         lambda p: plan["excluded_sha256"] if p.name == "data.csv" else original(p))
-    url = "/api/experiments/weekly"
+    url = "/api/experiments/" + name
     params = dict(expected_version=active["version"], dataset_id=active["id"])
-    assert client.get(url,params=params).json()["sha256"] == routes.REPORT_SHA
+    assert client.get(url,params=params).json()["sha256"] == sha
     response = client.get(url,params={**params,"download":1})
-    assert response.json() == routes.weekly_report() and "attachment" in response.headers["content-disposition"]
+    assert response.json() == load() and name+".json" in response.headers["content-disposition"]
     assert client.get(url,params={**params,"expected_version":"old"}).status_code == 409
     active["quality"]["source_quality"]["source_sha256"] = "other"
     assert client.get(url,params=params).status_code == 409
@@ -63,3 +65,25 @@ def test_vk_current_file_download_and_switch_guard(client, monkeypatch):
     versions = iter([active,{**active,"version":"other"}])
     monkeypatch.setattr(routes.storage, "get_dataset", lambda *_:next(versions))
     assert client.get(url,params={**params,"download":1}).status_code == 409
+
+
+def test_refresh_requires_both_original_and_new_evidence(tmp_path, monkeypatch, client):
+    url = "/api/experiments/refresh"
+    assert client.get(url).status_code == 422
+    params = dict(dataset_id="shortvideo", expected_version="other")
+    assert not client.get(url,params=params).json()["available"]
+    assert client.get(url,params={**params,"download":1}).status_code == 409
+    docs = tmp_path / "docs"
+    docs.mkdir()
+    original = routes.experiment_artifacts.PROJECT / "docs"
+    files = ["refresh-plan.json","refresh-results.json","weekly-plan.json","weekly-results.json",
+             "vk-source-verification.json"]
+    for name in files:
+        (docs/name).write_bytes((original/name).read_bytes())
+    monkeypatch.setattr(routes.experiment_artifacts, "PROJECT", tmp_path)
+    assert routes.refresh_report()["history"]["overlap"] == 0
+    for name in files:
+        (docs/name).write_bytes(b"{}")
+        with pytest.raises((KeyError,ValueError)):
+            routes.refresh_report()
+        (docs/name).write_bytes((original/name).read_bytes())
