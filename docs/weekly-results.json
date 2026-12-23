@@ -1,0 +1,526 @@
+{
+  "plan": {
+    "schema": "vk-frozen-horizon-v1",
+    "dataset_id": "vk_lsvd",
+    "source_sha256": "7f9f5ebbae6362e72a59f6690fa12b0cb2471e7c54f78fa2b46dcb78820fbbb5",
+    "source_manifest_sha256": "f5c3f278990745c684c6c733e65fdfb8bef431ccbd62d6335972158aa06a4b71",
+    "excluded_version": "v2-eb544ef0f5c5a29653f014b4",
+    "excluded_sha256": "8146e877dacfd350186e6067d2ed01106bc3bf7dafa21a52ff1bddb6f679ce7e",
+    "sample": {
+      "users": 8000,
+      "seed": 18051,
+      "order": "ascending SHA256(seed:user_id) in prefix only after excluding users of the existing VK snapshot"
+    },
+    "history": [
+      0,
+      12
+    ],
+    "windows": [
+      [
+        13,
+        16
+      ],
+      [
+        17,
+        20
+      ],
+      [
+        21,
+        24
+      ]
+    ],
+    "weeks": "inclusive official training weeks only, no validation or test outcomes, no within-week order",
+    "top_k": 10,
+    "seeds": [
+      7,
+      42,
+      2026
+    ],
+    "bpr": {
+      "factors": 32,
+      "regularization": 0.002,
+      "batch_size": 256,
+      "learning_rate": 0.03,
+      "epochs": 30
+    },
+    "relevance": "timespent > 3 seconds or like. BPR training additionally uses share or bookmark only",
+    "population": "at least two distinct relevant history items; fixed history catalog, exclude all history exposures, distinct novel in-catalog targets per window",
+    "ranking": "freeze all lists before reading outcomes. VK popularity counts distinct relevant users per item. No ranking or seen updates between windows.",
+    "primary": "late minus early change in (mean of three BPR NDCG@10 scores minus popularity), paired within users eligible in all three windows",
+    "bands": [
+      [
+        2,
+        9
+      ],
+      [
+        10,
+        29
+      ],
+      [
+        30,
+        null
+      ]
+    ],
+    "band_basis": "number of distinct relevant history items",
+    "secondary": "window-specific eligible populations, fixed-panel history bands, recall, target attrition and both-miss counts. No adoption rule, no comparison across sources.",
+    "interval": {
+      "seed": 1851,
+      "samples": 5000,
+      "level": 0.95,
+      "minimum_users": 30,
+      "unit": "paired user, averaging seeds and taking change before resampling. Suppress constant differences."
+    }
+  },
+  "plan_sha256": "5cc9b0a972cd93c66153aae47e78652c542f58bc1b91b321d8ef2b3b41da3bbf",
+  "history": {
+    "pool": 81116,
+    "excluded_users": 1000,
+    "excluded_in_pool": 901,
+    "overlap": 0,
+    "selected": 8000,
+    "users_sha256": "c8e69e7fb22d0f8efb3fa764e7b65a92cd169474c044e510cc18121cf193ed02",
+    "rows": 177803,
+    "warm": 6520,
+    "warm_sha256": "f40efd9b61a76b0a147ed9990bb5996c231b70baae82a1fc6f6cb48f7c3227a1",
+    "candidates": 29158,
+    "catalog_sha256": "22279eaec26f6b656df97fc09ef3fd08f072aaac573bf5c4e4926b8c95de6b9e",
+    "positive_pairs": 126180,
+    "multi_pairs": 126198
+  },
+  "rankings": {
+    "popularity": "be1bfde49954b21b0a547bd1242a8628b187500a7b7b1a1a542d435ff9b2ad33",
+    "7": "3da074f80dfbe00c962994e0e33ae56b59a993639f8f9ca97c643782a0ac34b4",
+    "42": "3936b338743dbffeeed43bc7ad696e352a836738a6a814be43244895bc5a3aad",
+    "2026": "32392e888442e8dd5fb201d5e31669aaea4882603279d5dc65c6909df52dd79b"
+  },
+  "windows": [
+    {
+      "weeks": [
+        13,
+        16
+      ],
+      "flow": {
+        "rows": 64217,
+        "positive": 45709,
+        "cold_user": 861,
+        "cold_item": 23623,
+        "seen": 0,
+        "duplicate": 0,
+        "targets": 21225
+      },
+      "targets_sha256": "a2d8f8f64b031cc9da30910b31974487529ced4f6b8b81ffe3fcaaec3a29ac36",
+      "users_sha256": "6a8b569ad7e9eaa8d57971672552815badf28075cf93c4b1c5d4282dd937dba3",
+      "fingerprint": "2f73002a44e6072d21aa74185c22a641a190b8a8ab7e5fb7fb078d3bbc207277"
+    },
+    {
+      "weeks": [
+        17,
+        20
+      ],
+      "flow": {
+        "rows": 58171,
+        "positive": 41415,
+        "cold_user": 898,
+        "cold_item": 23945,
+        "seen": 0,
+        "duplicate": 0,
+        "targets": 16572
+      },
+      "targets_sha256": "e08ac69e9cd1142472f3ea127ee2feb7ed7d25caceb9ac6df41c5ddcb3f06d2d",
+      "users_sha256": "abb5db3a45724ca2a12346e0f341e898d465452bf4149b09232ebd80f097ed28",
+      "fingerprint": "1f9a7653b834392ca349e6392a8a12830998eb3f1c988ba2f816db34d0962963"
+    },
+    {
+      "weeks": [
+        21,
+        24
+      ],
+      "flow": {
+        "rows": 63231,
+        "positive": 46573,
+        "cold_user": 1223,
+        "cold_item": 30867,
+        "seen": 0,
+        "duplicate": 0,
+        "targets": 14483
+      },
+      "targets_sha256": "267acee609ac9f71fe4dc959bd1896d73babcd8eed66515542c864809eb6ff23",
+      "users_sha256": "7751c78e366459be5f46a5472a526814337b7c637a663aabf065af78e35dcef3",
+      "fingerprint": "4537d20dd82fd9f06ba590388f4a181d65a2bc7af541528a0bbb65432467845c"
+    }
+  ],
+  "panel": {
+    "users": 2657,
+    "users_sha256": "653b76e1ae973028744ea8ec2319da028fd3f909b8ef8c3eae83c834e2f7e1c2",
+    "change": {
+      "delta": 0.0036038404897205494,
+      "interval": [
+        0.0027197836674682416,
+        0.004567170596823516
+      ]
+    },
+    "windows": [
+      {
+        "users": 2657,
+        "targets": 16400,
+        "base": 0.00820418007040782,
+        "trial": 0.0050483722356327344,
+        "delta": -0.003155807834775086,
+        "interval": [
+          -0.0040843018013221755,
+          -0.0023054753465857566
+        ],
+        "recall": -0.008597973369714742,
+        "neither": 2426,
+        "gained": 99,
+        "lost": 132,
+        "tied": 2426,
+        "seeds": [
+          -0.004377405407699037,
+          -0.0015423319222543927,
+          -0.0035476861743718277
+        ]
+      },
+      {
+        "users": 2657,
+        "targets": 13650,
+        "base": 0.00532750120412034,
+        "trial": 0.006504173594799969,
+        "delta": 0.0011766723906796285,
+        "interval": [
+          0.0007810448740779011,
+          0.0015790084452829251
+        ],
+        "recall": 0.0012900471056710766,
+        "neither": 2516,
+        "gained": 117,
+        "lost": 20,
+        "tied": 2520,
+        "seeds": [
+          0.0015150714937399788,
+          0.001376407539019861,
+          0.0006385381392790461
+        ]
+      },
+      {
+        "users": 2657,
+        "targets": 12348,
+        "base": 0.0005201572249149436,
+        "trial": 0.0009681898798604068,
+        "delta": 0.00044803265494546327,
+        "interval": [
+          0.00023798860926705712,
+          0.000680328113506355
+        ],
+        "recall": 0.0008492870752938497,
+        "neither": 2624,
+        "gained": 30,
+        "lost": 2,
+        "tied": 2625,
+        "seeds": [
+          0.000481680539089157,
+          0.0007004503858541164,
+          0.0001619670398931164
+        ]
+      }
+    ]
+  },
+  "bands": [
+    {
+      "minimum": 2,
+      "maximum": 9,
+      "users": 495,
+      "users_sha256": "0eba9c785c7818f7b4bd0ecb5d660a710af8452322743fd586d5b2bee0ba7fe3",
+      "change": {
+        "delta": 0.0043230248768539896,
+        "interval": [
+          0.0019407086372600596,
+          0.0071729672412315084
+        ]
+      },
+      "windows": [
+        {
+          "users": 495,
+          "targets": 1400,
+          "base": 0.01038439421631925,
+          "trial": 0.006061369339465261,
+          "delta": -0.0043230248768539896,
+          "interval": [
+            -0.007172967241231513,
+            -0.00194070863726006
+          ],
+          "recall": -0.013703703703703704,
+          "neither": 468,
+          "gained": 13,
+          "lost": 14,
+          "tied": 468,
+          "seeds": [
+            -0.004556588127968812,
+            -0.003479314636095111,
+            -0.004933171866498044
+          ]
+        },
+        {
+          "users": 495,
+          "targets": 1462,
+          "base": 0.007759324750199781,
+          "trial": 0.008374112738793599,
+          "delta": 0.0006147879885938159,
+          "interval": [
+            0.00030646344938130233,
+            0.0009853493241902352
+          ],
+          "recall": 0.0,
+          "neither": 477,
+          "gained": 16,
+          "lost": 1,
+          "tied": 478,
+          "seeds": [
+            0.0010845377410548815,
+            0.0009451087099376985,
+            -0.0001852824852111325
+          ]
+        },
+        {
+          "users": 495,
+          "targets": 1392,
+          "base": 0.0,
+          "trial": 0.0,
+          "delta": 0.0,
+          "interval": null,
+          "recall": 0.0,
+          "neither": 495,
+          "gained": 0,
+          "lost": 0,
+          "tied": 495,
+          "seeds": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ]
+    },
+    {
+      "minimum": 10,
+      "maximum": 29,
+      "users": 1052,
+      "users_sha256": "f27f809a14e4e42ac2faf20ef012bc7312ebbe519bb6a3ab79d412081a9db1da",
+      "change": {
+        "delta": 0.0054903606095590566,
+        "interval": [
+          0.0038968328831928,
+          0.00720278143025741
+        ]
+      },
+      "windows": [
+        {
+          "users": 1052,
+          "targets": 4613,
+          "base": 0.010247935517698219,
+          "trial": 0.005015635533257643,
+          "delta": -0.005232299984440575,
+          "interval": [
+            -0.006895983747592677,
+            -0.0036842890904017775
+          ],
+          "recall": -0.013063255479661206,
+          "neither": 962,
+          "gained": 26,
+          "lost": 64,
+          "tied": 962,
+          "seeds": [
+            -0.007177668879623881,
+            -0.00361040207210621,
+            -0.004908829001591636
+          ]
+        },
+        {
+          "users": 1052,
+          "targets": 4013,
+          "base": 0.0046591217294124675,
+          "trial": 0.005515264419822046,
+          "delta": 0.0008561426904095781,
+          "interval": [
+            0.00043192944491244115,
+            0.0013905430367331616
+          ],
+          "recall": 0.00045653895463781393,
+          "neither": 1017,
+          "gained": 30,
+          "lost": 4,
+          "tied": 1018,
+          "seeds": [
+            0.0013815620570705384,
+            0.0007253113595377651,
+            0.00046155465462043065
+          ]
+        },
+        {
+          "users": 1052,
+          "targets": 3598,
+          "base": 0.0005854597706828556,
+          "trial": 0.0008435203958013372,
+          "delta": 0.0002580606251184815,
+          "interval": [
+            -2.7206392232033023e-05,
+            0.0005992204834199912
+          ],
+          "recall": 0.0005077833024601085,
+          "neither": 1044,
+          "gained": 7,
+          "lost": 1,
+          "tied": 1044,
+          "seeds": [
+            6.23295707269826e-05,
+            0.0007403371156802833,
+            -2.8484811051821342e-05
+          ]
+        }
+      ]
+    },
+    {
+      "minimum": 30,
+      "maximum": null,
+      "users": 1110,
+      "users_sha256": "e04784c17cb08f94f21a9cab987d8c0f67354921d6b21c52a5a5ec3d09e33e13",
+      "change": {
+        "delta": 0.0014951779332330148,
+        "interval": [
+          0.0005051376109296079,
+          0.002510600876534638
+        ]
+      },
+      "windows": [
+        {
+          "users": 1110,
+          "targets": 10387,
+          "base": 0.005294957788627948,
+          "trial": 0.0046276564198683146,
+          "delta": -0.0006673013687596333,
+          "interval": [
+            -0.001590859503838301,
+            0.00020992607983727238
+          ],
+          "recall": -0.002089132563419053,
+          "neither": 996,
+          "gained": 60,
+          "lost": 54,
+          "tied": 996,
+          "seeds": [
+            -0.001643556201394106,
+            0.001281466493056659,
+            -0.001639814397941453
+          ]
+        },
+        {
+          "users": 1110,
+          "targets": 8175,
+          "base": 0.004876494494285528,
+          "trial": 0.006607518257682787,
+          "delta": 0.0017310237633972598,
+          "interval": [
+            0.0009125400395626033,
+            0.0025707110940331184
+          ],
+          "recall": 0.002655293855395559,
+          "neither": 1022,
+          "gained": 71,
+          "lost": 15,
+          "tied": 1024,
+          "seeds": [
+            0.0018335995432493253,
+            0.0021858184410116044,
+            0.0011736533059308496
+          ]
+        },
+        {
+          "users": 1110,
+          "targets": 7358,
+          "base": 0.0006902288899465236,
+          "trial": 0.0015181054544199048,
+          "delta": 0.0008278765644733814,
+          "interval": [
+            0.00042690656548090733,
+            0.0012965413666851068
+          ],
+          "recall": 0.0015516826350159682,
+          "neither": 1085,
+          "gained": 23,
+          "lost": 1,
+          "tied": 1086,
+          "seeds": [
+            0.001093922958518112,
+            0.0009750108374042606,
+            0.00041469589749777144
+          ]
+        }
+      ]
+    }
+  ],
+  "eligible": [
+    {
+      "users": 4523,
+      "targets": 21225,
+      "base": 0.0078035948980457286,
+      "trial": 0.004473779751510513,
+      "delta": -0.003329815146535215,
+      "interval": [
+        -0.004106916488306304,
+        -0.0025690080634322584
+      ],
+      "recall": -0.009481369275425615,
+      "neither": 4206,
+      "gained": 132,
+      "lost": 185,
+      "tied": 4206,
+      "seeds": [
+        -0.00435883905322621,
+        -0.001907889376118596,
+        -0.003722717010260838
+      ]
+    },
+    {
+      "users": 4068,
+      "targets": 16572,
+      "base": 0.004610281785763254,
+      "trial": 0.005548010613399108,
+      "delta": 0.0009377288276358539,
+      "interval": [
+        0.0006571530613458466,
+        0.0012149472415246031
+      ],
+      "recall": 0.0009996420965233382,
+      "neither": 3906,
+      "gained": 135,
+      "lost": 23,
+      "tied": 3910,
+      "seeds": [
+        0.001296206843990977,
+        0.0011574583464058197,
+        0.000359521292510765
+      ]
+    },
+    {
+      "users": 3710,
+      "targets": 14483,
+      "base": 0.0004990125263131433,
+      "trial": 0.0008469584786334127,
+      "delta": 0.0003479459523202694,
+      "interval": [
+        0.00019875051198064902,
+        0.0005106317776278509
+      ],
+      "recall": 0.0006617700458670809,
+      "neither": 3673,
+      "gained": 33,
+      "lost": 2,
+      "tied": 3675,
+      "seeds": [
+        0.00040904974687742577,
+        0.0005187917691141076,
+        0.00011599634096927501
+      ]
+    }
+  ]
+}

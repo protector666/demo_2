@@ -1,13 +1,23 @@
 <script setup>
+import { ref, watch } from 'vue'
 import { state } from '../store'
 import { KUAIRAND_DATASET } from '../quality'
 import VkBenchmark from '../components/VkBenchmark.vue'
 import KuairandBenchmark from '../components/KuairandBenchmark.vue'
 import ExperimentRecords from './ExperimentRecords.vue'
+import ResearchTabs from '../components/research/ResearchTabs.vue'
+import WeeklyStudy from '../components/research/WeeklyStudy.vue'
+
+const vkMode=ref('official')
+watch(()=>state.dataset,()=>{vkMode.value='official'})
 </script>
 
 <template>
-  <VkBenchmark v-if="state.dataset==='vk_lsvd'"/>
+  <template v-if="state.dataset==='vk_lsvd'">
+    <ResearchTabs v-model="vkMode" label="VK 研究分区" :items="[['official','官方划分基线'],['weekly','同用户跨周复核']]"/>
+    <VkBenchmark v-show="vkMode==='official'"/>
+    <WeeklyStudy v-if="vkMode==='weekly'"/>
+  </template>
   <KuairandBenchmark v-else-if="state.dataset===KUAIRAND_DATASET"/>
   <ExperimentRecords v-else/>
 </template>

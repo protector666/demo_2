@@ -1,0 +1,53 @@
+{
+  "schema": "shortvideo-hit-audit-v1",
+  "source_sha256": "73b652e684dc05972673f2cc15bb84b2d25669c451466907c6deb5bfa52b1528",
+  "windows": [
+    {
+      "date": "2022-09-19",
+      "users": 723,
+      "counts": {
+        "neither": 681,
+        "baseline_only": 0,
+        "trial_only": 10,
+        "both": 32,
+        "tied_with_hit": 2,
+        "changed": 40
+      },
+      "without_day": 0.0014548297655513596
+    },
+    {
+      "date": "2022-09-20",
+      "users": 749,
+      "counts": {
+        "neither": 719,
+        "baseline_only": 3,
+        "trial_only": 17,
+        "both": 10,
+        "tied_with_hit": 0,
+        "changed": 30
+      },
+      "without_day": 0.0013113002921915085
+    },
+    {
+      "date": "2022-09-21",
+      "users": 782,
+      "counts": {
+        "neither": 737,
+        "baseline_only": 2,
+        "trial_only": 32,
+        "both": 11,
+        "tied_with_hit": 0,
+        "changed": 45
+      },
+      "without_day": 0.00044557690068738323
+    }
+  ],
+  "counts": {
+    "neither": 2137,
+    "baseline_only": 5,
+    "trial_only": 59,
+    "both": 53,
+    "tied_with_hit": 2,
+    "changed": 115
+  }
+}

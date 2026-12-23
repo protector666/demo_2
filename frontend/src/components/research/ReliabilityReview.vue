@@ -1,8 +1,9 @@
 <script setup>
-import { computed, onScopeDispose, ref } from 'vue'
+import { computed, ref } from 'vue'
 import { ArrowLeft, Download, ArrowUpRight } from 'lucide-vue-next'
 import { selectedDataset, state, useQuery } from '../../store'
-import { number, queryString, responseError } from '../../api'
+import { number } from '../../api'
+import { useStudyDownload } from '../../composables/useStudyDownload'
 import { points } from '../../diagnostics'
 import { rankingPercent } from '../../experiments'
 import { accuracyNames } from '../../strategy'
@@ -27,28 +28,8 @@ const summary=computed(()=>pair.value.metrics[metric.value])
 const lines=computed(()=>comparisonLines(pair.value,metric.value))
 const primary=computed(()=>mode.value==='holdout' && index.value===0 && metric.value==='ndcg')
 const ids=seed=>pairedIds(report.value.development.settings,seed,props.groups)
-const exporting=ref(false), downloadError=ref('')
-const controller=new AbortController()
-onScopeDispose(()=>controller.abort())
-async function download() {
-  exporting.value=true
-  downloadError.value=''
-  const study=crossWindow.value?'windows':'reliability'
-  const path='/api'+endpoint()+'?'+queryString({...params(),download:1})
-  try {
-    const response=await fetch(path,{signal:controller.signal})
-    if(!response.ok) throw await responseError(response)
-    // Keep JSON numeric types and precision intact for the Python replay.
-    const url=URL.createObjectURL(await response.blob())
-    const link=document.createElement('a')
-    link.href=url
-    link.download='PulseLens-'+study+'.json'
-    link.click()
-    setTimeout(()=>URL.revokeObjectURL(url),1000)
-  } catch (err) {
-    downloadError.value='下载失败。'+err.message
-  } finally { exporting.value=false }
-}
+const {exporting,downloadError,download}=useStudyDownload(endpoint,params,
+  ()=>crossWindow.value?'windows':'reliability')
 const displayPoints=n=>Math.abs(n)<1e-14?'0.000':points(n)
 function formatCI(row) {
   return row.interval?'['+row.interval.map(displayPoints).join(', ')+']':'未估计'

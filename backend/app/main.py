@@ -21,6 +21,7 @@ from .exploration_routes import ExplorationReader, router as exploration_router
 from .ranking_diagnostics import SnapshotReader
 from .reliability_routes import router as reliability_router
 from .window_routes import router as window_router
+from .weekly_routes import router as weekly_router
 from .report_routes import register_routes as register_report_routes
 from .report_writer import safe_cell
 from .workbench import VERSION, identify
@@ -104,6 +105,7 @@ def create_app(database_url=None):
     application.include_router(experiment_routes.router)
     application.include_router(reliability_router)
     application.include_router(window_router)
+    application.include_router(weekly_router)
     application.include_router(exploration_router)
     application.include_router(change_router)
     register_report_routes(application)

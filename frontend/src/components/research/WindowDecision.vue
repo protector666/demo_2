@@ -5,6 +5,7 @@ import { number } from '../../api'
 import { points } from '../../diagnostics'
 import { rankingPercent } from '../../experiments'
 import { defaults, decisionFor, phases, windowPlot } from '../../windowDecision'
+import SparseAudit from './SparseAudit.vue'
 import './windowDecision.css'
 
 const props=defineProps({report:{type:Object,required:true}})
@@ -151,6 +152,7 @@ function toggle(){
         <p>候选 {{day.candidate_sha256}}</p><p>目标与时间 {{day.targets_sha256}}</p>
       </details>
     </section>
+    <SparseAudit :day="day"/>
     <div class="review-method">
       <div>
         <h3>为何设定这些门槛？</h3>
