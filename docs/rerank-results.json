@@ -1,0 +1,2405 @@
+{
+  "plan": {
+    "dataset_id": "vk_lsvd",
+    "source_sha256": "7f9f5ebbae6362e72a59f6690fa12b0cb2471e7c54f78fa2b46dcb78820fbbb5",
+    "source_manifest_sha256": "f5c3f278990745c684c6c733e65fdfb8bef431ccbd62d6335972158aa06a4b71",
+    "excluded_version": "v2-eb544ef0f5c5a29653f014b4",
+    "excluded_sha256": "8146e877dacfd350186e6067d2ed01106bc3bf7dafa21a52ff1bddb6f679ce7e",
+    "history": [
+      0,
+      12
+    ],
+    "top_k": 10,
+    "relevance": "timespent > 3 or like. Initial warm users >=2 relevant distinct items. Score any unseen distinct relevant targets including outside catalog.",
+    "interval": {
+      "samples": 5000,
+      "seed": 2578,
+      "minimum_users": 30,
+      "level": 0.95,
+      "unit": "paired percentile bootstrap by user, suppress constant differences"
+    },
+    "schema": "vk-rerank-v1",
+    "previous_sha256": "c4127efc07e48b8169e59c882b58a96a32fd3abd7c2e0a3242795eb28ae7906c",
+    "sample": {
+      "users": 2400,
+      "seed": 25078,
+      "order": "week 00-12 ascending SHA256(seed:user_id), exclude workspace and complete cohorts 18 through 24"
+    },
+    "windows": [
+      [
+        15,
+        16
+      ],
+      [
+        19,
+        20
+      ],
+      [
+        23,
+        24
+      ]
+    ],
+    "policies": [
+      "balanced",
+      "early",
+      "more",
+      "lift",
+      "joint"
+    ],
+    "ranking": "Stage 24 compressed exact index. Identical historical catalog, author mapping, heat and exclusion. Same schedule name = same 200 ordered inputs before promotion.",
+    "depth": 200,
+    "allocation": "Order users by SHA256(21063:user_id); greedily take nine eligible items then scan from SHA256(21064:user_id) modulo depth for slot ten. At most one item per author per list, per-video cap floor(0.45*N). Never relax.",
+    "cap": 0.45,
+    "limits": {
+      "max_top_share": 0.6,
+      "min_coverage": 0.005,
+      "min_diversity": 0.5,
+      "min_author_ratio": 0.95,
+      "budget_ms": 6000
+    },
+    "diversity": "1 minus mean intersection size over all unordered distinct user pairs divided by 10. Author ratio is mean distinct authors per list divided by 10. Coverage over current catalog. Concentration top ten items' share of all positions.",
+    "timing": {
+      "threads": 1,
+      "repeats": 3,
+      "unit": "perf_counter_ns, one warmup then three rotated passes per cutoff. Charge shared preparation, compact index and relevant retrieval path in full, plus actual rerank and allocation. Exclude IO, static metadata, hashes, scoring and audit. Median of three sums over windows."
+    },
+    "contrasts": [
+      [
+        "balanced",
+        "early"
+      ],
+      [
+        "balanced",
+        "lift"
+      ],
+      [
+        "early",
+        "joint"
+      ],
+      [
+        "early",
+        "more"
+      ],
+      [
+        "balanced",
+        "more"
+      ],
+      [
+        "balanced",
+        "joint"
+      ]
+    ],
+    "primary": "early minus balanced, pooled NDCG@10 paired lower 95% bound above minimum_gain. Both pass all exposure and budget gates. Report stability separately. Other contrasts exploratory, no deployment.",
+    "minimum_gain": 0.001,
+    "personal": "Use up to 8 latest distinct positives (week desc, string ID asc). Author: all catalog items of those authors ordered by heat. Pairs: per user in last two weeks use latest 8 distinct positives. Sum undirected co-user counts against anchors, ties by heat then string ID. Alternate slots by schedule, skip repeats and seen, fall back to heat.",
+    "anchors": 8,
+    "schedules": {
+      "balanced": "HAHPH",
+      "early": "PAHHH",
+      "more": "PAHPH"
+    },
+    "audit": "For every pair track new (wide minus cohort historical catalog) and local delivered targets retained, gained, displaced by user and window. Trace 11-50 opportunities. For NDCG losses distinguish fewer hits, worse order with same hit count and more hits. Aggregate by user across scored windows.",
+    "parents": {
+      "lift": "balanced",
+      "joint": "early"
+    },
+    "promotion": "Move at most one item from positions 11 to 50 outside cohort history catalog to position 3. Prefer an author in personal anchors, break ties by original rank. Keep others in order, then apply unchanged allocation.",
+    "stability": "Each window paired NDCG lower 95% bound must exceed -minimum_gain. No interval means not established. Marginal intervals only."
+  },
+  "plan_sha256": "baecf2b116ce1f27d3941e9ae47e3f114cb3317a88b0bd024485953dfd23f5c1",
+  "sample": {
+    "pool": 81116,
+    "exclusions": [
+      1000,
+      8000,
+      4800,
+      2600,
+      2400,
+      2400,
+      2400,
+      2400
+    ],
+    "overlap": 0,
+    "selected": 2400,
+    "users_sha256": "744a769fae2cefbb2c5f900164ffa1bd85ccf8ef112fa1a9847ce7885b33f561",
+    "warm": 1963,
+    "warm_sha256": "2d9d27f1195aa3fae912bd11aae645e911eebf156c4665656697379b16ca2b09",
+    "rows": 55811
+  },
+  "windows": [
+    {
+      "weeks": [
+        15,
+        16
+      ],
+      "runs": [
+        {
+          "order": [
+            "balanced",
+            "early",
+            "more",
+            "lift",
+            "joint"
+          ],
+          "ns": {
+            "prepare": 45589200,
+            "catalog": 47208100,
+            "positives": 38576600,
+            "heat": 115762800,
+            "anchors": 58733700,
+            "authors": 32112000,
+            "pairs": 210581100,
+            "retrieve_balanced": 583378200,
+            "retrieve_early": 587349700,
+            "retrieve_more": 610185000,
+            "allocate_balanced": 33700400,
+            "allocate_early": 36610200,
+            "allocate_more": 34460000,
+            "rerank_lift": 15232700,
+            "allocate_lift": 33752300,
+            "rerank_joint": 14026700,
+            "allocate_joint": 31452400
+          },
+          "fills": {
+            "balanced": {
+              "H": 255565,
+              "A": 64583,
+              "P": 72452
+            },
+            "early": {
+              "H": 255532,
+              "A": 64575,
+              "P": 72493
+            },
+            "more": {
+              "H": 187119,
+              "A": 64567,
+              "P": 140914
+            }
+          },
+          "hashes": {
+            "balanced": "dcbf77e8b5ec30df57a1285d4d7118a6358e0a249088771141dde513724b381f",
+            "early": "b271fa372774e63a06cb20d71997c70a9f564d2ba12ccedaaed012cecb889a24",
+            "more": "20d11721dc84b4f6799848172e91aa1a046c346b3cc564c1b0a8175430ac8f4b",
+            "lift": "fb2b9223bc6172ceeea7cc342b8f4206910a9b9280066578a951343c65122b2e",
+            "joint": "02d074afb2d7731b59d904cb7a7d95ca0d78b79c68f0e645bbdad504fab995f7"
+          }
+        },
+        {
+          "order": [
+            "early",
+            "more",
+            "lift",
+            "joint",
+            "balanced"
+          ],
+          "ns": {
+            "prepare": 37747000,
+            "catalog": 42611200,
+            "positives": 35322500,
+            "heat": 111835400,
+            "anchors": 56047200,
+            "authors": 42493100,
+            "pairs": 200270500,
+            "retrieve_early": 575567300,
+            "retrieve_more": 586208200,
+            "retrieve_balanced": 564792300,
+            "allocate_early": 29573900,
+            "allocate_more": 34597100,
+            "rerank_lift": 12186100,
+            "allocate_lift": 30657100,
+            "rerank_joint": 11709600,
+            "allocate_joint": 31102100,
+            "allocate_balanced": 30753500
+          },
+          "fills": {
+            "early": {
+              "H": 255532,
+              "A": 64575,
+              "P": 72493
+            },
+            "more": {
+              "H": 187119,
+              "A": 64567,
+              "P": 140914
+            },
+            "balanced": {
+              "H": 255565,
+              "A": 64583,
+              "P": 72452
+            }
+          },
+          "hashes": {
+            "early": "b271fa372774e63a06cb20d71997c70a9f564d2ba12ccedaaed012cecb889a24",
+            "more": "20d11721dc84b4f6799848172e91aa1a046c346b3cc564c1b0a8175430ac8f4b",
+            "lift": "fb2b9223bc6172ceeea7cc342b8f4206910a9b9280066578a951343c65122b2e",
+            "joint": "02d074afb2d7731b59d904cb7a7d95ca0d78b79c68f0e645bbdad504fab995f7",
+            "balanced": "dcbf77e8b5ec30df57a1285d4d7118a6358e0a249088771141dde513724b381f"
+          }
+        },
+        {
+          "order": [
+            "more",
+            "lift",
+            "joint",
+            "balanced",
+            "early"
+          ],
+          "ns": {
+            "prepare": 36837400,
+            "catalog": 41808900,
+            "positives": 33979100,
+            "heat": 120363700,
+            "anchors": 51571100,
+            "authors": 25580900,
+            "pairs": 194357800,
+            "retrieve_more": 560978000,
+            "retrieve_balanced": 588077500,
+            "retrieve_early": 578037000,
+            "allocate_more": 28614500,
+            "rerank_lift": 11366600,
+            "allocate_lift": 27721300,
+            "rerank_joint": 30800400,
+            "allocate_joint": 26002400,
+            "allocate_balanced": 31081400,
+            "allocate_early": 36214300
+          },
+          "fills": {
+            "more": {
+              "H": 187119,
+              "A": 64567,
+              "P": 140914
+            },
+            "balanced": {
+              "H": 255565,
+              "A": 64583,
+              "P": 72452
+            },
+            "early": {
+              "H": 255532,
+              "A": 64575,
+              "P": 72493
+            }
+          },
+          "hashes": {
+            "more": "20d11721dc84b4f6799848172e91aa1a046c346b3cc564c1b0a8175430ac8f4b",
+            "lift": "fb2b9223bc6172ceeea7cc342b8f4206910a9b9280066578a951343c65122b2e",
+            "joint": "02d074afb2d7731b59d904cb7a7d95ca0d78b79c68f0e645bbdad504fab995f7",
+            "balanced": "dcbf77e8b5ec30df57a1285d4d7118a6358e0a249088771141dde513724b381f",
+            "early": "b271fa372774e63a06cb20d71997c70a9f564d2ba12ccedaaed012cecb889a24"
+          }
+        },
+        {
+          "order": [
+            "lift",
+            "joint",
+            "balanced",
+            "early",
+            "more"
+          ],
+          "ns": {
+            "prepare": 39059100,
+            "catalog": 51740800,
+            "positives": 35616000,
+            "heat": 107883200,
+            "anchors": 57754900,
+            "authors": 51690200,
+            "pairs": 213330900,
+            "retrieve_balanced": 574685600,
+            "retrieve_early": 572474300,
+            "retrieve_more": 577714900,
+            "rerank_lift": 12277700,
+            "allocate_lift": 31169400,
+            "rerank_joint": 13605000,
+            "allocate_joint": 32185400,
+            "allocate_balanced": 29223800,
+            "allocate_early": 27515100,
+            "allocate_more": 26637800
+          },
+          "fills": {
+            "balanced": {
+              "H": 255565,
+              "A": 64583,
+              "P": 72452
+            },
+            "early": {
+              "H": 255532,
+              "A": 64575,
+              "P": 72493
+            },
+            "more": {
+              "H": 187119,
+              "A": 64567,
+              "P": 140914
+            }
+          },
+          "hashes": {
+            "lift": "fb2b9223bc6172ceeea7cc342b8f4206910a9b9280066578a951343c65122b2e",
+            "joint": "02d074afb2d7731b59d904cb7a7d95ca0d78b79c68f0e645bbdad504fab995f7",
+            "balanced": "dcbf77e8b5ec30df57a1285d4d7118a6358e0a249088771141dde513724b381f",
+            "early": "b271fa372774e63a06cb20d71997c70a9f564d2ba12ccedaaed012cecb889a24",
+            "more": "20d11721dc84b4f6799848172e91aa1a046c346b3cc564c1b0a8175430ac8f4b"
+          }
+        }
+      ],
+      "flow": {
+        "rows": 10025,
+        "positive": 7165,
+        "cold_user": 185,
+        "seen": 0,
+        "duplicate": 0,
+        "targets": 6980
+      },
+      "targets_sha256": "a4a3a07a70dbe4a24baf32a8863dea2797a35bfeb6860cb64901ce8912992a12",
+      "losses": {
+        "pairs": [
+          {
+            "local": {
+              "kept": 176,
+              "gained": 8,
+              "lost": 10
+            },
+            "new": {
+              "kept": 1,
+              "gained": 0,
+              "lost": 0
+            }
+          },
+          {
+            "local": {
+              "kept": 179,
+              "gained": 1,
+              "lost": 7
+            },
+            "new": {
+              "kept": 1,
+              "gained": 0,
+              "lost": 0
+            }
+          },
+          {
+            "local": {
+              "kept": 177,
+              "gained": 0,
+              "lost": 7
+            },
+            "new": {
+              "kept": 1,
+              "gained": 0,
+              "lost": 0
+            }
+          },
+          {
+            "local": {
+              "kept": 171,
+              "gained": 22,
+              "lost": 13
+            },
+            "new": {
+              "kept": 1,
+              "gained": 1,
+              "lost": 0
+            }
+          },
+          {
+            "local": {
+              "kept": 173,
+              "gained": 20,
+              "lost": 13
+            },
+            "new": {
+              "kept": 1,
+              "gained": 1,
+              "lost": 0
+            }
+          },
+          {
+            "local": {
+              "kept": 172,
+              "gained": 5,
+              "lost": 14
+            },
+            "new": {
+              "kept": 1,
+              "gained": 0,
+              "lost": 0
+            }
+          }
+        ],
+        "moves": {
+          "lift": {
+            "moved": 1625,
+            "available": 3,
+            "selected": 0,
+            "delivered": 0,
+            "already": 0
+          },
+          "joint": {
+            "moved": 1627,
+            "available": 4,
+            "selected": 1,
+            "delivered": 1,
+            "already": 1
+          }
+        }
+      },
+      "local": 19358,
+      "wide": 79138,
+      "wide_sha256": "4eff612ab66ba79ddc493eb84a6bdafaba233bbc8fc787eb22ea837f6e74e126",
+      "local_sha256": "a62dbb56c50673b52773a028b4e72d6a66d35e2a48f235098fb1b9bb7e462918",
+      "authors_sha256": "a6c0ddb7352e6bf237a43742aef863fabd55d58cb1cb722d1cf015a2a9efc00d",
+      "exposure": {
+        "deterministic": {
+          "balanced": {
+            "top_share": 0.44982170147733064,
+            "distinct": 1702,
+            "coverage": 0.021506735070383382,
+            "author_ratio": 1.0,
+            "diversity": 0.7319395046899755
+          },
+          "early": {
+            "top_share": 0.44982170147733064,
+            "distinct": 1698,
+            "coverage": 0.02145619045212161,
+            "author_ratio": 1.0,
+            "diversity": 0.7328270766572
+          },
+          "more": {
+            "top_share": 0.4370351502801834,
+            "distinct": 1798,
+            "coverage": 0.022719805908665874,
+            "author_ratio": 1.0,
+            "diversity": 0.768927087925812
+          },
+          "lift": {
+            "top_share": 0.44982170147733064,
+            "distinct": 2049,
+            "coverage": 0.02589148070459198,
+            "author_ratio": 1.0,
+            "diversity": 0.745348945294264
+          },
+          "joint": {
+            "top_share": 0.44982170147733064,
+            "distinct": 2052,
+            "coverage": 0.025929389168288308,
+            "author_ratio": 1.0,
+            "diversity": 0.7473484748167293
+          }
+        }
+      },
+      "counts": {
+        "balanced": {
+          "reachable": 4159,
+          "retrieved": 1128,
+          "hits": 187,
+          "new_retrieved": 23,
+          "new_hits": 1
+        },
+        "early": {
+          "reachable": 4159,
+          "retrieved": 1126,
+          "hits": 185,
+          "new_retrieved": 23,
+          "new_hits": 1
+        },
+        "more": {
+          "reachable": 4159,
+          "retrieved": 1170,
+          "hits": 195,
+          "new_retrieved": 26,
+          "new_hits": 2
+        },
+        "lift": {
+          "reachable": 4159,
+          "retrieved": 1128,
+          "hits": 181,
+          "new_retrieved": 23,
+          "new_hits": 1
+        },
+        "joint": {
+          "reachable": 4159,
+          "retrieved": 1126,
+          "hits": 178,
+          "new_retrieved": 23,
+          "new_hits": 1
+        }
+      },
+      "users": 1387,
+      "users_sha256": "80664e0dccc10a082560062bc4f961007ddd27362f973e8fdf2f71eba2c785ed",
+      "arms": {
+        "balanced": {
+          "reach": 0.5895570225684469,
+          "recall200": 0.203270493158179,
+          "recall": 0.03874158944184219,
+          "ndcg": 0.027098907641827926
+        },
+        "early": {
+          "reach": 0.5895570225684469,
+          "recall200": 0.2030902480247976,
+          "recall": 0.03883944038746679,
+          "ndcg": 0.03116167846033692
+        },
+        "more": {
+          "reach": 0.5895570225684469,
+          "recall200": 0.20872171426972908,
+          "recall": 0.04214582278180882,
+          "ndcg": 0.032484706598830085
+        },
+        "lift": {
+          "reach": 0.5895570225684469,
+          "recall200": 0.203270493158179,
+          "recall": 0.03895016239797251,
+          "ndcg": 0.02528731378513416
+        },
+        "joint": {
+          "reach": 0.5895570225684469,
+          "recall200": 0.2030902480247976,
+          "recall": 0.037880835449401004,
+          "ndcg": 0.029360367090903363
+        }
+      },
+      "comparisons": [
+        {
+          "left": "balanced",
+          "right": "early",
+          "recall200": {
+            "delta": -0.0001802451333813987,
+            "interval": [
+              -0.0010814708002883922,
+              0.0008411439557798607
+            ],
+            "gained": 1,
+            "tied": 1383,
+            "lost": 3
+          },
+          "ndcg": {
+            "delta": 0.004062770818508997,
+            "interval": [
+              0.00218370555998536,
+              0.006263894824714248
+            ],
+            "gained": 62,
+            "tied": 1300,
+            "lost": 25
+          },
+          "regressions": {
+            "fewer": 8,
+            "same": 17,
+            "more": 0
+          }
+        },
+        {
+          "left": "balanced",
+          "right": "lift",
+          "recall200": {
+            "delta": 0.0,
+            "interval": null,
+            "gained": 0,
+            "tied": 1387,
+            "lost": 0
+          },
+          "ndcg": {
+            "delta": -0.0018115938566937637,
+            "interval": [
+              -0.002486029693548992,
+              -0.0010634068223165391
+            ],
+            "gained": 1,
+            "tied": 1287,
+            "lost": 99
+          },
+          "regressions": {
+            "fewer": 7,
+            "same": 92,
+            "more": 0
+          }
+        },
+        {
+          "left": "early",
+          "right": "joint",
+          "recall200": {
+            "delta": 0.0,
+            "interval": null,
+            "gained": 0,
+            "tied": 1387,
+            "lost": 0
+          },
+          "ndcg": {
+            "delta": -0.0018013113694335596,
+            "interval": [
+              -0.002408500235317001,
+              -0.001266278914668062
+            ],
+            "gained": 1,
+            "tied": 1301,
+            "lost": 85
+          },
+          "regressions": {
+            "fewer": 7,
+            "same": 78,
+            "more": 0
+          }
+        },
+        {
+          "left": "early",
+          "right": "more",
+          "recall200": {
+            "delta": 0.005631466244931488,
+            "interval": [
+              0.0010654129104896593,
+              0.010346357019542153
+            ],
+            "gained": 80,
+            "tied": 1261,
+            "lost": 46
+          },
+          "ndcg": {
+            "delta": 0.0013230281384931646,
+            "interval": [
+              -3.72295637521476e-05,
+              0.002815105813283511
+            ],
+            "gained": 39,
+            "tied": 1307,
+            "lost": 41
+          },
+          "regressions": {
+            "fewer": 12,
+            "same": 29,
+            "more": 0
+          }
+        },
+        {
+          "left": "balanced",
+          "right": "more",
+          "recall200": {
+            "delta": 0.0054512211115500895,
+            "interval": [
+              0.0009702356683874981,
+              0.010119969542281856
+            ],
+            "gained": 77,
+            "tied": 1265,
+            "lost": 45
+          },
+          "ndcg": {
+            "delta": 0.005385798957002161,
+            "interval": [
+              0.003092027749642766,
+              0.007905838838926612
+            ],
+            "gained": 60,
+            "tied": 1295,
+            "lost": 32
+          },
+          "regressions": {
+            "fewer": 12,
+            "same": 20,
+            "more": 0
+          }
+        },
+        {
+          "left": "balanced",
+          "right": "joint",
+          "recall200": {
+            "delta": -0.0001802451333813987,
+            "interval": [
+              -0.0010814708002883922,
+              0.0008411439557798607
+            ],
+            "gained": 1,
+            "tied": 1383,
+            "lost": 3
+          },
+          "ndcg": {
+            "delta": 0.0022614594490754374,
+            "interval": [
+              0.0003527058806186581,
+              0.004511458225161104
+            ],
+            "gained": 44,
+            "tied": 1270,
+            "lost": 73
+          },
+          "regressions": {
+            "fewer": 12,
+            "same": 61,
+            "more": 0
+          }
+        }
+      ]
+    },
+    {
+      "weeks": [
+        19,
+        20
+      ],
+      "runs": [
+        {
+          "order": [
+            "balanced",
+            "early",
+            "more",
+            "lift",
+            "joint"
+          ],
+          "ns": {
+            "prepare": 44530500,
+            "catalog": 50477500,
+            "positives": 31168900,
+            "heat": 97701000,
+            "anchors": 74565700,
+            "authors": 65679400,
+            "pairs": 209290500,
+            "retrieve_balanced": 537017300,
+            "retrieve_early": 546196800,
+            "retrieve_more": 571859900,
+            "allocate_balanced": 26184400,
+            "allocate_early": 26974500,
+            "allocate_more": 26313100,
+            "rerank_lift": 10281500,
+            "allocate_lift": 25908300,
+            "rerank_joint": 12427700,
+            "allocate_joint": 29064400
+          },
+          "fills": {
+            "balanced": {
+              "H": 250348,
+              "A": 69829,
+              "P": 72423
+            },
+            "early": {
+              "H": 250325,
+              "A": 69821,
+              "P": 72454
+            },
+            "more": {
+              "H": 181831,
+              "A": 69816,
+              "P": 140953
+            }
+          },
+          "hashes": {
+            "balanced": "143b2a0c2d02b9632e2c2c8702e8ec7d5d1204ae564f5923f3084763d7adb3bc",
+            "early": "84c2562de6f4f193576259ba5adb5dbf27704c1b4d794279908c17928d409a8e",
+            "more": "1882ba725b923355432579e67eb263c914d4a61fd25b78482e7e31dee71874e5",
+            "lift": "21ab658ca2249916d540c1714647cb059023bd436208e055a47f01d5c4ba2534",
+            "joint": "15ed6bd2c61650b7e12b8e680860950d211671ebfef007da05d499d16a96b803"
+          }
+        },
+        {
+          "order": [
+            "early",
+            "more",
+            "lift",
+            "joint",
+            "balanced"
+          ],
+          "ns": {
+            "prepare": 44937000,
+            "catalog": 52310800,
+            "positives": 31735400,
+            "heat": 115971400,
+            "anchors": 66762600,
+            "authors": 53646400,
+            "pairs": 186445400,
+            "retrieve_early": 539979300,
+            "retrieve_more": 545337500,
+            "retrieve_balanced": 552213500,
+            "allocate_early": 25583200,
+            "allocate_more": 25370800,
+            "rerank_lift": 12484900,
+            "allocate_lift": 24943200,
+            "rerank_joint": 10604300,
+            "allocate_joint": 25362700,
+            "allocate_balanced": 23909500
+          },
+          "fills": {
+            "early": {
+              "H": 250325,
+              "A": 69821,
+              "P": 72454
+            },
+            "more": {
+              "H": 181831,
+              "A": 69816,
+              "P": 140953
+            },
+            "balanced": {
+              "H": 250348,
+              "A": 69829,
+              "P": 72423
+            }
+          },
+          "hashes": {
+            "early": "84c2562de6f4f193576259ba5adb5dbf27704c1b4d794279908c17928d409a8e",
+            "more": "1882ba725b923355432579e67eb263c914d4a61fd25b78482e7e31dee71874e5",
+            "lift": "21ab658ca2249916d540c1714647cb059023bd436208e055a47f01d5c4ba2534",
+            "joint": "15ed6bd2c61650b7e12b8e680860950d211671ebfef007da05d499d16a96b803",
+            "balanced": "143b2a0c2d02b9632e2c2c8702e8ec7d5d1204ae564f5923f3084763d7adb3bc"
+          }
+        },
+        {
+          "order": [
+            "more",
+            "lift",
+            "joint",
+            "balanced",
+            "early"
+          ],
+          "ns": {
+            "prepare": 46908300,
+            "catalog": 54232300,
+            "positives": 30969200,
+            "heat": 118217900,
+            "anchors": 65263500,
+            "authors": 32548300,
+            "pairs": 192161300,
+            "retrieve_more": 560965300,
+            "retrieve_balanced": 531455500,
+            "retrieve_early": 538034200,
+            "allocate_more": 25091000,
+            "rerank_lift": 11972300,
+            "allocate_lift": 25221100,
+            "rerank_joint": 9960100,
+            "allocate_joint": 25616100,
+            "allocate_balanced": 25440000,
+            "allocate_early": 47944700
+          },
+          "fills": {
+            "more": {
+              "H": 181831,
+              "A": 69816,
+              "P": 140953
+            },
+            "balanced": {
+              "H": 250348,
+              "A": 69829,
+              "P": 72423
+            },
+            "early": {
+              "H": 250325,
+              "A": 69821,
+              "P": 72454
+            }
+          },
+          "hashes": {
+            "more": "1882ba725b923355432579e67eb263c914d4a61fd25b78482e7e31dee71874e5",
+            "lift": "21ab658ca2249916d540c1714647cb059023bd436208e055a47f01d5c4ba2534",
+            "joint": "15ed6bd2c61650b7e12b8e680860950d211671ebfef007da05d499d16a96b803",
+            "balanced": "143b2a0c2d02b9632e2c2c8702e8ec7d5d1204ae564f5923f3084763d7adb3bc",
+            "early": "84c2562de6f4f193576259ba5adb5dbf27704c1b4d794279908c17928d409a8e"
+          }
+        },
+        {
+          "order": [
+            "lift",
+            "joint",
+            "balanced",
+            "early",
+            "more"
+          ],
+          "ns": {
+            "prepare": 44966800,
+            "catalog": 53828600,
+            "positives": 33264900,
+            "heat": 95117300,
+            "anchors": 66960600,
+            "authors": 55756700,
+            "pairs": 196595500,
+            "retrieve_balanced": 556191000,
+            "retrieve_early": 519771600,
+            "retrieve_more": 516866500,
+            "rerank_lift": 11923100,
+            "allocate_lift": 27865300,
+            "rerank_joint": 16073900,
+            "allocate_joint": 33947300,
+            "allocate_balanced": 31182300,
+            "allocate_early": 28017300,
+            "allocate_more": 28164800
+          },
+          "fills": {
+            "balanced": {
+              "H": 250348,
+              "A": 69829,
+              "P": 72423
+            },
+            "early": {
+              "H": 250325,
+              "A": 69821,
+              "P": 72454
+            },
+            "more": {
+              "H": 181831,
+              "A": 69816,
+              "P": 140953
+            }
+          },
+          "hashes": {
+            "lift": "21ab658ca2249916d540c1714647cb059023bd436208e055a47f01d5c4ba2534",
+            "joint": "15ed6bd2c61650b7e12b8e680860950d211671ebfef007da05d499d16a96b803",
+            "balanced": "143b2a0c2d02b9632e2c2c8702e8ec7d5d1204ae564f5923f3084763d7adb3bc",
+            "early": "84c2562de6f4f193576259ba5adb5dbf27704c1b4d794279908c17928d409a8e",
+            "more": "1882ba725b923355432579e67eb263c914d4a61fd25b78482e7e31dee71874e5"
+          }
+        }
+      ],
+      "flow": {
+        "rows": 9182,
+        "positive": 6407,
+        "cold_user": 205,
+        "seen": 0,
+        "duplicate": 0,
+        "targets": 6202
+      },
+      "targets_sha256": "100b984f537e5fe69e79be46b6f7d98745860ed5518f826ad810a2129905bc9a",
+      "losses": {
+        "pairs": [
+          {
+            "local": {
+              "kept": 86,
+              "gained": 8,
+              "lost": 5
+            },
+            "new": {
+              "kept": 2,
+              "gained": 1,
+              "lost": 0
+            }
+          },
+          {
+            "local": {
+              "kept": 90,
+              "gained": 0,
+              "lost": 1
+            },
+            "new": {
+              "kept": 2,
+              "gained": 6,
+              "lost": 0
+            }
+          },
+          {
+            "local": {
+              "kept": 92,
+              "gained": 0,
+              "lost": 2
+            },
+            "new": {
+              "kept": 3,
+              "gained": 6,
+              "lost": 0
+            }
+          },
+          {
+            "local": {
+              "kept": 92,
+              "gained": 13,
+              "lost": 2
+            },
+            "new": {
+              "kept": 2,
+              "gained": 1,
+              "lost": 1
+            }
+          },
+          {
+            "local": {
+              "kept": 86,
+              "gained": 19,
+              "lost": 5
+            },
+            "new": {
+              "kept": 2,
+              "gained": 1,
+              "lost": 0
+            }
+          },
+          {
+            "local": {
+              "kept": 85,
+              "gained": 7,
+              "lost": 6
+            },
+            "new": {
+              "kept": 2,
+              "gained": 7,
+              "lost": 0
+            }
+          }
+        ],
+        "moves": {
+          "lift": {
+            "moved": 1597,
+            "available": 9,
+            "selected": 6,
+            "delivered": 6,
+            "already": 0
+          },
+          "joint": {
+            "moved": 1597,
+            "available": 9,
+            "selected": 6,
+            "delivered": 6,
+            "already": 0
+          }
+        }
+      },
+      "local": 23302,
+      "wide": 96098,
+      "wide_sha256": "7798c72a1846dbab464c96517584c44ecab20fda615abd389f7ef6b291269455",
+      "local_sha256": "62c0aaf540d53e5a86cdd8e40f08da13f57c558aad3c22aaff758ba9c74fe28b",
+      "authors_sha256": "5825286de21765ff40d676f27889b96d39b09589f6d025405f9e253cd9947dc1",
+      "exposure": {
+        "deterministic": {
+          "balanced": {
+            "top_share": 0.44982170147733064,
+            "distinct": 1688,
+            "coverage": 0.017565401985473163,
+            "author_ratio": 1.0,
+            "diversity": 0.7419557948447917
+          },
+          "early": {
+            "top_share": 0.44982170147733064,
+            "distinct": 1708,
+            "coverage": 0.017773522862078294,
+            "author_ratio": 1.0,
+            "diversity": 0.7439580246798183
+          },
+          "more": {
+            "top_share": 0.4347427407030056,
+            "distinct": 1767,
+            "coverage": 0.018387479448063435,
+            "author_ratio": 1.0,
+            "diversity": 0.7757595537837351
+          },
+          "lift": {
+            "top_share": 0.44982170147733064,
+            "distinct": 1986,
+            "coverage": 0.020666403046889634,
+            "author_ratio": 1.0,
+            "diversity": 0.7522447646391993
+          },
+          "joint": {
+            "top_share": 0.44982170147733064,
+            "distinct": 1994,
+            "coverage": 0.020749651397531686,
+            "author_ratio": 1.0,
+            "diversity": 0.7556896883891233
+          }
+        }
+      },
+      "counts": {
+        "balanced": {
+          "reachable": 3928,
+          "retrieved": 725,
+          "hits": 93,
+          "new_retrieved": 21,
+          "new_hits": 2
+        },
+        "early": {
+          "reachable": 3928,
+          "retrieved": 724,
+          "hits": 97,
+          "new_retrieved": 21,
+          "new_hits": 3
+        },
+        "more": {
+          "reachable": 3928,
+          "retrieved": 799,
+          "hits": 108,
+          "new_retrieved": 22,
+          "new_hits": 3
+        },
+        "lift": {
+          "reachable": 3928,
+          "retrieved": 725,
+          "hits": 98,
+          "new_retrieved": 21,
+          "new_hits": 8
+        },
+        "joint": {
+          "reachable": 3928,
+          "retrieved": 724,
+          "hits": 101,
+          "new_retrieved": 21,
+          "new_hits": 9
+        }
+      },
+      "users": 1276,
+      "users_sha256": "3c07084b0ea4c7130421943944129a25abb83fa6975db1332896e7ace8517ac4",
+      "arms": {
+        "balanced": {
+          "reach": 0.6478864174330565,
+          "recall200": 0.1390433877360122,
+          "recall": 0.02139992745900393,
+          "ndcg": 0.014847325925075039
+        },
+        "early": {
+          "reach": 0.6478864174330565,
+          "recall200": 0.13825968867645105,
+          "recall": 0.0211968498852367,
+          "ndcg": 0.01723444586047437
+        },
+        "more": {
+          "reach": 0.6478864174330565,
+          "recall200": 0.15097629052623443,
+          "recall": 0.02378025785657571,
+          "ndcg": 0.01732254041824911
+        },
+        "lift": {
+          "reach": 0.6478864174330565,
+          "recall200": 0.1390433877360122,
+          "recall": 0.0223273046794846,
+          "ndcg": 0.015074470200413633
+        },
+        "joint": {
+          "reach": 0.6478864174330565,
+          "recall200": 0.13825968867645105,
+          "recall": 0.0220371494324328,
+          "ndcg": 0.017405221379118485
+        }
+      },
+      "comparisons": [
+        {
+          "left": "balanced",
+          "right": "early",
+          "recall200": {
+            "delta": -0.0007836990595611285,
+            "interval": [
+              -0.0023510971786833857,
+              0.0
+            ],
+            "gained": 0,
+            "tied": 1275,
+            "lost": 1
+          },
+          "ndcg": {
+            "delta": 0.00238711993539933,
+            "interval": [
+              0.0004892461345546906,
+              0.00443125188228787
+            ],
+            "gained": 34,
+            "tied": 1224,
+            "lost": 18
+          },
+          "regressions": {
+            "fewer": 4,
+            "same": 14,
+            "more": 0
+          }
+        },
+        {
+          "left": "balanced",
+          "right": "lift",
+          "recall200": {
+            "delta": 0.0,
+            "interval": null,
+            "gained": 0,
+            "tied": 1276,
+            "lost": 0
+          },
+          "ndcg": {
+            "delta": 0.00022714427533859362,
+            "interval": [
+              -0.0005534098036566017,
+              0.0011396520620464718
+            ],
+            "gained": 6,
+            "tied": 1234,
+            "lost": 36
+          },
+          "regressions": {
+            "fewer": 1,
+            "same": 35,
+            "more": 0
+          }
+        },
+        {
+          "left": "early",
+          "right": "joint",
+          "recall200": {
+            "delta": 0.0,
+            "interval": null,
+            "gained": 0,
+            "tied": 1276,
+            "lost": 0
+          },
+          "ndcg": {
+            "delta": 0.00017077551864411595,
+            "interval": [
+              -0.000604846413284233,
+              0.001063671293130437
+            ],
+            "gained": 6,
+            "tied": 1234,
+            "lost": 36
+          },
+          "regressions": {
+            "fewer": 2,
+            "same": 34,
+            "more": 0
+          }
+        },
+        {
+          "left": "early",
+          "right": "more",
+          "recall200": {
+            "delta": 0.012716601849783377,
+            "interval": [
+              0.007723310403208613,
+              0.018243144368430365
+            ],
+            "gained": 77,
+            "tied": 1188,
+            "lost": 11
+          },
+          "ndcg": {
+            "delta": 8.809455777474241e-05,
+            "interval": [
+              -0.0010537762906670644,
+              0.0012153240425065044
+            ],
+            "gained": 30,
+            "tied": 1206,
+            "lost": 40
+          },
+          "regressions": {
+            "fewer": 3,
+            "same": 37,
+            "more": 0
+          }
+        },
+        {
+          "left": "balanced",
+          "right": "more",
+          "recall200": {
+            "delta": 0.011932902790222247,
+            "interval": [
+              0.007249350310244092,
+              0.017108948138055857
+            ],
+            "gained": 76,
+            "tied": 1189,
+            "lost": 11
+          },
+          "ndcg": {
+            "delta": 0.0024752144931740726,
+            "interval": [
+              0.0002601709124277502,
+              0.004734592747875619
+            ],
+            "gained": 44,
+            "tied": 1192,
+            "lost": 40
+          },
+          "regressions": {
+            "fewer": 4,
+            "same": 36,
+            "more": 0
+          }
+        },
+        {
+          "left": "balanced",
+          "right": "joint",
+          "recall200": {
+            "delta": -0.0007836990595611285,
+            "interval": [
+              -0.0023510971786833857,
+              0.0
+            ],
+            "gained": 0,
+            "tied": 1275,
+            "lost": 1
+          },
+          "ndcg": {
+            "delta": 0.002557895454043446,
+            "interval": [
+              0.0004787026459354769,
+              0.004731732439767078
+            ],
+            "gained": 35,
+            "tied": 1203,
+            "lost": 38
+          },
+          "regressions": {
+            "fewer": 5,
+            "same": 33,
+            "more": 0
+          }
+        }
+      ]
+    },
+    {
+      "weeks": [
+        23,
+        24
+      ],
+      "runs": [
+        {
+          "order": [
+            "balanced",
+            "early",
+            "more",
+            "lift",
+            "joint"
+          ],
+          "ns": {
+            "prepare": 49363400,
+            "catalog": 63990600,
+            "positives": 35783900,
+            "heat": 150553500,
+            "anchors": 78485200,
+            "authors": 67218300,
+            "pairs": 195632800,
+            "retrieve_balanced": 519421300,
+            "retrieve_early": 473852500,
+            "retrieve_more": 461660600,
+            "allocate_balanced": 30867200,
+            "allocate_early": 31464000,
+            "allocate_more": 30111600,
+            "rerank_lift": 13664700,
+            "allocate_lift": 30400500,
+            "rerank_joint": 13718000,
+            "allocate_joint": 29105200
+          },
+          "fills": {
+            "balanced": {
+              "H": 249001,
+              "A": 71903,
+              "P": 71696
+            },
+            "early": {
+              "H": 248978,
+              "A": 71898,
+              "P": 71724
+            },
+            "more": {
+              "H": 181199,
+              "A": 71893,
+              "P": 139508
+            }
+          },
+          "hashes": {
+            "balanced": "57222edf5471e3808ec577e83a3dfd178d4feded759fd2bc4ca3ccb3fc46dd2f",
+            "early": "f252f500fd3439389cd3030fe0a4a2c44ed9ad03309a1dd45963af11122df2a8",
+            "more": "7089298d580d1adac14068d562851796432ddc95a0f9d00f371b59db6e59f6ed",
+            "lift": "bfe7d9457fa788566cef03a0469afce0959880b0bb90e6dc7fb9cbfe0a121fec",
+            "joint": "d047c9bb638e4198f3678ac01680d7ff6e642911602ecb13ea21a20a74b1b99b"
+          }
+        },
+        {
+          "order": [
+            "early",
+            "more",
+            "lift",
+            "joint",
+            "balanced"
+          ],
+          "ns": {
+            "prepare": 53134000,
+            "catalog": 66743100,
+            "positives": 33754600,
+            "heat": 141857400,
+            "anchors": 79851700,
+            "authors": 66587000,
+            "pairs": 202708000,
+            "retrieve_early": 495555500,
+            "retrieve_more": 513849100,
+            "retrieve_balanced": 510794900,
+            "allocate_early": 32864400,
+            "allocate_more": 33283800,
+            "rerank_lift": 17631300,
+            "allocate_lift": 31896900,
+            "rerank_joint": 14686600,
+            "allocate_joint": 29367500,
+            "allocate_balanced": 27899600
+          },
+          "fills": {
+            "early": {
+              "H": 248978,
+              "A": 71898,
+              "P": 71724
+            },
+            "more": {
+              "H": 181199,
+              "A": 71893,
+              "P": 139508
+            },
+            "balanced": {
+              "H": 249001,
+              "A": 71903,
+              "P": 71696
+            }
+          },
+          "hashes": {
+            "early": "f252f500fd3439389cd3030fe0a4a2c44ed9ad03309a1dd45963af11122df2a8",
+            "more": "7089298d580d1adac14068d562851796432ddc95a0f9d00f371b59db6e59f6ed",
+            "lift": "bfe7d9457fa788566cef03a0469afce0959880b0bb90e6dc7fb9cbfe0a121fec",
+            "joint": "d047c9bb638e4198f3678ac01680d7ff6e642911602ecb13ea21a20a74b1b99b",
+            "balanced": "57222edf5471e3808ec577e83a3dfd178d4feded759fd2bc4ca3ccb3fc46dd2f"
+          }
+        },
+        {
+          "order": [
+            "more",
+            "lift",
+            "joint",
+            "balanced",
+            "early"
+          ],
+          "ns": {
+            "prepare": 70244800,
+            "catalog": 74419900,
+            "positives": 35993800,
+            "heat": 166185500,
+            "anchors": 82637600,
+            "authors": 84178300,
+            "pairs": 213924400,
+            "retrieve_more": 507352100,
+            "retrieve_balanced": 512665800,
+            "retrieve_early": 482184800,
+            "allocate_more": 27634700,
+            "rerank_lift": 13082100,
+            "allocate_lift": 26092100,
+            "rerank_joint": 12077100,
+            "allocate_joint": 29245000,
+            "allocate_balanced": 38326000,
+            "allocate_early": 33135100
+          },
+          "fills": {
+            "more": {
+              "H": 181199,
+              "A": 71893,
+              "P": 139508
+            },
+            "balanced": {
+              "H": 249001,
+              "A": 71903,
+              "P": 71696
+            },
+            "early": {
+              "H": 248978,
+              "A": 71898,
+              "P": 71724
+            }
+          },
+          "hashes": {
+            "more": "7089298d580d1adac14068d562851796432ddc95a0f9d00f371b59db6e59f6ed",
+            "lift": "bfe7d9457fa788566cef03a0469afce0959880b0bb90e6dc7fb9cbfe0a121fec",
+            "joint": "d047c9bb638e4198f3678ac01680d7ff6e642911602ecb13ea21a20a74b1b99b",
+            "balanced": "57222edf5471e3808ec577e83a3dfd178d4feded759fd2bc4ca3ccb3fc46dd2f",
+            "early": "f252f500fd3439389cd3030fe0a4a2c44ed9ad03309a1dd45963af11122df2a8"
+          }
+        },
+        {
+          "order": [
+            "lift",
+            "joint",
+            "balanced",
+            "early",
+            "more"
+          ],
+          "ns": {
+            "prepare": 54313900,
+            "catalog": 70074000,
+            "positives": 33130100,
+            "heat": 159133800,
+            "anchors": 74602200,
+            "authors": 44660400,
+            "pairs": 191082900,
+            "retrieve_balanced": 491739600,
+            "retrieve_early": 499437000,
+            "retrieve_more": 497897600,
+            "rerank_lift": 16778300,
+            "allocate_lift": 43351400,
+            "rerank_joint": 16565500,
+            "allocate_joint": 33686000,
+            "allocate_balanced": 33152700,
+            "allocate_early": 28842700,
+            "allocate_more": 28603000
+          },
+          "fills": {
+            "balanced": {
+              "H": 249001,
+              "A": 71903,
+              "P": 71696
+            },
+            "early": {
+              "H": 248978,
+              "A": 71898,
+              "P": 71724
+            },
+            "more": {
+              "H": 181199,
+              "A": 71893,
+              "P": 139508
+            }
+          },
+          "hashes": {
+            "lift": "bfe7d9457fa788566cef03a0469afce0959880b0bb90e6dc7fb9cbfe0a121fec",
+            "joint": "d047c9bb638e4198f3678ac01680d7ff6e642911602ecb13ea21a20a74b1b99b",
+            "balanced": "57222edf5471e3808ec577e83a3dfd178d4feded759fd2bc4ca3ccb3fc46dd2f",
+            "early": "f252f500fd3439389cd3030fe0a4a2c44ed9ad03309a1dd45963af11122df2a8",
+            "more": "7089298d580d1adac14068d562851796432ddc95a0f9d00f371b59db6e59f6ed"
+          }
+        }
+      ],
+      "flow": {
+        "rows": 10348,
+        "positive": 7744,
+        "cold_user": 251,
+        "seen": 0,
+        "duplicate": 0,
+        "targets": 7493
+      },
+      "targets_sha256": "cce20e7e52402e7ca8e28773b4ae20611a96b011fc5c0064da9c6acc774ef036",
+      "losses": {
+        "pairs": [
+          {
+            "local": {
+              "kept": 125,
+              "gained": 20,
+              "lost": 13
+            },
+            "new": {
+              "kept": 1,
+              "gained": 0,
+              "lost": 0
+            }
+          },
+          {
+            "local": {
+              "kept": 128,
+              "gained": 0,
+              "lost": 10
+            },
+            "new": {
+              "kept": 1,
+              "gained": 1,
+              "lost": 0
+            }
+          },
+          {
+            "local": {
+              "kept": 128,
+              "gained": 4,
+              "lost": 17
+            },
+            "new": {
+              "kept": 1,
+              "gained": 1,
+              "lost": 0
+            }
+          },
+          {
+            "local": {
+              "kept": 120,
+              "gained": 56,
+              "lost": 25
+            },
+            "new": {
+              "kept": 0,
+              "gained": 0,
+              "lost": 1
+            }
+          },
+          {
+            "local": {
+              "kept": 118,
+              "gained": 58,
+              "lost": 20
+            },
+            "new": {
+              "kept": 0,
+              "gained": 0,
+              "lost": 1
+            }
+          },
+          {
+            "local": {
+              "kept": 120,
+              "gained": 12,
+              "lost": 18
+            },
+            "new": {
+              "kept": 1,
+              "gained": 1,
+              "lost": 0
+            }
+          }
+        ],
+        "moves": {
+          "lift": {
+            "moved": 1626,
+            "available": 5,
+            "selected": 3,
+            "delivered": 2,
+            "already": 1
+          },
+          "joint": {
+            "moved": 1628,
+            "available": 5,
+            "selected": 3,
+            "delivered": 2,
+            "already": 1
+          }
+        }
+      },
+      "local": 27373,
+      "wide": 113942,
+      "wide_sha256": "f127f12bf7f14ece8704bc8d43daf2ecbaaca648bf96a63e321305bd8feab1ea",
+      "local_sha256": "2222251e180a79d488a1c1712b0fe47c91b08f9ae675e02d51218a48ccaad223",
+      "authors_sha256": "03dba446c9ff28b31cdbeb62369f0ddbd3ed7c19bc4f9c394881da7e68b197f9",
+      "exposure": {
+        "deterministic": {
+          "balanced": {
+            "top_share": 0.44982170147733064,
+            "distinct": 1811,
+            "coverage": 0.015894051359463587,
+            "author_ratio": 1.0,
+            "diversity": 0.7586202025961428
+          },
+          "early": {
+            "top_share": 0.44982170147733064,
+            "distinct": 1832,
+            "coverage": 0.016078355654631303,
+            "author_ratio": 1.0,
+            "diversity": 0.760159328826927
+          },
+          "more": {
+            "top_share": 0.39302088639836985,
+            "distinct": 1916,
+            "coverage": 0.016815572835302172,
+            "author_ratio": 1.0,
+            "diversity": 0.8096809840354405
+          },
+          "lift": {
+            "top_share": 0.44982170147733064,
+            "distinct": 2131,
+            "coverage": 0.018702497762019273,
+            "author_ratio": 1.0,
+            "diversity": 0.7681015712184069
+          },
+          "joint": {
+            "top_share": 0.44849719816607236,
+            "distinct": 2145,
+            "coverage": 0.018825367292131086,
+            "author_ratio": 1.0,
+            "diversity": 0.7703925787102165
+          }
+        }
+      },
+      "counts": {
+        "balanced": {
+          "reachable": 5049,
+          "retrieved": 1151,
+          "hits": 139,
+          "new_retrieved": 23,
+          "new_hits": 1
+        },
+        "early": {
+          "reachable": 5049,
+          "retrieved": 1147,
+          "hits": 146,
+          "new_retrieved": 23,
+          "new_hits": 1
+        },
+        "more": {
+          "reachable": 5049,
+          "retrieved": 1307,
+          "hits": 176,
+          "new_retrieved": 27,
+          "new_hits": 0
+        },
+        "lift": {
+          "reachable": 5049,
+          "retrieved": 1151,
+          "hits": 130,
+          "new_retrieved": 23,
+          "new_hits": 2
+        },
+        "joint": {
+          "reachable": 5049,
+          "retrieved": 1147,
+          "hits": 134,
+          "new_retrieved": 23,
+          "new_hits": 2
+        }
+      },
+      "users": 1335,
+      "users_sha256": "dcccef5952d519a76392da39fd495ad87060933478749b649adbce256edbb41e",
+      "arms": {
+        "balanced": {
+          "reach": 0.6452448843257459,
+          "recall200": 0.16804036964872227,
+          "recall": 0.023302977043559978,
+          "ndcg": 0.017044641013853428
+        },
+        "early": {
+          "reach": 0.6452448843257459,
+          "recall200": 0.1670161005345655,
+          "recall": 0.023005518571944203,
+          "ndcg": 0.019847477083453486
+        },
+        "more": {
+          "reach": 0.6452448843257459,
+          "recall200": 0.18839825246410105,
+          "recall": 0.029437827212118014,
+          "ndcg": 0.023478636485868554
+        },
+        "lift": {
+          "reach": 0.6452448843257459,
+          "recall200": 0.16804036964872227,
+          "recall": 0.021320336296874288,
+          "ndcg": 0.01566148172994253
+        },
+        "joint": {
+          "reach": 0.6452448843257459,
+          "recall200": 0.1670161005345655,
+          "recall": 0.02139797713294209,
+          "ndcg": 0.018644763692580276
+        }
+      },
+      "comparisons": [
+        {
+          "left": "balanced",
+          "right": "early",
+          "recall200": {
+            "delta": -0.0010242691141567545,
+            "interval": [
+              -0.002767296374037947,
+              4.458712323880863e-05
+            ],
+            "gained": 1,
+            "tied": 1329,
+            "lost": 5
+          },
+          "ndcg": {
+            "delta": 0.0028028360696000596,
+            "interval": [
+              0.0011439625809004418,
+              0.004508201318896269
+            ],
+            "gained": 65,
+            "tied": 1234,
+            "lost": 36
+          },
+          "regressions": {
+            "fewer": 12,
+            "same": 24,
+            "more": 0
+          }
+        },
+        {
+          "left": "balanced",
+          "right": "lift",
+          "recall200": {
+            "delta": 0.0,
+            "interval": null,
+            "gained": 0,
+            "tied": 1335,
+            "lost": 0
+          },
+          "ndcg": {
+            "delta": -0.0013831592839108977,
+            "interval": [
+              -0.002192853135561025,
+              -0.0006866936815440622
+            ],
+            "gained": 2,
+            "tied": 1278,
+            "lost": 55
+          },
+          "regressions": {
+            "fewer": 10,
+            "same": 45,
+            "more": 0
+          }
+        },
+        {
+          "left": "early",
+          "right": "joint",
+          "recall200": {
+            "delta": 0.0,
+            "interval": null,
+            "gained": 0,
+            "tied": 1335,
+            "lost": 0
+          },
+          "ndcg": {
+            "delta": -0.001202713390873213,
+            "interval": [
+              -0.0019453069436854073,
+              -0.0005134563082892291
+            ],
+            "gained": 6,
+            "tied": 1276,
+            "lost": 53
+          },
+          "regressions": {
+            "fewer": 17,
+            "same": 36,
+            "more": 0
+          }
+        },
+        {
+          "left": "early",
+          "right": "more",
+          "recall200": {
+            "delta": 0.021382151929535544,
+            "interval": [
+              0.01538546913990986,
+              0.02773762392376864
+            ],
+            "gained": 163,
+            "tied": 1140,
+            "lost": 32
+          },
+          "ndcg": {
+            "delta": 0.0036311594024150675,
+            "interval": [
+              0.0019326548789922286,
+              0.005485786442722069
+            ],
+            "gained": 78,
+            "tied": 1219,
+            "lost": 38
+          },
+          "regressions": {
+            "fewer": 25,
+            "same": 13,
+            "more": 0
+          }
+        },
+        {
+          "left": "balanced",
+          "right": "more",
+          "recall200": {
+            "delta": 0.02035788281537879,
+            "interval": [
+              0.01466478057608995,
+              0.02647969644610747
+            ],
+            "gained": 160,
+            "tied": 1143,
+            "lost": 32
+          },
+          "ndcg": {
+            "delta": 0.006433995472015127,
+            "interval": [
+              0.004178062906391762,
+              0.008839865032692847
+            ],
+            "gained": 105,
+            "tied": 1189,
+            "lost": 41
+          },
+          "regressions": {
+            "fewer": 20,
+            "same": 21,
+            "more": 0
+          }
+        },
+        {
+          "left": "balanced",
+          "right": "joint",
+          "recall200": {
+            "delta": -0.0010242691141567545,
+            "interval": [
+              -0.002767296374037947,
+              4.458712323880863e-05
+            ],
+            "gained": 1,
+            "tied": 1329,
+            "lost": 5
+          },
+          "ndcg": {
+            "delta": 0.001600122678726847,
+            "interval": [
+              -9.634030977710501e-05,
+              0.0033368433930408034
+            ],
+            "gained": 52,
+            "tied": 1235,
+            "lost": 48
+          },
+          "regressions": {
+            "fewer": 17,
+            "same": 31,
+            "more": 0
+          }
+        }
+      ]
+    }
+  ],
+  "pooled": {
+    "users": 1705,
+    "users_sha256": "54409164a41d8fc5161e2be4bad8a00ffd3d162a22ecdf7abfe026a9026560d1",
+    "arms": {
+      "balanced": {
+        "reach": 0.6336626355418918,
+        "recall200": 0.18085815908671177,
+        "recall": 0.03227486522746745,
+        "ndcg": 0.02100401016538722
+      },
+      "early": {
+        "reach": 0.6336626355418918,
+        "recall200": 0.1802405508884584,
+        "recall": 0.03235976202563151,
+        "ndcg": 0.024469328762059657
+      },
+      "more": {
+        "reach": 0.6336626355418918,
+        "recall200": 0.19318922199370175,
+        "recall": 0.03746478093416948,
+        "ndcg": 0.026468149488104255
+      },
+      "lift": {
+        "reach": 0.6336626355418918,
+        "recall200": 0.18085815908671177,
+        "recall": 0.03181935098668675,
+        "ndcg": 0.019848794926618563
+      },
+      "joint": {
+        "reach": 0.6336626355418918,
+        "recall200": 0.1802405508884584,
+        "recall": 0.03168332443677707,
+        "ndcg": 0.023395162853572474
+      }
+    },
+    "comparisons": [
+      {
+        "left": "balanced",
+        "right": "early",
+        "recall200": {
+          "delta": -0.0006176081982533594,
+          "interval": [
+            -0.0014569019689987428,
+            8.145975887911407e-06
+          ],
+          "gained": 2,
+          "tied": 1694,
+          "lost": 9
+        },
+        "ndcg": {
+          "delta": 0.0034653185966724343,
+          "interval": [
+            0.002158977063177244,
+            0.004938658643152911
+          ],
+          "gained": 159,
+          "tied": 1469,
+          "lost": 77
+        },
+        "regressions": {
+          "fewer": 23,
+          "same": 54,
+          "more": 0
+        }
+      },
+      {
+        "left": "balanced",
+        "right": "lift",
+        "recall200": {
+          "delta": 0.0,
+          "interval": null,
+          "gained": 0,
+          "tied": 1705,
+          "lost": 0
+        },
+        "ndcg": {
+          "delta": -0.001155215238768657,
+          "interval": [
+            -0.001655995285216294,
+            -0.0006733266959244781
+          ],
+          "gained": 9,
+          "tied": 1512,
+          "lost": 184
+        },
+        "regressions": {
+          "fewer": 18,
+          "same": 166,
+          "more": 0
+        }
+      },
+      {
+        "left": "early",
+        "right": "joint",
+        "recall200": {
+          "delta": 0.0,
+          "interval": null,
+          "gained": 0,
+          "tied": 1705,
+          "lost": 0
+        },
+        "ndcg": {
+          "delta": -0.001074165908487182,
+          "interval": [
+            -0.0015358428474050983,
+            -0.0006318308093871314
+          ],
+          "gained": 13,
+          "tied": 1521,
+          "lost": 171
+        },
+        "regressions": {
+          "fewer": 26,
+          "same": 145,
+          "more": 0
+        }
+      },
+      {
+        "left": "early",
+        "right": "more",
+        "recall200": {
+          "delta": 0.012948671105243377,
+          "interval": [
+            0.009702923430114599,
+            0.016473698727313132
+          ],
+          "gained": 276,
+          "tied": 1352,
+          "lost": 77
+        },
+        "ndcg": {
+          "delta": 0.001998820726044598,
+          "interval": [
+            0.0009367927181848588,
+            0.0031643471960193935
+          ],
+          "gained": 144,
+          "tied": 1449,
+          "lost": 112
+        },
+        "regressions": {
+          "fewer": 39,
+          "same": 73,
+          "more": 0
+        }
+      },
+      {
+        "left": "balanced",
+        "right": "more",
+        "recall200": {
+          "delta": 0.012331062906990015,
+          "interval": [
+            0.00912134904233038,
+            0.015695841018821398
+          ],
+          "gained": 269,
+          "tied": 1360,
+          "lost": 76
+        },
+        "ndcg": {
+          "delta": 0.005464139322717033,
+          "interval": [
+            0.003803817989739497,
+            0.007316780444607965
+          ],
+          "gained": 205,
+          "tied": 1397,
+          "lost": 103
+        },
+        "regressions": {
+          "fewer": 35,
+          "same": 68,
+          "more": 0
+        }
+      },
+      {
+        "left": "balanced",
+        "right": "joint",
+        "recall200": {
+          "delta": -0.0006176081982533594,
+          "interval": [
+            -0.0014569019689987428,
+            8.145975887911407e-06
+          ],
+          "gained": 2,
+          "tied": 1694,
+          "lost": 9
+        },
+        "ndcg": {
+          "delta": 0.002391152688185252,
+          "interval": [
+            0.0010784574275654734,
+            0.003908346102427192
+          ],
+          "gained": 127,
+          "tied": 1429,
+          "lost": 149
+        },
+        "regressions": {
+          "fewer": 33,
+          "same": 116,
+          "more": 0
+        }
+      }
+    ]
+  },
+  "costs": {
+    "balanced": {
+      "median_ms": 3446.7378,
+      "passes_ms": [
+        3433.135,
+        3499.4302,
+        3446.7378
+      ],
+      "parts_ms": {
+        "common": [
+          1722.7717,
+          1772.384,
+          1730.5628
+        ],
+        "retrieve": [
+          1627.8007,
+          1632.1988,
+          1622.6162
+        ],
+        "rerank": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "allocate": [
+          82.5626,
+          94.8474,
+          93.5588
+        ]
+      }
+    },
+    "early": {
+      "median_ms": 3421.8953,
+      "passes_ms": [
+        3421.8953,
+        3487.9341,
+        3406.6208
+      ],
+      "parts_ms": {
+        "common": [
+          1722.7717,
+          1772.384,
+          1730.5628
+        ],
+        "retrieve": [
+          1611.1021,
+          1598.256,
+          1591.6829
+        ],
+        "rerank": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "allocate": [
+          88.0215,
+          117.2941,
+          84.3751
+        ]
+      }
+    },
+    "more": {
+      "median_ms": 3461.4182,
+      "passes_ms": [
+        3461.4182,
+        3483.0196,
+        3406.4474
+      ],
+      "parts_ms": {
+        "common": [
+          1722.7717,
+          1772.384,
+          1730.5628
+        ],
+        "retrieve": [
+          1645.3948,
+          1629.2954,
+          1592.479
+        ],
+        "rerank": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "allocate": [
+          93.2517,
+          81.3402,
+          83.4056
+        ]
+      }
+    },
+    "lift": {
+      "median_ms": 3496.5442,
+      "passes_ms": [
+        3480.3719,
+        3520.0383,
+        3496.5442
+      ],
+      "parts_ms": {
+        "common": [
+          1722.7717,
+          1772.384,
+          1730.5628
+        ],
+        "retrieve": [
+          1627.8007,
+          1632.1988,
+          1622.6162
+        ],
+        "rerank": [
+          42.3023,
+          36.421,
+          40.9791
+        ],
+        "allocate": [
+          87.4972,
+          79.0345,
+          102.3861
+        ]
+      }
+    },
+    "joint": {
+      "median_ms": 3468.3088,
+      "passes_ms": [
+        3456.7066,
+        3504.3411,
+        3468.3088
+      ],
+      "parts_ms": {
+        "common": [
+          1722.7717,
+          1772.384,
+          1730.5628
+        ],
+        "retrieve": [
+          1611.1021,
+          1598.256,
+          1591.6829
+        ],
+        "rerank": [
+          37.0005,
+          52.8376,
+          46.2444
+        ],
+        "allocate": [
+          85.8323,
+          80.8635,
+          99.8187
+        ]
+      }
+    }
+  },
+  "gates": {
+    "balanced": {
+      "worst": {
+        "top_share": 0.44982170147733064,
+        "coverage": 0.015894051359463587,
+        "diversity": 0.7319395046899755,
+        "author_ratio": 1.0
+      },
+      "checks": {
+        "top_share": true,
+        "coverage": true,
+        "diversity": true,
+        "author_ratio": true,
+        "budget": true
+      },
+      "eligible": true
+    },
+    "early": {
+      "worst": {
+        "top_share": 0.44982170147733064,
+        "coverage": 0.016078355654631303,
+        "diversity": 0.7328270766572,
+        "author_ratio": 1.0
+      },
+      "checks": {
+        "top_share": true,
+        "coverage": true,
+        "diversity": true,
+        "author_ratio": true,
+        "budget": true
+      },
+      "eligible": true
+    },
+    "more": {
+      "worst": {
+        "top_share": 0.4370351502801834,
+        "coverage": 0.016815572835302172,
+        "diversity": 0.768927087925812,
+        "author_ratio": 1.0
+      },
+      "checks": {
+        "top_share": true,
+        "coverage": true,
+        "diversity": true,
+        "author_ratio": true,
+        "budget": true
+      },
+      "eligible": true
+    },
+    "lift": {
+      "worst": {
+        "top_share": 0.44982170147733064,
+        "coverage": 0.018702497762019273,
+        "diversity": 0.745348945294264,
+        "author_ratio": 1.0
+      },
+      "checks": {
+        "top_share": true,
+        "coverage": true,
+        "diversity": true,
+        "author_ratio": true,
+        "budget": true
+      },
+      "eligible": true
+    },
+    "joint": {
+      "worst": {
+        "top_share": 0.44982170147733064,
+        "coverage": 0.018825367292131086,
+        "diversity": 0.7473484748167293,
+        "author_ratio": 1.0
+      },
+      "checks": {
+        "top_share": true,
+        "coverage": true,
+        "diversity": true,
+        "author_ratio": true,
+        "budget": true
+      },
+      "eligible": true
+    }
+  },
+  "measured_at": "2026-12-24T11:49:06.938320+00:00",
+  "environment": {
+    "os": "Windows-11-10.0.22631-SP0",
+    "cpu": "Intel64 Family 6 Model 191 Stepping 2, GenuineIntel",
+    "logical_cpus": 20,
+    "python": "3.14.0",
+    "numpy": "2.3.4",
+    "pandas": "2.3.3",
+    "threadpoolctl": "3.6.0",
+    "pools": [
+      {
+        "internal_api": "openblas",
+        "version": "0.3.30",
+        "num_threads": 1
+      }
+    ],
+    "clock": "perf_counter_ns"
+  },
+  "decision": {
+    "eligible": true,
+    "supported": true,
+    "by_window": [
+      true,
+      true,
+      true
+    ],
+    "stable": true
+  }
+}

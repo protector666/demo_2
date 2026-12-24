@@ -40,7 +40,8 @@ def test_weekly_publication_rejects_missing_or_changed_files(tmp_path, monkeypat
         routes.sparse_report(previous)
 
 
-@pytest.mark.parametrize("name,load,sha", [("quota",routes.quota_report,routes.QUOTA_SHA),
+@pytest.mark.parametrize("name,load,sha", [("rerank",routes.rerank_report,routes.RERANK_SHA),
+                                           ("quota",routes.quota_report,routes.QUOTA_SHA),
                                            ("retrieval",routes.retrieval_report,routes.RETRIEVAL_SHA),
                                            ("budget",routes.budget_report,routes.BUDGET_SHA),
                                            ("fusion",routes.fusion_report,routes.FUSION_SHA),
@@ -74,7 +75,8 @@ def test_vk_current_file_download_and_switch_guard(client, monkeypatch, name, lo
 
 @pytest.mark.parametrize("study,load", [("refresh",routes.refresh_report),("cadence",routes.cadence_report),
                                        ("fusion",routes.fusion_report),("budget",routes.budget_report),
-                                       ("retrieval",routes.retrieval_report),("quota",routes.quota_report)])
+                                       ("retrieval",routes.retrieval_report),("quota",routes.quota_report),
+                                       ("rerank",routes.rerank_report)])
 def test_refresh_requires_both_original_and_new_evidence(tmp_path, monkeypatch, client, study, load):
     url = "/api/experiments/" + study
     assert client.get(url).status_code == 422
@@ -86,13 +88,15 @@ def test_refresh_requires_both_original_and_new_evidence(tmp_path, monkeypatch, 
     original = routes.experiment_artifacts.PROJECT / "docs"
     files = ["refresh-plan.json","refresh-results.json","weekly-plan.json","weekly-results.json",
              "vk-source-verification.json"]
-    if study == "quota":
+    if study == "rerank":
+        files.extend(["rerank-plan.json","rerank-results.json"])
+    if study in ("quota","rerank"):
         files.extend(["quota-plan.json","quota-results.json"])
-    if study in ("retrieval","quota"):
+    if study in ("retrieval","quota","rerank"):
         files.extend(["retrieval-plan.json","retrieval-results.json"])
-    if study in ("budget","retrieval","quota"):
+    if study in ("budget","retrieval","quota","rerank"):
         files.extend(["budget-plan.json","budget-results.json"])
-    if study in ("fusion","budget","retrieval","quota"):
+    if study in ("fusion","budget","retrieval","quota","rerank"):
         files.extend(["fusion-plan.json","fusion-results.json"])
     if study != "refresh":
         files.extend(["cadence-plan.json","cadence-results.json"])

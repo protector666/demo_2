@@ -13,6 +13,7 @@ REPORT_SHA = "6fab0cfb4cc047f1594b8bf2d1547cfc0ddfa11312087bbaad101a6975e72555"
 REFRESH_SHA = "09c4a201f286a2f10afedd31682ad3f47d9d34ae17116857ddeb0ac7a6e03460"
 SPARSE_SHA = "7960d4f50b7fb0ebb1c65cd1fc3c8d7850cb8a024724e568bf1ad56499c30905"
 CADENCE_SHA = "de57f401c2c8bc71b32cd024064b650daea7f5624c5160accd371ec62bc3b81c"
+RERANK_SHA = "b5298253624272e3c9af330cfe6fb526b7e31bdce233f6b50f1a439ffd62a2eb"
 QUOTA_SHA = "c4127efc07e48b8169e59c882b58a96a32fd3abd7c2e0a3242795eb28ae7906c"
 RETRIEVAL_SHA = "a511127a6ec934f7ce872dc0e19037816e217c32642a5a9f0608ed7caaaf1711"
 BUDGET_SHA = "e421071446cd8e049da3fbd4327afc5ede54e1f6f971a7e42fa8025a214f5792"
@@ -90,6 +91,18 @@ def quota_report():
     if report["plan"]["previous_sha256"] != evaluation.digest(retrieval_report()):
         raise ValueError("名额报告与原召回凭证不符。")
     return report
+
+
+def rerank_report():
+    report = vk_report("rerank", RERANK_SHA)
+    if report["plan"]["previous_sha256"] != evaluation.digest(quota_report()):
+        raise ValueError("重排报告与名额研究凭证不符。")
+    return report
+
+
+@router.get("/api/experiments/rerank")
+def rerank(request: Request, dataset_id: DatasetId, expected_version: str, download: bool = False):
+    return checked_vk(request, dataset_id, expected_version, download, rerank_report, "rerank", "个性化重排")
 
 
 @router.get("/api/experiments/quota")
