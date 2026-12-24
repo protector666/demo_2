@@ -115,6 +115,14 @@
 - `attribution` 限上一轮用户。`pooled` 为全期，`slices` 分窗口和种子。各有全部评分人群 `all` 和全期双侧未命中人群 `missed`。`stages` 以 `events` 为分母，`deepest` 以 `users` 为分母。`rescued` 是 `hit` 的子集。
 - 顶层 `sample`、`pooled`、`bands`、`windows` 属于独立样本，配对方向为右减左。成本 `costs` 记录三批累计毫秒、拟合次数和 BPR 调用人次。`gates` 按最差出榜分布和累计耗时中位数判断。`decision` 仅适用于全期首组比较，双方达标且区间下限严格超过最小收益时为 `supported`，资格不符为 `ineligible`，其余为 `insufficient`。见[验收记录](STAGE22.md)。
 
+### VK 多路召回
+
+`GET /api/experiments/retrieval` 要求 `dataset_id=vk_lsvd` 和 `expected_version`。检查当前来源、版本、快照、前期凭证、[预设方案](retrieval-plan.json)与[匿名结果](retrieval-results.json)。缺少必填参数返回 422，版本冲突、文件异常或无法下载返回 409。无匹配样本返回 `available:false` 和原因。正常返回 `available`、`sha256`、`report`。`download=1` 仅下载匿名报告。
+
+- `prior` 是上一轮双侧未命中用户的历史诊断。目标按人、窗口和视频计数，不重复计算种子。`expanded` 表示原目录外但扩展目录可见，`unseen` 表示扩展后仍不可见。
+- `windows[].counts` 为新样本目标次数。`new_retrieved` 和 `new_hits` 仅包含新增可达的目标。`arms` 中 `reach`、`recall200`、`recall`、`ndcg` 依次是可达率、前 200 召回率、前十召回率与 NDCG@10，均以比例表示。`pooled` 先按人合并有效窗，再等权平均。配对差为右减左，区间可为空。
+- `costs` 按毫秒计三批累计成本，`gates` 记录最差出榜分布和资格。`decision` 分别表示主比较是否证实召回提升、双方是否具备资格、是否满足整体推荐条件。见[验收记录](STAGE23.md)。
+
 ### 推荐效果诊断
 
 `POST /api/experiments/diagnostics` 是只读分析。提供 `expected_version` 和按基准、对比排序的 `experiment_ids`，接受 1 至 2 个不同实验。仅限当前 ShortVideo 版本的同快照、同协议、同 K 测试榜单。每次核验快照、实验文件、模型摘要与保存记录，按原评估器复算用户、目标时间、命中与指标。生产训练与数据写入路径不参与读取。

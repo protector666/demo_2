@@ -1,6 +1,6 @@
 # PulseLens 项目现状
 
-**2026-12-23 开发进度**　[第二十二阶段](STAGE22.md)已在本地 `feature/stage22-vk-budget` 完成验收，70 项中完成 69 项。方案 `cf6c96e`，实现 `7acbdf7`。上轮双侧未命中目标次数的 88.41% 落在目录外或两路召回前。独立样本中按需仅首窗训练满足 9 秒预算，未达到预设收益要求，保留默认策略。第十四至二十二阶段未推送。第十三阶段已同步至 [GitHub 功能分支](https://github.com/protector666/demo_2/tree/feature/stage13-recovery-validation)。开发版本为 `1.32.0-rc.1`，保留 `1.31.0` 正式清单。QA-001 异机安装、移动端与答辩暂缓。
+**2026-12-24 开发进度**　[第二十三阶段](STAGE23.md)已在本地 `feature/stage23-vk-retrieval` 完成验收，74 项中完成 73 项。方案 `f24c291`，实现 `1fc0d13`。三路联合相对扩目录热度的前 200 召回率提高 3.3929 个百分点，累计 8.313 秒。主比较基准覆盖不足，保留默认策略。第十四至二十三阶段未推送。第十三阶段已同步至 [GitHub 功能分支](https://github.com/protector666/demo_2/tree/feature/stage13-recovery-validation)。开发版本为 `1.32.0-rc.1`，保留 `1.31.0` 正式清单。QA-001 异机安装、移动端与答辩暂缓。
 
 ## 开发进度
 

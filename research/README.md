@@ -1,5 +1,9 @@
 # 可选的真实算法训练
 
+## VK 多路召回
+
+`retrieval_data.py` 生成历史目录、作者及共现索引。`measure_retrieval.py` 在评分前锁定前 200 与约束前十，按策略计时。`retrieval_analysis.py` 和 `run_retrieval.py` 区分原样本目录缺口和新样本收益，支持下载复算。见[第二十三阶段](../docs/STAGE23.md#复算步骤)。
+
 ## VK 未命中与预算
 
 `miss_attribution.py` 重建第二十一阶段候选并核对最终榜单。`measure_budget.py` 在独立样本上比较调用人群与训练时点。`run_budget.py` 计算三批累计成本、约束及配对收益，支持从下载报告重放两批用户。协议与复核命令见[第二十二阶段](../docs/STAGE22.md#复算步骤)。
