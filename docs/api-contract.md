@@ -115,6 +115,13 @@
 - `attribution` 限上一轮用户。`pooled` 为全期，`slices` 分窗口和种子。各有全部评分人群 `all` 和全期双侧未命中人群 `missed`。`stages` 以 `events` 为分母，`deepest` 以 `users` 为分母。`rescued` 是 `hit` 的子集。
 - 顶层 `sample`、`pooled`、`bands`、`windows` 属于独立样本，配对方向为右减左。成本 `costs` 记录三批累计毫秒、拟合次数和 BPR 调用人次。`gates` 按最差出榜分布和累计耗时中位数判断。`decision` 仅适用于全期首组比较，双方达标且区间下限严格超过最小收益时为 `supported`，资格不符为 `ineligible`，其余为 `insufficient`。见[验收记录](STAGE22.md)。
 
+### VK 个性化重排
+
+`GET /api/experiments/rerank` 沿用[多路召回](#vk-多路召回)的请求参数、版本校验、下载与错误处理。只读核验[重排方案](rerank-plan.json)、[汇总结果](rerank-results.json)和召回名额报告摘要。
+
+- `pooled` 和 `windows` 各有五个策略、六组 `comparisons`。差值按右减左，`regressions` 按命中次数变化拆分 NDCG 下降用户。`decision.supported` 对应全期首组收益及双方门槛，`by_window` 和 `stable` 单列逐窗退化检查。
+- `windows[].losses.pairs` 与配对同序，`new` 和 `local` 分列新增及原目录的共同、独得和损失次数。`moves` 仅追踪两组固定候选前移。时钟为毫秒，`gates` 含最差分布和预算。详见[验收记录](STAGE25.md)。
+
 ### VK 召回名额
 
 `GET /api/experiments/quota` 沿用[多路召回](#vk-多路召回)的参数、版本保护、空态、下载和错误约定。另核对[名额方案](quota-plan.json)、[归档结果](quota-results.json)与前轮召回报告的关联摘要。

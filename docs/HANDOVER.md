@@ -10,6 +10,14 @@
 - 交接前把当前分支、证据路径、未解决的问题及下一次的首个操作写回任务板。若中断时尚未来得及写回，先核对工作区与本机验收文件，避免重复导入、训练或发布。
 - 研究路线和早期对话仅供参考。阶段推进、验收和是否发布分别记录。论文、答辩和演示视频暂缓。
 
+## 第二十五阶段接管点
+
+- 2026-12-24 已完成 DEV-078 至 DEV-081。先在 `demo_2` 执行 `git status -sb`、`git log -4 --oneline`。当前 `feature/stage25-vk-rerank` 从 `8a7ac9b` 接续，预设方案 `a4a603e`，实现与匿名报告 `0ccb07e`，随后为交接提交。本轮用户指定仅本地提交，未推送。远程仍保留上一阶段分支。请保留 91 个未跟踪展示文件。
+- 启动方式不变。先看[本轮验收](STAGE25.md)、[方案](rerank-plan.json)和[结果](rerank-results.json)。VK-LSVD → 推荐实验室 → 个性化重排。先选主比较看三个窗口，再对照同源前移的命中得失。预算页可下载匿名报告。
+- 新抽 2,400 人，1,963 人出榜，1,705 人评分。首位共现 20% 相对共现 20% 的全期 NDCG@10 增加 0.3465 个百分点，三批 3.422 秒，三个窗口差值区间均高于零。77 人下降，其中 54 人每窗命中集合相同。两组固定前移均增加 7 个新增目录命中，却净损失 17 和 22 个原目录命中。默认策略未改。
+- 核对 `.runtime/stage25/` 的 `replay.log`、`independent2.log`、`decompose.log`、`accepted-offline.json` 和 `accepted-live.json`。下载 `final-report.json` 的规范化摘要以 `b5298253624272e3` 开头。缺少本地榜单时按[复算步骤](STAGE25.md#复算步骤)从周文件重建。
+- 下一轮尚未立项。建议以首位共现 20% 为对照，先预设触发条件与可接受的原目录损失，再用新用户复核仅在有充分兴趣证据时前移到靠后位置的效果。首位 40% 仍属探索。当前开发版 `1.32.0-rc.1`，原 `1.31.0` 清单和构建保持不变。QA-001、移动端、答辩与正式发布暂缓。
+
 ## 第二十四阶段接管点
 
 - 2026-12-24 已完成 DEV-074 至 DEV-077。先在 `demo_2` 核对 `git status -sb`、`git log -4 --oneline`。当前分支 `feature/stage24-vk-quota` 从 `dceaa4d` 接续，预设方案 `65cc583`，实现与结果 `49cdbd0`，随后为验收交接提交。按用户要求将含第十四至二十三阶段历史的当前分支同步到 [GitHub](https://github.com/protector666/demo_2/tree/feature/stage24-vk-quota)。比对 `git rev-parse HEAD` 与 `git ls-remote --heads origin feature/stage24-vk-quota`。保留 main、原发布版本和 `docs/showcase/PulseLens-截图与可编辑清单/` 下 91 个未跟踪文件。下方旧阶段的推送状态仅反映当时情况。
