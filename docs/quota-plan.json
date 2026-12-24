@@ -1,0 +1,113 @@
+{
+  "dataset_id": "vk_lsvd",
+  "source_sha256": "7f9f5ebbae6362e72a59f6690fa12b0cb2471e7c54f78fa2b46dcb78820fbbb5",
+  "source_manifest_sha256": "f5c3f278990745c684c6c733e65fdfb8bef431ccbd62d6335972158aa06a4b71",
+  "excluded_version": "v2-eb544ef0f5c5a29653f014b4",
+  "excluded_sha256": "8146e877dacfd350186e6067d2ed01106bc3bf7dafa21a52ff1bddb6f679ce7e",
+  "history": [
+    0,
+    12
+  ],
+  "top_k": 10,
+  "relevance": "timespent > 3 or like. Initial warm users >=2 relevant distinct items. Score any unseen distinct relevant targets including outside catalog.",
+  "interval": {
+    "samples": 5000,
+    "seed": 2474,
+    "minimum_users": 30,
+    "level": 0.95,
+    "unit": "paired percentile bootstrap by user, suppress constant differences"
+  },
+  "schema": "vk-quota-v1",
+  "previous_sha256": "a511127a6ec934f7ce872dc0e19037816e217c32642a5a9f0608ed7caaaf1711",
+  "sample": {
+    "users": 2400,
+    "seed": 24074,
+    "order": "week 00-12 ascending SHA256(seed:user_id), exclude workspace and complete cohorts 18 through 23"
+  },
+  "windows": [
+    [
+      15,
+      16
+    ],
+    [
+      19,
+      20
+    ],
+    [
+      23,
+      24
+    ]
+  ],
+  "policies": [
+    "author",
+    "legacy",
+    "light",
+    "balanced",
+    "early",
+    "more"
+  ],
+  "ranking": "All use full historical catalog, full heat and identical author channel. Heat by distinct positive users in last two weeks, ties by string ID. Filter seen. As stage 23, legacy uses dictionary co-occurrence; balanced must match it exactly with compressed index. Deterministic.",
+  "depth": 200,
+  "allocation": "Order users by SHA256(21063:user_id); greedily take nine eligible items then scan from SHA256(21064:user_id) modulo depth for slot ten. At most one item per author per list, per-video cap floor(0.45*N). Never relax.",
+  "cap": 0.45,
+  "limits": {
+    "max_top_share": 0.6,
+    "min_coverage": 0.005,
+    "min_diversity": 0.5,
+    "min_author_ratio": 0.95,
+    "budget_ms": 6000
+  },
+  "diversity": "1 minus mean intersection size over all unordered distinct user pairs divided by 10. Author ratio is mean distinct authors per list divided by 10. Coverage over current catalog. Concentration top ten items' share of all positions.",
+  "timing": {
+    "threads": 1,
+    "repeats": 3,
+    "unit": "perf_counter_ns, one warmup then three rotated passes per cutoff. Include all required history processing, index, retrieval and allocation. Alternate reference and optimized index order. Exclude disk, static metadata, scoring, audit and hashes. Median of three cumulative sums over windows."
+  },
+  "contrasts": [
+    [
+      "author",
+      "balanced"
+    ],
+    [
+      "author",
+      "light"
+    ],
+    [
+      "author",
+      "early"
+    ],
+    [
+      "author",
+      "more"
+    ],
+    [
+      "light",
+      "balanced"
+    ],
+    [
+      "balanced",
+      "early"
+    ],
+    [
+      "early",
+      "more"
+    ],
+    [
+      "legacy",
+      "balanced"
+    ]
+  ],
+  "primary": "balanced minus author. Both must pass budget and exposure; paired user macro Recall@200 lower 95% bound >0 and NDCG@10 lower 95% bound >minimum_gain. Remaining schedules, window results and comparisons exploratory. No deployment.",
+  "minimum_gain": 0.001,
+  "personal": "Use up to 8 latest distinct positives (week desc, string ID asc). Author: all catalog items of those authors ordered by heat. Pairs: per user in last two weeks use latest 8 distinct positives. Sum undirected co-user counts against anchors, ties by heat then string ID. Alternate slots by schedule, skip repeats and seen, fall back to heat.",
+  "anchors": 8,
+  "schedules": {
+    "author": "HAHHH",
+    "legacy": "HAHPH",
+    "light": "HAHHHHAHPH",
+    "balanced": "HAHPH",
+    "early": "PAHHH",
+    "more": "PAHPH"
+  },
+  "audit": "For stage 23 mixed and every new arm, trace targets in full catalog outside cohort catalog. Partition retrieved targets by initial rank and final delivery. Check displacement and rescue, and paired delivered NDCG losses. Count targets once per user/window."
+}
