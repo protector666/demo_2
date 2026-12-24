@@ -1,0 +1,111 @@
+{
+  "dataset_id": "vk_lsvd",
+  "source_sha256": "7f9f5ebbae6362e72a59f6690fa12b0cb2471e7c54f78fa2b46dcb78820fbbb5",
+  "source_manifest_sha256": "f5c3f278990745c684c6c733e65fdfb8bef431ccbd62d6335972158aa06a4b71",
+  "excluded_version": "v2-eb544ef0f5c5a29653f014b4",
+  "excluded_sha256": "8146e877dacfd350186e6067d2ed01106bc3bf7dafa21a52ff1bddb6f679ce7e",
+  "history": [
+    0,
+    12
+  ],
+  "top_k": 10,
+  "relevance": "timespent > 3 or like. Initial warm users >=2 relevant distinct items. Score any unseen distinct relevant targets including outside catalog.",
+  "interval": {
+    "samples": 5000,
+    "seed": 2682,
+    "minimum_users": 30,
+    "level": 0.95,
+    "unit": "paired percentile bootstrap by user, suppress constant differences"
+  },
+  "schema": "vk-protection-v1",
+  "previous_sha256": "b5298253624272e3c9af330cfe6fb526b7e31bdce233f6b50f1a439ffd62a2eb",
+  "sample": {
+    "users": 2400,
+    "seed": 26082,
+    "order": "week 00-12 ascending SHA256(seed:user_id), exclude workspace and complete cohorts 18 through 25"
+  },
+  "windows": [
+    [
+      15,
+      16
+    ],
+    [
+      19,
+      20
+    ],
+    [
+      23,
+      24
+    ]
+  ],
+  "policies": [
+    "early",
+    "fixed",
+    "third",
+    "sixth",
+    "ninth"
+  ],
+  "ranking": "Stage 24 compressed exact index. Identical historical catalog, author mapping, heat and exclusion. Same schedule name = same 200 ordered inputs before promotion.",
+  "depth": 200,
+  "allocation": "Order users by SHA256(21063:user_id); greedily take nine eligible items then scan from SHA256(21064:user_id) modulo depth for slot ten. At most one item per author per list, per-video cap floor(0.45*N). Never relax.",
+  "cap": 0.45,
+  "limits": {
+    "max_top_share": 0.6,
+    "min_coverage": 0.005,
+    "min_diversity": 0.5,
+    "min_author_ratio": 0.95,
+    "budget_ms": 6000
+  },
+  "diversity": "1 minus mean intersection size over all unordered distinct user pairs divided by 10. Author ratio is mean distinct authors per list divided by 10. Coverage over current catalog. Concentration top ten items' share of all positions.",
+  "timing": {
+    "threads": 1,
+    "repeats": 3,
+    "unit": "perf_counter_ns, one warmup then three rotated passes per cutoff. Charge shared preparation, compact index and relevant retrieval path in full, plus actual rerank and allocation. Exclude IO, static metadata, hashes, scoring and audit. Median of three sums over windows."
+  },
+  "contrasts": [
+    [
+      "early",
+      "ninth"
+    ],
+    [
+      "early",
+      "sixth"
+    ],
+    [
+      "early",
+      "third"
+    ],
+    [
+      "early",
+      "fixed"
+    ]
+  ],
+  "primary": "ninth vs early. Both pass costs and exposure. Gross local hit loss <=1% pooled and in each window. Pooled and each window NDCG lower CI above -minimum_gain. Positive pooled net total hits and pooled new net hits lower CI >0 with at least ten users with nonzero new hit change. Other arms exploratory. No deployment.",
+  "minimum_gain": 0.001,
+  "personal": "Use up to 8 latest distinct positives (week desc, string ID asc). Author: all catalog items of those authors ordered by heat. Pairs: per user in last two weeks use latest 8 distinct positives. Sum undirected co-user counts against anchors, ties by heat then string ID. Alternate slots by schedule, skip repeats and seen, fall back to heat.",
+  "anchors": 8,
+  "schedules": {
+    "early": "PAHHH"
+  },
+  "audit": "Check identical pool sets, replay proposal from historical evidence, separately count triggered lists, actual final inclusion, target gain/loss by catalog and NDCG regressions among all scored users. No label-based filtering.",
+  "parents": {
+    "fixed": "early",
+    "third": "early",
+    "sixth": "early",
+    "ninth": "early"
+  },
+  "promotion": "Exactly stage 25 early pool and proposed item from ranks 11-50 outside cohort history. Prefer author in latest eight positive anchors, then earliest rank. Fixed always proposes if possible. Other arms promote this same item only on author match OR recent co-occurrence with at least two distinct anchors. Otherwise unchanged. Stable insertion before allocation.",
+  "stability": "Each window paired NDCG lower 95% bound must exceed -minimum_gain. No interval means not established. Marginal intervals only.",
+  "positions": {
+    "fixed": 3,
+    "third": 3,
+    "sixth": 6,
+    "ninth": 9
+  },
+  "protection": {
+    "max_loss_percent": 1,
+    "min_changed_users": 10,
+    "min_anchors": 2,
+    "definition": "Lost local hits divided by baseline local hits, no offset by gains. Zero baseline means unassessed. Observed guardrail only. New hits: sum signed counts across each user's scored windows, paired bootstrap mean per user including zeroes. Suppress interval below min_changed_users."
+  }
+}
