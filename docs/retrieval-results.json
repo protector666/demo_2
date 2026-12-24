@@ -1,0 +1,2084 @@
+{
+  "plan": {
+    "dataset_id": "vk_lsvd",
+    "source_sha256": "7f9f5ebbae6362e72a59f6690fa12b0cb2471e7c54f78fa2b46dcb78820fbbb5",
+    "source_manifest_sha256": "f5c3f278990745c684c6c733e65fdfb8bef431ccbd62d6335972158aa06a4b71",
+    "excluded_version": "v2-eb544ef0f5c5a29653f014b4",
+    "excluded_sha256": "8146e877dacfd350186e6067d2ed01106bc3bf7dafa21a52ff1bddb6f679ce7e",
+    "history": [
+      0,
+      12
+    ],
+    "top_k": 10,
+    "relevance": "timespent > 3 or like. Initial warm users >=2 relevant distinct items. Score any unseen distinct relevant targets including outside catalog.",
+    "interval": {
+      "samples": 5000,
+      "seed": 2370,
+      "minimum_users": 30,
+      "level": 0.95,
+      "unit": "paired percentile bootstrap by user, suppress constant differences"
+    },
+    "schema": "vk-retrieval-v1",
+    "previous_sha256": "e421071446cd8e049da3fbd4327afc5ede54e1f6f971a7e42fa8025a214f5792",
+    "sample": {
+      "users": 2400,
+      "seed": 23070,
+      "order": "week 00-12 ascending SHA256(seed:user_id), exclude workspace and complete cohorts 18 through 22"
+    },
+    "windows": [
+      [
+        15,
+        16
+      ],
+      [
+        19,
+        20
+      ],
+      [
+        23,
+        24
+      ]
+    ],
+    "policies": [
+      "local",
+      "restricted",
+      "wide",
+      "author",
+      "pairs",
+      "mixed"
+    ],
+    "ranking": "local: cohort catalog and heat. restricted: full heat limited to cohort catalog. wide: full training subset catalog and heat. Other arms use wide plus personal channels. Heat by distinct positive users in last two weeks, ties by string video ID. Filter all current seen. No stochastic ranking.",
+    "depth": 200,
+    "allocation": "Order users by SHA256(21063:user_id); greedily take nine eligible items then scan from SHA256(21064:user_id) modulo depth for slot ten. At most one item per author per list, per-video cap floor(0.45*N). Never relax.",
+    "cap": 0.45,
+    "limits": {
+      "max_top_share": 0.6,
+      "min_coverage": 0.005,
+      "min_diversity": 0.5,
+      "min_author_ratio": 0.95,
+      "budget_ms": 9000
+    },
+    "diversity": "1 minus mean intersection size over all unordered distinct user pairs divided by 10. Author ratio is mean distinct authors per list divided by 10. Coverage over current catalog. Concentration top ten items' share of all positions.",
+    "timing": {
+      "threads": 1,
+      "repeats": 3,
+      "unit": "perf_counter_ns, warmup then rotate order. Charge each policy all required history preparation, heat/index creation, retrieval and allocation. Exclude disk/metadata loading, scoring and hashes. Median of three cumulative sums across windows."
+    },
+    "contrasts": [
+      [
+        "wide",
+        "mixed"
+      ],
+      [
+        "local",
+        "restricted"
+      ],
+      [
+        "restricted",
+        "wide"
+      ],
+      [
+        "wide",
+        "author"
+      ],
+      [
+        "wide",
+        "pairs"
+      ],
+      [
+        "local",
+        "mixed"
+      ],
+      [
+        "author",
+        "mixed"
+      ],
+      [
+        "pairs",
+        "mixed"
+      ]
+    ],
+    "primary": "mixed minus wide, paired macro Recall@200 with lower 95% bound above zero for retrieval gain. For an overall recommendation also require both eligible and lower bound of paired NDCG@10 above minimum_gain. Other contrasts exploratory. No deployment.",
+    "minimum_gain": 0.001,
+    "personal": "Use up to 8 latest distinct positives (week desc, string ID asc). Author: all catalog items of those authors ordered by heat. Pairs: per user in last two weeks use latest 8 distinct positives. Sum undirected co-user counts against anchors, ties by heat then string ID. Alternate slots by schedule, skip repeats and seen, fall back to heat.",
+    "anchors": 8,
+    "schedules": {
+      "author": "HAHHH",
+      "pairs": "HHHPH",
+      "mixed": "HAHPH"
+    },
+    "audit": "Previous both-missed cohort: count targets outside local but historically present in full training subset versus unseen in either, once per person/video/window. Independently evaluate new users; aggregate each user over eligible windows first. Report raw target counts separately."
+  },
+  "plan_sha256": "d2f963ab3c96dab57895d6394ef9f6fcc550cdff49e5d185888869b55eb82b46",
+  "sample": {
+    "pool": 81116,
+    "exclusions": [
+      1000,
+      8000,
+      4800,
+      2600,
+      2400,
+      2400
+    ],
+    "overlap": 0,
+    "selected": 2400,
+    "users_sha256": "d218507ca553fab89cd4c66ffbf329fa25a97043d7821f56079be47751e8850f",
+    "warm": 1927,
+    "warm_sha256": "9b618cbbaeaafe6a984d1c4c71d8e77f84a5091d2451e1272f96bf1e3cac2e34",
+    "rows": 52275
+  },
+  "windows": [
+    {
+      "weeks": [
+        15,
+        16
+      ],
+      "runs": [
+        {
+          "order": [
+            "local",
+            "restricted",
+            "wide",
+            "author",
+            "pairs",
+            "mixed"
+          ],
+          "ns": {
+            "prepare": 37057900,
+            "local_heat": 12884800,
+            "catalog": 42017900,
+            "positives": 36561200,
+            "popularity": 98474300,
+            "restrict": 5304800,
+            "anchors": 55608300,
+            "author_index": 47959900,
+            "pair_index": 278081200,
+            "retrieve_local": 93539800,
+            "allocate_local": 21529000,
+            "retrieve_restricted": 89717100,
+            "allocate_restricted": 18112900,
+            "retrieve_wide": 103001500,
+            "allocate_wide": 20476300,
+            "retrieve_author": 133359500,
+            "allocate_author": 27151000,
+            "retrieve_pairs": 2256172900,
+            "allocate_pairs": 24795800,
+            "retrieve_mixed": 2453784700,
+            "allocate_mixed": 30509900
+          },
+          "hashes": {
+            "local": "b71491522ee2ceca6cd31d755a9a7f61712d039a00a00d13592702c9015b071c",
+            "restricted": "c30027bd9a296b7f15bafb4d3c0fa60c91d9b3f2755d1ccb263dcdea2333e122",
+            "wide": "c30027bd9a296b7f15bafb4d3c0fa60c91d9b3f2755d1ccb263dcdea2333e122",
+            "author": "db60c270251e82d1862ee2e3887991b1abca67ae6fd6fcc9dc9b951e0fd53873",
+            "pairs": "d063b1da2ee999d608ce20e0626679f1933246453c6fe45e8b6c189cfc192e5d",
+            "mixed": "f95eccda4685ce2b57566ee7511620af70d1ffe6879a6a2aa20ad09d313379c1"
+          }
+        },
+        {
+          "order": [
+            "restricted",
+            "wide",
+            "author",
+            "pairs",
+            "mixed",
+            "local"
+          ],
+          "ns": {
+            "prepare": 38045100,
+            "local_heat": 8940100,
+            "catalog": 42567400,
+            "positives": 37281100,
+            "popularity": 108301000,
+            "restrict": 5249300,
+            "anchors": 46771500,
+            "author_index": 26848400,
+            "pair_index": 254223800,
+            "retrieve_restricted": 88125400,
+            "allocate_restricted": 20002300,
+            "retrieve_wide": 87229700,
+            "allocate_wide": 18118400,
+            "retrieve_author": 131117000,
+            "allocate_author": 26196200,
+            "retrieve_pairs": 2249662900,
+            "allocate_pairs": 25229800,
+            "retrieve_mixed": 2415166200,
+            "allocate_mixed": 30960900,
+            "retrieve_local": 89343900,
+            "allocate_local": 19237000
+          },
+          "hashes": {
+            "restricted": "c30027bd9a296b7f15bafb4d3c0fa60c91d9b3f2755d1ccb263dcdea2333e122",
+            "wide": "c30027bd9a296b7f15bafb4d3c0fa60c91d9b3f2755d1ccb263dcdea2333e122",
+            "author": "db60c270251e82d1862ee2e3887991b1abca67ae6fd6fcc9dc9b951e0fd53873",
+            "pairs": "d063b1da2ee999d608ce20e0626679f1933246453c6fe45e8b6c189cfc192e5d",
+            "mixed": "f95eccda4685ce2b57566ee7511620af70d1ffe6879a6a2aa20ad09d313379c1",
+            "local": "b71491522ee2ceca6cd31d755a9a7f61712d039a00a00d13592702c9015b071c"
+          }
+        },
+        {
+          "order": [
+            "wide",
+            "author",
+            "pairs",
+            "mixed",
+            "local",
+            "restricted"
+          ],
+          "ns": {
+            "prepare": 37613000,
+            "local_heat": 9763900,
+            "catalog": 42416600,
+            "positives": 34478400,
+            "popularity": 112503200,
+            "restrict": 4698700,
+            "anchors": 55514300,
+            "author_index": 33663700,
+            "pair_index": 268217700,
+            "retrieve_wide": 87891900,
+            "allocate_wide": 22663500,
+            "retrieve_author": 146661700,
+            "allocate_author": 33240400,
+            "retrieve_pairs": 2301083500,
+            "allocate_pairs": 32232100,
+            "retrieve_mixed": 2300109500,
+            "allocate_mixed": 33728600,
+            "retrieve_local": 90650300,
+            "allocate_local": 24028200,
+            "retrieve_restricted": 94525300,
+            "allocate_restricted": 24569900
+          },
+          "hashes": {
+            "wide": "c30027bd9a296b7f15bafb4d3c0fa60c91d9b3f2755d1ccb263dcdea2333e122",
+            "author": "db60c270251e82d1862ee2e3887991b1abca67ae6fd6fcc9dc9b951e0fd53873",
+            "pairs": "d063b1da2ee999d608ce20e0626679f1933246453c6fe45e8b6c189cfc192e5d",
+            "mixed": "f95eccda4685ce2b57566ee7511620af70d1ffe6879a6a2aa20ad09d313379c1",
+            "local": "b71491522ee2ceca6cd31d755a9a7f61712d039a00a00d13592702c9015b071c",
+            "restricted": "c30027bd9a296b7f15bafb4d3c0fa60c91d9b3f2755d1ccb263dcdea2333e122"
+          }
+        },
+        {
+          "order": [
+            "author",
+            "pairs",
+            "mixed",
+            "local",
+            "restricted",
+            "wide"
+          ],
+          "ns": {
+            "prepare": 39838900,
+            "local_heat": 9106700,
+            "catalog": 44532300,
+            "positives": 33861300,
+            "popularity": 109990100,
+            "restrict": 5343400,
+            "anchors": 54678300,
+            "author_index": 36203700,
+            "pair_index": 285562900,
+            "retrieve_author": 146980400,
+            "allocate_author": 33618100,
+            "retrieve_pairs": 2330707700,
+            "allocate_pairs": 28969300,
+            "retrieve_mixed": 2419229000,
+            "allocate_mixed": 34996900,
+            "retrieve_local": 88707000,
+            "allocate_local": 20793300,
+            "retrieve_restricted": 87745100,
+            "allocate_restricted": 21165500,
+            "retrieve_wide": 87845200,
+            "allocate_wide": 23687700
+          },
+          "hashes": {
+            "author": "db60c270251e82d1862ee2e3887991b1abca67ae6fd6fcc9dc9b951e0fd53873",
+            "pairs": "d063b1da2ee999d608ce20e0626679f1933246453c6fe45e8b6c189cfc192e5d",
+            "mixed": "f95eccda4685ce2b57566ee7511620af70d1ffe6879a6a2aa20ad09d313379c1",
+            "local": "b71491522ee2ceca6cd31d755a9a7f61712d039a00a00d13592702c9015b071c",
+            "restricted": "c30027bd9a296b7f15bafb4d3c0fa60c91d9b3f2755d1ccb263dcdea2333e122",
+            "wide": "c30027bd9a296b7f15bafb4d3c0fa60c91d9b3f2755d1ccb263dcdea2333e122"
+          }
+        }
+      ],
+      "flow": {
+        "rows": 9020,
+        "positive": 6453,
+        "cold_user": 171,
+        "seen": 0,
+        "duplicate": 0,
+        "targets": 6282
+      },
+      "targets_sha256": "0d35935102f67f9a96c682e7304791ae6c116deffaae231354ab3b7f584bdb65",
+      "local": 18436,
+      "wide": 79138,
+      "wide_sha256": "4eff612ab66ba79ddc493eb84a6bdafaba233bbc8fc787eb22ea837f6e74e126",
+      "local_sha256": "17f532f59228bd4328e964693f4d7c0147560c56697b1bbcbfa6873aee7f5661",
+      "authors_sha256": "a6c0ddb7352e6bf237a43742aef863fabd55d58cb1cb722d1cf015a2a9efc00d",
+      "exposure": {
+        "deterministic": {
+          "local": {
+            "top_share": 0.44992215879605607,
+            "distinct": 209,
+            "coverage": 0.011336515513126491,
+            "author_ratio": 1.0,
+            "diversity": 0.6171754501398663
+          },
+          "restricted": {
+            "top_share": 0.44992215879605607,
+            "distinct": 209,
+            "coverage": 0.011336515513126491,
+            "author_ratio": 1.0,
+            "diversity": 0.6177443456677558
+          },
+          "wide": {
+            "top_share": 0.44992215879605607,
+            "distinct": 209,
+            "coverage": 0.002640956304177513,
+            "author_ratio": 1.0,
+            "diversity": 0.6177443456677558
+          },
+          "author": {
+            "top_share": 0.44992215879605607,
+            "distinct": 1551,
+            "coverage": 0.01959867573100154,
+            "author_ratio": 1.0,
+            "diversity": 0.6944889289815547
+          },
+          "pairs": {
+            "top_share": 0.44992215879605607,
+            "distinct": 473,
+            "coverage": 0.005976901109454371,
+            "author_ratio": 1.0,
+            "diversity": 0.6568930555084036
+          },
+          "mixed": {
+            "top_share": 0.44992215879605607,
+            "distinct": 1655,
+            "coverage": 0.020912835805807578,
+            "author_ratio": 1.0,
+            "diversity": 0.7332176358152526
+          }
+        }
+      },
+      "counts": {
+        "local": {
+          "reachable": 3150,
+          "retrieved": 927,
+          "hits": 160,
+          "new_retrieved": 0,
+          "new_hits": 0
+        },
+        "restricted": {
+          "reachable": 3150,
+          "retrieved": 950,
+          "hits": 165,
+          "new_retrieved": 0,
+          "new_hits": 0
+        },
+        "wide": {
+          "reachable": 3661,
+          "retrieved": 950,
+          "hits": 165,
+          "new_retrieved": 0,
+          "new_hits": 0
+        },
+        "author": {
+          "reachable": 3661,
+          "retrieved": 972,
+          "hits": 182,
+          "new_retrieved": 29,
+          "new_hits": 4
+        },
+        "pairs": {
+          "reachable": 3661,
+          "retrieved": 1102,
+          "hits": 183,
+          "new_retrieved": 8,
+          "new_hits": 1
+        },
+        "mixed": {
+          "reachable": 3661,
+          "retrieved": 1102,
+          "hits": 197,
+          "new_retrieved": 35,
+          "new_hits": 4
+        }
+      },
+      "users": 1302,
+      "users_sha256": "6ee0fe5c44a2af0ba0e5e8210064e53d47bb263d1dab186e0097b23e4257fe1f",
+      "arms": {
+        "local": {
+          "reach": 0.5269041339760967,
+          "recall200": 0.1850376876958653,
+          "recall": 0.03777831119457812,
+          "ndcg": 0.029317134633456025
+        },
+        "restricted": {
+          "reach": 0.5269041339760967,
+          "recall200": 0.1946242664441133,
+          "recall": 0.037885210965456384,
+          "ndcg": 0.02966699425220803
+        },
+        "wide": {
+          "reach": 0.5965957668766375,
+          "recall200": 0.1946242664441133,
+          "recall": 0.037885210965456384,
+          "ndcg": 0.02966699425220803
+        },
+        "author": {
+          "reach": 0.5965957668766375,
+          "recall200": 0.20010674373313328,
+          "recall": 0.0430663933547801,
+          "ndcg": 0.029106705694399354
+        },
+        "pairs": {
+          "reach": 0.5965957668766375,
+          "recall200": 0.22312807384725605,
+          "recall": 0.04397258628286242,
+          "ndcg": 0.03378747465016117
+        },
+        "mixed": {
+          "reach": 0.5965957668766375,
+          "recall200": 0.22370371559915894,
+          "recall": 0.047284091725704275,
+          "ndcg": 0.03153858788682335
+        }
+      },
+      "comparisons": [
+        {
+          "left": "wide",
+          "right": "mixed",
+          "recall200": {
+            "delta": 0.02907944915504566,
+            "interval": [
+              0.02070035668685432,
+              0.03791249743864387
+            ],
+            "gained": 173,
+            "tied": 1072,
+            "lost": 57
+          },
+          "ndcg": {
+            "delta": 0.0018715936346153188,
+            "interval": [
+              -0.0013182172492987745,
+              0.005273324815626926
+            ],
+            "gained": 59,
+            "tied": 1114,
+            "lost": 129
+          }
+        },
+        {
+          "left": "local",
+          "right": "restricted",
+          "recall200": {
+            "delta": 0.009586578748248007,
+            "interval": [
+              0.001039045174807113,
+              0.0179414669651664
+            ],
+            "gained": 124,
+            "tied": 1073,
+            "lost": 105
+          },
+          "ndcg": {
+            "delta": 0.0003498596187520033,
+            "interval": [
+              -0.0007751656077770403,
+              0.0013414655309532512
+            ],
+            "gained": 28,
+            "tied": 1257,
+            "lost": 17
+          }
+        },
+        {
+          "left": "restricted",
+          "right": "wide",
+          "recall200": {
+            "delta": 0.0,
+            "interval": null,
+            "gained": 0,
+            "tied": 1302,
+            "lost": 0
+          },
+          "ndcg": {
+            "delta": 0.0,
+            "interval": null,
+            "gained": 0,
+            "tied": 1302,
+            "lost": 0
+          }
+        },
+        {
+          "left": "wide",
+          "right": "author",
+          "recall200": {
+            "delta": 0.005482477289019994,
+            "interval": [
+              -0.00115792004515102,
+              0.012319066659856728
+            ],
+            "gained": 86,
+            "tied": 1144,
+            "lost": 72
+          },
+          "ndcg": {
+            "delta": -0.0005602885578086757,
+            "interval": [
+              -0.0033454970627476857,
+              0.0023347692848044136
+            ],
+            "gained": 36,
+            "tied": 1130,
+            "lost": 136
+          }
+        },
+        {
+          "left": "wide",
+          "right": "pairs",
+          "recall200": {
+            "delta": 0.02850380740314277,
+            "interval": [
+              0.02150381071568439,
+              0.035938099488761185
+            ],
+            "gained": 146,
+            "tied": 1139,
+            "lost": 17
+          },
+          "ndcg": {
+            "delta": 0.004120480397953144,
+            "interval": [
+              0.0018050868032660943,
+              0.006902373223477677
+            ],
+            "gained": 37,
+            "tied": 1231,
+            "lost": 34
+          }
+        },
+        {
+          "left": "local",
+          "right": "mixed",
+          "recall200": {
+            "delta": 0.03866602790329367,
+            "interval": [
+              0.028348920335760405,
+              0.0491512829328785
+            ],
+            "gained": 227,
+            "tied": 988,
+            "lost": 87
+          },
+          "ndcg": {
+            "delta": 0.002221453253367322,
+            "interval": [
+              -0.0008329535828962283,
+              0.005551417963898529
+            ],
+            "gained": 56,
+            "tied": 1119,
+            "lost": 127
+          }
+        },
+        {
+          "left": "author",
+          "right": "mixed",
+          "recall200": {
+            "delta": 0.02359697186602567,
+            "interval": [
+              0.01650218361829161,
+              0.030671221615992072
+            ],
+            "gained": 128,
+            "tied": 1157,
+            "lost": 17
+          },
+          "ndcg": {
+            "delta": 0.0024318821924239945,
+            "interval": [
+              0.0002969787542542809,
+              0.004788736729000113
+            ],
+            "gained": 34,
+            "tied": 1206,
+            "lost": 62
+          }
+        },
+        {
+          "left": "pairs",
+          "right": "mixed",
+          "recall200": {
+            "delta": 0.0005756417519028915,
+            "interval": [
+              -0.005819838134845917,
+              0.006935671965243742
+            ],
+            "gained": 70,
+            "tied": 1156,
+            "lost": 76
+          },
+          "ndcg": {
+            "delta": -0.0022488867633378242,
+            "interval": [
+              -0.005314213399642384,
+              0.0007871862211271432
+            ],
+            "gained": 35,
+            "tied": 1119,
+            "lost": 148
+          }
+        }
+      ]
+    },
+    {
+      "weeks": [
+        19,
+        20
+      ],
+      "runs": [
+        {
+          "order": [
+            "local",
+            "restricted",
+            "wide",
+            "author",
+            "pairs",
+            "mixed"
+          ],
+          "ns": {
+            "prepare": 42622900,
+            "local_heat": 24147400,
+            "catalog": 52452400,
+            "positives": 32457100,
+            "popularity": 118166000,
+            "restrict": 5508600,
+            "anchors": 67071600,
+            "author_index": 30426900,
+            "pair_index": 230106300,
+            "retrieve_local": 89958600,
+            "allocate_local": 23037500,
+            "retrieve_restricted": 91298300,
+            "allocate_restricted": 41788000,
+            "retrieve_wide": 88657600,
+            "allocate_wide": 21652300,
+            "retrieve_author": 154895900,
+            "allocate_author": 31108000,
+            "retrieve_pairs": 1769292500,
+            "allocate_pairs": 26856800,
+            "retrieve_mixed": 1769136000,
+            "allocate_mixed": 32435900
+          },
+          "hashes": {
+            "local": "9bffe47279a758669f2353a94c69ed7481e8942f96c4a4fc9e5aa9a582d5d32c",
+            "restricted": "d96b2ecebead125fbe44dced2f2dc83e1963693dbb5a127931297171dfeab8d3",
+            "wide": "d96b2ecebead125fbe44dced2f2dc83e1963693dbb5a127931297171dfeab8d3",
+            "author": "d20b1fc1e37e60847d8950b72a45fc6ff8cccb700d5fac2f0564ccebff57fe67",
+            "pairs": "1183898ef379c834163ddd7cdef06660813fcfba92d74c3711667e94f431e9b6",
+            "mixed": "9e7a7f2a433d5da1e3e9be25dcfa8342afb121d3ff617ee6f4b1241814f0723b"
+          }
+        },
+        {
+          "order": [
+            "restricted",
+            "wide",
+            "author",
+            "pairs",
+            "mixed",
+            "local"
+          ],
+          "ns": {
+            "prepare": 45278000,
+            "local_heat": 9539400,
+            "catalog": 54042600,
+            "positives": 31418800,
+            "popularity": 138149100,
+            "restrict": 6533600,
+            "anchors": 61985000,
+            "author_index": 31053400,
+            "pair_index": 250422200,
+            "retrieve_restricted": 89800100,
+            "allocate_restricted": 21718000,
+            "retrieve_wide": 91781500,
+            "allocate_wide": 25873000,
+            "retrieve_author": 158898800,
+            "allocate_author": 30756600,
+            "retrieve_pairs": 1752019500,
+            "allocate_pairs": 28914800,
+            "retrieve_mixed": 1764096900,
+            "allocate_mixed": 32224400,
+            "retrieve_local": 85768400,
+            "allocate_local": 21445700
+          },
+          "hashes": {
+            "restricted": "d96b2ecebead125fbe44dced2f2dc83e1963693dbb5a127931297171dfeab8d3",
+            "wide": "d96b2ecebead125fbe44dced2f2dc83e1963693dbb5a127931297171dfeab8d3",
+            "author": "d20b1fc1e37e60847d8950b72a45fc6ff8cccb700d5fac2f0564ccebff57fe67",
+            "pairs": "1183898ef379c834163ddd7cdef06660813fcfba92d74c3711667e94f431e9b6",
+            "mixed": "9e7a7f2a433d5da1e3e9be25dcfa8342afb121d3ff617ee6f4b1241814f0723b",
+            "local": "9bffe47279a758669f2353a94c69ed7481e8942f96c4a4fc9e5aa9a582d5d32c"
+          }
+        },
+        {
+          "order": [
+            "wide",
+            "author",
+            "pairs",
+            "mixed",
+            "local",
+            "restricted"
+          ],
+          "ns": {
+            "prepare": 40337000,
+            "local_heat": 9582800,
+            "catalog": 54903100,
+            "positives": 31521200,
+            "popularity": 121511300,
+            "restrict": 6473100,
+            "anchors": 63461600,
+            "author_index": 68650900,
+            "pair_index": 238490500,
+            "retrieve_wide": 87837700,
+            "allocate_wide": 20700300,
+            "retrieve_author": 137477800,
+            "allocate_author": 29499700,
+            "retrieve_pairs": 2108177800,
+            "allocate_pairs": 31868700,
+            "retrieve_mixed": 2959878400,
+            "allocate_mixed": 42574600,
+            "retrieve_local": 133162800,
+            "allocate_local": 34198100,
+            "retrieve_restricted": 112127400,
+            "allocate_restricted": 22969000
+          },
+          "hashes": {
+            "wide": "d96b2ecebead125fbe44dced2f2dc83e1963693dbb5a127931297171dfeab8d3",
+            "author": "d20b1fc1e37e60847d8950b72a45fc6ff8cccb700d5fac2f0564ccebff57fe67",
+            "pairs": "1183898ef379c834163ddd7cdef06660813fcfba92d74c3711667e94f431e9b6",
+            "mixed": "9e7a7f2a433d5da1e3e9be25dcfa8342afb121d3ff617ee6f4b1241814f0723b",
+            "local": "9bffe47279a758669f2353a94c69ed7481e8942f96c4a4fc9e5aa9a582d5d32c",
+            "restricted": "d96b2ecebead125fbe44dced2f2dc83e1963693dbb5a127931297171dfeab8d3"
+          }
+        },
+        {
+          "order": [
+            "author",
+            "pairs",
+            "mixed",
+            "local",
+            "restricted",
+            "wide"
+          ],
+          "ns": {
+            "prepare": 48977000,
+            "local_heat": 10969500,
+            "catalog": 55993600,
+            "positives": 36706100,
+            "popularity": 140848700,
+            "restrict": 6716300,
+            "anchors": 70403900,
+            "author_index": 66458500,
+            "pair_index": 263078700,
+            "retrieve_author": 175189900,
+            "allocate_author": 36365400,
+            "retrieve_pairs": 2212754100,
+            "allocate_pairs": 31547300,
+            "retrieve_mixed": 1940480600,
+            "allocate_mixed": 32148100,
+            "retrieve_local": 88106300,
+            "allocate_local": 23584900,
+            "retrieve_restricted": 109261900,
+            "allocate_restricted": 21189600,
+            "retrieve_wide": 86960000,
+            "allocate_wide": 25310300
+          },
+          "hashes": {
+            "author": "d20b1fc1e37e60847d8950b72a45fc6ff8cccb700d5fac2f0564ccebff57fe67",
+            "pairs": "1183898ef379c834163ddd7cdef06660813fcfba92d74c3711667e94f431e9b6",
+            "mixed": "9e7a7f2a433d5da1e3e9be25dcfa8342afb121d3ff617ee6f4b1241814f0723b",
+            "local": "9bffe47279a758669f2353a94c69ed7481e8942f96c4a4fc9e5aa9a582d5d32c",
+            "restricted": "d96b2ecebead125fbe44dced2f2dc83e1963693dbb5a127931297171dfeab8d3",
+            "wide": "d96b2ecebead125fbe44dced2f2dc83e1963693dbb5a127931297171dfeab8d3"
+          }
+        }
+      ],
+      "flow": {
+        "rows": 8515,
+        "positive": 5911,
+        "cold_user": 174,
+        "seen": 0,
+        "duplicate": 0,
+        "targets": 5737
+      },
+      "targets_sha256": "097ef7302a7a75e2ee5cf34b57bc164b586d0443b7af728dd76154512f5c72be",
+      "local": 22261,
+      "wide": 96098,
+      "wide_sha256": "7798c72a1846dbab464c96517584c44ecab20fda615abd389f7ef6b291269455",
+      "local_sha256": "a6d4473eef4b733b24921316d328f0cbd7b1d7ce50a5b90391a66b9a9d9fb103",
+      "authors_sha256": "5825286de21765ff40d676f27889b96d39b09589f6d025405f9e253cd9947dc1",
+      "exposure": {
+        "deterministic": {
+          "local": {
+            "top_share": 0.44992215879605607,
+            "distinct": 214,
+            "coverage": 0.00961322492251022,
+            "author_ratio": 1.0,
+            "diversity": 0.6153967153113568
+          },
+          "restricted": {
+            "top_share": 0.44992215879605607,
+            "distinct": 213,
+            "coverage": 0.009568303310722788,
+            "author_ratio": 1.0,
+            "diversity": 0.6154275931305744
+          },
+          "wide": {
+            "top_share": 0.44992215879605607,
+            "distinct": 213,
+            "coverage": 0.0022164873358446586,
+            "author_ratio": 1.0,
+            "diversity": 0.6154275931305744
+          },
+          "author": {
+            "top_share": 0.44992215879605607,
+            "distinct": 1533,
+            "coverage": 0.015952465191783387,
+            "author_ratio": 1.0,
+            "diversity": 0.7020948956755426
+          },
+          "pairs": {
+            "top_share": 0.44992215879605607,
+            "distinct": 428,
+            "coverage": 0.004453786759349831,
+            "author_ratio": 1.0,
+            "diversity": 0.6525853033435882
+          },
+          "mixed": {
+            "top_share": 0.44992215879605607,
+            "distinct": 1629,
+            "coverage": 0.01695144539948802,
+            "author_ratio": 1.0,
+            "diversity": 0.7381082943857873
+          }
+        }
+      },
+      "counts": {
+        "local": {
+          "reachable": 2959,
+          "retrieved": 560,
+          "hits": 74,
+          "new_retrieved": 0,
+          "new_hits": 0
+        },
+        "restricted": {
+          "reachable": 2959,
+          "retrieved": 599,
+          "hits": 78,
+          "new_retrieved": 0,
+          "new_hits": 0
+        },
+        "wide": {
+          "reachable": 3517,
+          "retrieved": 599,
+          "hits": 78,
+          "new_retrieved": 0,
+          "new_hits": 0
+        },
+        "author": {
+          "reachable": 3517,
+          "retrieved": 615,
+          "hits": 87,
+          "new_retrieved": 22,
+          "new_hits": 1
+        },
+        "pairs": {
+          "reachable": 3517,
+          "retrieved": 705,
+          "hits": 89,
+          "new_retrieved": 4,
+          "new_hits": 0
+        },
+        "mixed": {
+          "reachable": 3517,
+          "retrieved": 728,
+          "hits": 103,
+          "new_retrieved": 25,
+          "new_hits": 1
+        }
+      },
+      "users": 1276,
+      "users_sha256": "611cb63bee408f9c3d8758c3717b2ab3ab7d4eb699d671748d0ea4ef8aeadff4",
+      "arms": {
+        "local": {
+          "reach": 0.5492818166766743,
+          "recall200": 0.11415582239964568,
+          "recall": 0.01890467052104983,
+          "ndcg": 0.012838204272465374
+        },
+        "restricted": {
+          "reach": 0.5492818166766743,
+          "recall200": 0.1226527421319385,
+          "recall": 0.020310644380001745,
+          "ndcg": 0.013883469756188215
+        },
+        "wide": {
+          "reach": 0.6325302840979915,
+          "recall200": 0.1226527421319385,
+          "recall": 0.020310644380001745,
+          "ndcg": 0.013883469756188215
+        },
+        "author": {
+          "reach": 0.6325302840979915,
+          "recall200": 0.1246179620144467,
+          "recall": 0.021720289021886385,
+          "ndcg": 0.014248690111505083
+        },
+        "pairs": {
+          "reach": 0.6325302840979915,
+          "recall200": 0.1475919999753359,
+          "recall": 0.024004667071869268,
+          "ndcg": 0.016125347538738146
+        },
+        "mixed": {
+          "reach": 0.6325302840979915,
+          "recall200": 0.15309950885344645,
+          "recall": 0.027181035933456176,
+          "ndcg": 0.01663116663068216
+        }
+      },
+      "comparisons": [
+        {
+          "left": "wide",
+          "right": "mixed",
+          "recall200": {
+            "delta": 0.030446766721507947,
+            "interval": [
+              0.021208202454778745,
+              0.040190697929002116
+            ],
+            "gained": 156,
+            "tied": 1068,
+            "lost": 52
+          },
+          "ndcg": {
+            "delta": 0.0027476968744939425,
+            "interval": [
+              7.050422199189241e-05,
+              0.005515893264512347
+            ],
+            "gained": 47,
+            "tied": 1168,
+            "lost": 61
+          }
+        },
+        {
+          "left": "local",
+          "right": "restricted",
+          "recall200": {
+            "delta": 0.00849691973229283,
+            "interval": [
+              0.001473094192452828,
+              0.015616518185375697
+            ],
+            "gained": 95,
+            "tied": 1121,
+            "lost": 60
+          },
+          "ndcg": {
+            "delta": 0.0010452654837228427,
+            "interval": [
+              -0.0006915953221487203,
+              0.00263744228279559
+            ],
+            "gained": 55,
+            "tied": 1201,
+            "lost": 20
+          }
+        },
+        {
+          "left": "restricted",
+          "right": "wide",
+          "recall200": {
+            "delta": 0.0,
+            "interval": null,
+            "gained": 0,
+            "tied": 1276,
+            "lost": 0
+          },
+          "ndcg": {
+            "delta": 0.0,
+            "interval": null,
+            "gained": 0,
+            "tied": 1276,
+            "lost": 0
+          }
+        },
+        {
+          "left": "wide",
+          "right": "author",
+          "recall200": {
+            "delta": 0.001965219882508202,
+            "interval": [
+              -0.0051682063589881325,
+              0.009320526963188858
+            ],
+            "gained": 77,
+            "tied": 1128,
+            "lost": 71
+          },
+          "ndcg": {
+            "delta": 0.0003652203553168667,
+            "interval": [
+              -0.002151658305200611,
+              0.0030820426285558733
+            ],
+            "gained": 27,
+            "tied": 1175,
+            "lost": 74
+          }
+        },
+        {
+          "left": "wide",
+          "right": "pairs",
+          "recall200": {
+            "delta": 0.024939257843397383,
+            "interval": [
+              0.017493201338937312,
+              0.033096493896481734
+            ],
+            "gained": 118,
+            "tied": 1136,
+            "lost": 22
+          },
+          "ndcg": {
+            "delta": 0.00224187778254993,
+            "interval": [
+              0.0009357854168137634,
+              0.003713166452084335
+            ],
+            "gained": 30,
+            "tied": 1223,
+            "lost": 23
+          }
+        },
+        {
+          "left": "local",
+          "right": "mixed",
+          "recall200": {
+            "delta": 0.03894368645380077,
+            "interval": [
+              0.028675933021145805,
+              0.04969168367612583
+            ],
+            "gained": 200,
+            "tied": 1019,
+            "lost": 57
+          },
+          "ndcg": {
+            "delta": 0.003792962358216785,
+            "interval": [
+              0.0007996666040804845,
+              0.0067830630397234335
+            ],
+            "gained": 52,
+            "tied": 1177,
+            "lost": 47
+          }
+        },
+        {
+          "left": "author",
+          "right": "mixed",
+          "recall200": {
+            "delta": 0.028481546838999745,
+            "interval": [
+              0.021364901293670812,
+              0.036407651155625484
+            ],
+            "gained": 113,
+            "tied": 1154,
+            "lost": 9
+          },
+          "ndcg": {
+            "delta": 0.0023824765191770756,
+            "interval": [
+              0.000681614914448318,
+              0.0041373279656156635
+            ],
+            "gained": 32,
+            "tied": 1212,
+            "lost": 32
+          }
+        },
+        {
+          "left": "pairs",
+          "right": "mixed",
+          "recall200": {
+            "delta": 0.005507508878110566,
+            "interval": [
+              -0.0007915689108072578,
+              0.01207314870479778
+            ],
+            "gained": 67,
+            "tied": 1155,
+            "lost": 54
+          },
+          "ndcg": {
+            "delta": 0.0005058190919440123,
+            "interval": [
+              -0.0019157162951476535,
+              0.003056765976358567
+            ],
+            "gained": 30,
+            "tied": 1182,
+            "lost": 64
+          }
+        }
+      ]
+    },
+    {
+      "weeks": [
+        23,
+        24
+      ],
+      "runs": [
+        {
+          "order": [
+            "local",
+            "restricted",
+            "wide",
+            "author",
+            "pairs",
+            "mixed"
+          ],
+          "ns": {
+            "prepare": 53039900,
+            "local_heat": 29507200,
+            "catalog": 66857700,
+            "positives": 32806200,
+            "popularity": 136482200,
+            "restrict": 8574300,
+            "anchors": 81382300,
+            "author_index": 80231500,
+            "pair_index": 256996600,
+            "retrieve_local": 98906000,
+            "allocate_local": 22190500,
+            "retrieve_restricted": 98854000,
+            "allocate_restricted": 23547400,
+            "retrieve_wide": 90856300,
+            "allocate_wide": 21635600,
+            "retrieve_author": 160552200,
+            "allocate_author": 29721200,
+            "retrieve_pairs": 1428252900,
+            "allocate_pairs": 28338100,
+            "retrieve_mixed": 1455102400,
+            "allocate_mixed": 32522200
+          },
+          "hashes": {
+            "local": "01b25b9cc98e8dbd9e94ce8704f27ce053586ff206551d0a6e2fa9ad7fc2e807",
+            "restricted": "2927ecdc0ff760f145f63737578e9017fc310f5185f8142c3e17a84686bb2efc",
+            "wide": "2927ecdc0ff760f145f63737578e9017fc310f5185f8142c3e17a84686bb2efc",
+            "author": "4e996033292545928ea4c4940995f9c3354f83354367e5d00a4a9f203585f398",
+            "pairs": "36e4e372e6e980c8f0c03eb55a229df1dc96a112a7ea54ee686c07e2826e2238",
+            "mixed": "971f2dc0746cc9dadd402b7a619115e42a03e5847f60a354132202f0c25216e8"
+          }
+        },
+        {
+          "order": [
+            "restricted",
+            "wide",
+            "author",
+            "pairs",
+            "mixed",
+            "local"
+          ],
+          "ns": {
+            "prepare": 47527500,
+            "local_heat": 10385500,
+            "catalog": 67249000,
+            "positives": 33065200,
+            "popularity": 141925700,
+            "restrict": 7861500,
+            "anchors": 72727600,
+            "author_index": 69184300,
+            "pair_index": 259815300,
+            "retrieve_restricted": 91374600,
+            "allocate_restricted": 23130300,
+            "retrieve_wide": 90210800,
+            "allocate_wide": 21388100,
+            "retrieve_author": 153912400,
+            "allocate_author": 30640000,
+            "retrieve_pairs": 1811362500,
+            "allocate_pairs": 33780200,
+            "retrieve_mixed": 1462339800,
+            "allocate_mixed": 34648200,
+            "retrieve_local": 94285600,
+            "allocate_local": 21164200
+          },
+          "hashes": {
+            "restricted": "2927ecdc0ff760f145f63737578e9017fc310f5185f8142c3e17a84686bb2efc",
+            "wide": "2927ecdc0ff760f145f63737578e9017fc310f5185f8142c3e17a84686bb2efc",
+            "author": "4e996033292545928ea4c4940995f9c3354f83354367e5d00a4a9f203585f398",
+            "pairs": "36e4e372e6e980c8f0c03eb55a229df1dc96a112a7ea54ee686c07e2826e2238",
+            "mixed": "971f2dc0746cc9dadd402b7a619115e42a03e5847f60a354132202f0c25216e8",
+            "local": "01b25b9cc98e8dbd9e94ce8704f27ce053586ff206551d0a6e2fa9ad7fc2e807"
+          }
+        },
+        {
+          "order": [
+            "wide",
+            "author",
+            "pairs",
+            "mixed",
+            "local",
+            "restricted"
+          ],
+          "ns": {
+            "prepare": 76226700,
+            "local_heat": 15979400,
+            "catalog": 106833100,
+            "positives": 41267500,
+            "popularity": 178873000,
+            "restrict": 7733900,
+            "anchors": 79844500,
+            "author_index": 42681300,
+            "pair_index": 274872400,
+            "retrieve_wide": 89383600,
+            "allocate_wide": 21498000,
+            "retrieve_author": 162144200,
+            "allocate_author": 32033400,
+            "retrieve_pairs": 1533964200,
+            "allocate_pairs": 30756200,
+            "retrieve_mixed": 1523963400,
+            "allocate_mixed": 41778200,
+            "retrieve_local": 101063900,
+            "allocate_local": 22506900,
+            "retrieve_restricted": 127937200,
+            "allocate_restricted": 24186500
+          },
+          "hashes": {
+            "wide": "2927ecdc0ff760f145f63737578e9017fc310f5185f8142c3e17a84686bb2efc",
+            "author": "4e996033292545928ea4c4940995f9c3354f83354367e5d00a4a9f203585f398",
+            "pairs": "36e4e372e6e980c8f0c03eb55a229df1dc96a112a7ea54ee686c07e2826e2238",
+            "mixed": "971f2dc0746cc9dadd402b7a619115e42a03e5847f60a354132202f0c25216e8",
+            "local": "01b25b9cc98e8dbd9e94ce8704f27ce053586ff206551d0a6e2fa9ad7fc2e807",
+            "restricted": "2927ecdc0ff760f145f63737578e9017fc310f5185f8142c3e17a84686bb2efc"
+          }
+        },
+        {
+          "order": [
+            "author",
+            "pairs",
+            "mixed",
+            "local",
+            "restricted",
+            "wide"
+          ],
+          "ns": {
+            "prepare": 52037400,
+            "local_heat": 12118200,
+            "catalog": 66958200,
+            "positives": 35776100,
+            "popularity": 158438300,
+            "restrict": 8156100,
+            "anchors": 75801400,
+            "author_index": 58855100,
+            "pair_index": 276866300,
+            "retrieve_author": 184511100,
+            "allocate_author": 38107400,
+            "retrieve_pairs": 2059140800,
+            "allocate_pairs": 35756200,
+            "retrieve_mixed": 1831708600,
+            "allocate_mixed": 42551600,
+            "retrieve_local": 145910700,
+            "allocate_local": 31483900,
+            "retrieve_restricted": 103369600,
+            "allocate_restricted": 21583500,
+            "retrieve_wide": 91347200,
+            "allocate_wide": 23968200
+          },
+          "hashes": {
+            "author": "4e996033292545928ea4c4940995f9c3354f83354367e5d00a4a9f203585f398",
+            "pairs": "36e4e372e6e980c8f0c03eb55a229df1dc96a112a7ea54ee686c07e2826e2238",
+            "mixed": "971f2dc0746cc9dadd402b7a619115e42a03e5847f60a354132202f0c25216e8",
+            "local": "01b25b9cc98e8dbd9e94ce8704f27ce053586ff206551d0a6e2fa9ad7fc2e807",
+            "restricted": "2927ecdc0ff760f145f63737578e9017fc310f5185f8142c3e17a84686bb2efc",
+            "wide": "2927ecdc0ff760f145f63737578e9017fc310f5185f8142c3e17a84686bb2efc"
+          }
+        }
+      ],
+      "flow": {
+        "rows": 9457,
+        "positive": 7127,
+        "cold_user": 204,
+        "seen": 0,
+        "duplicate": 0,
+        "targets": 6923
+      },
+      "targets_sha256": "40e2174569523ce54acd02c7f3cca4873c11cee02f5cf7e5aa6133178626f121",
+      "local": 26191,
+      "wide": 113942,
+      "wide_sha256": "f127f12bf7f14ece8704bc8d43daf2ecbaaca648bf96a63e321305bd8feab1ea",
+      "local_sha256": "9a2397e2ba4cedca773074efad252e3531957122e1c97775c4fd660fb8952308",
+      "authors_sha256": "03dba446c9ff28b31cdbeb62369f0ddbd3ed7c19bc4f9c394881da7e68b197f9",
+      "exposure": {
+        "deterministic": {
+          "local": {
+            "top_share": 0.44992215879605607,
+            "distinct": 210,
+            "coverage": 0.008018021457752662,
+            "author_ratio": 1.0,
+            "diversity": 0.6202806378829349
+          },
+          "restricted": {
+            "top_share": 0.44992215879605607,
+            "distinct": 210,
+            "coverage": 0.008018021457752662,
+            "author_ratio": 1.0,
+            "diversity": 0.6204765746205881
+          },
+          "wide": {
+            "top_share": 0.44992215879605607,
+            "distinct": 210,
+            "coverage": 0.0018430429516771692,
+            "author_ratio": 1.0,
+            "diversity": 0.6204765746205881
+          },
+          "author": {
+            "top_share": 0.44992215879605607,
+            "distinct": 1628,
+            "coverage": 0.014287971073002054,
+            "author_ratio": 1.0,
+            "diversity": 0.6986177730140792
+          },
+          "pairs": {
+            "top_share": 0.44992215879605607,
+            "distinct": 473,
+            "coverage": 0.004151234838777624,
+            "author_ratio": 1.0,
+            "diversity": 0.6795571053741956
+          },
+          "mixed": {
+            "top_share": 0.44992215879605607,
+            "distinct": 1717,
+            "coverage": 0.015069070228712855,
+            "author_ratio": 1.0,
+            "diversity": 0.7562900488817972
+          }
+        }
+      },
+      "counts": {
+        "local": {
+          "reachable": 4105,
+          "retrieved": 779,
+          "hits": 45,
+          "new_retrieved": 0,
+          "new_hits": 0
+        },
+        "restricted": {
+          "reachable": 4105,
+          "retrieved": 802,
+          "hits": 51,
+          "new_retrieved": 0,
+          "new_hits": 0
+        },
+        "wide": {
+          "reachable": 4626,
+          "retrieved": 802,
+          "hits": 51,
+          "new_retrieved": 0,
+          "new_hits": 0
+        },
+        "author": {
+          "reachable": 4626,
+          "retrieved": 815,
+          "hits": 73,
+          "new_retrieved": 11,
+          "new_hits": 2
+        },
+        "pairs": {
+          "reachable": 4626,
+          "retrieved": 1088,
+          "hits": 106,
+          "new_retrieved": 4,
+          "new_hits": 0
+        },
+        "mixed": {
+          "reachable": 4626,
+          "retrieved": 1078,
+          "hits": 129,
+          "new_retrieved": 15,
+          "new_hits": 1
+        }
+      },
+      "users": 1328,
+      "users_sha256": "feceaf9ad3c10240d19c442244065a25473d67a213235acaf474ef529cddef8f",
+      "arms": {
+        "local": {
+          "reach": 0.5676408728813729,
+          "recall200": 0.12806962184818463,
+          "recall": 0.008130393247577208,
+          "ndcg": 0.005197349324961712
+        },
+        "restricted": {
+          "reach": 0.5676408728813729,
+          "recall200": 0.13079506428410836,
+          "recall": 0.008304763133638725,
+          "ndcg": 0.00624016567398057
+        },
+        "wide": {
+          "reach": 0.6453485876711651,
+          "recall200": 0.13079506428410836,
+          "recall": 0.008304763133638725,
+          "ndcg": 0.00624016567398057
+        },
+        "author": {
+          "reach": 0.6453485876711651,
+          "recall200": 0.13294758912348892,
+          "recall": 0.011998624210882016,
+          "ndcg": 0.010200676366317907
+        },
+        "pairs": {
+          "reach": 0.6453485876711651,
+          "recall200": 0.1710649982403284,
+          "recall": 0.020696758665873418,
+          "ndcg": 0.014153764102124307
+        },
+        "mixed": {
+          "reach": 0.6453485876711651,
+          "recall200": 0.16957160723188422,
+          "recall": 0.02391422716428185,
+          "ndcg": 0.016979741935083142
+        }
+      },
+      "comparisons": [
+        {
+          "left": "wide",
+          "right": "mixed",
+          "recall200": {
+            "delta": 0.03877654294777584,
+            "interval": [
+              0.029689439051206152,
+              0.0482995563721575
+            ],
+            "gained": 261,
+            "tied": 1010,
+            "lost": 57
+          },
+          "ndcg": {
+            "delta": 0.01073957626110257,
+            "interval": [
+              0.007567651017475243,
+              0.014098076264091416
+            ],
+            "gained": 102,
+            "tied": 1186,
+            "lost": 40
+          }
+        },
+        {
+          "left": "local",
+          "right": "restricted",
+          "recall200": {
+            "delta": 0.0027254424359237444,
+            "interval": [
+              -0.004236086858871256,
+              0.009458017052410934
+            ],
+            "gained": 118,
+            "tied": 1114,
+            "lost": 96
+          },
+          "ndcg": {
+            "delta": 0.0010428163490188585,
+            "interval": [
+              -0.0002397159251360326,
+              0.0023406479411705854
+            ],
+            "gained": 33,
+            "tied": 1270,
+            "lost": 25
+          }
+        },
+        {
+          "left": "restricted",
+          "right": "wide",
+          "recall200": {
+            "delta": 0.0,
+            "interval": null,
+            "gained": 0,
+            "tied": 1328,
+            "lost": 0
+          },
+          "ndcg": {
+            "delta": 0.0,
+            "interval": null,
+            "gained": 0,
+            "tied": 1328,
+            "lost": 0
+          }
+        },
+        {
+          "left": "wide",
+          "right": "author",
+          "recall200": {
+            "delta": 0.0021525248393805397,
+            "interval": [
+              -0.004370519331581863,
+              0.008592037837066867
+            ],
+            "gained": 88,
+            "tied": 1153,
+            "lost": 87
+          },
+          "ndcg": {
+            "delta": 0.003960510692337336,
+            "interval": [
+              0.0014848449697374667,
+              0.0065938259986473655
+            ],
+            "gained": 38,
+            "tied": 1245,
+            "lost": 45
+          }
+        },
+        {
+          "left": "wide",
+          "right": "pairs",
+          "recall200": {
+            "delta": 0.04026993395622003,
+            "interval": [
+              0.03263723576771973,
+              0.04833360632183163
+            ],
+            "gained": 251,
+            "tied": 1055,
+            "lost": 22
+          },
+          "ndcg": {
+            "delta": 0.007913598428143737,
+            "interval": [
+              0.005162655499634933,
+              0.010916722104314425
+            ],
+            "gained": 68,
+            "tied": 1226,
+            "lost": 34
+          }
+        },
+        {
+          "left": "local",
+          "right": "mixed",
+          "recall200": {
+            "delta": 0.041501985383699584,
+            "interval": [
+              0.031224042368299378,
+              0.05181238958484872
+            ],
+            "gained": 300,
+            "tied": 944,
+            "lost": 84
+          },
+          "ndcg": {
+            "delta": 0.01178239261012143,
+            "interval": [
+              0.008642839179761622,
+              0.015110790414599106
+            ],
+            "gained": 102,
+            "tied": 1197,
+            "lost": 29
+          }
+        },
+        {
+          "left": "author",
+          "right": "mixed",
+          "recall200": {
+            "delta": 0.036624018108395294,
+            "interval": [
+              0.029511159643058286,
+              0.04397529403827198
+            ],
+            "gained": 231,
+            "tied": 1079,
+            "lost": 18
+          },
+          "ndcg": {
+            "delta": 0.006779065568765236,
+            "interval": [
+              0.004533319054692218,
+              0.009255817003108431
+            ],
+            "gained": 71,
+            "tied": 1228,
+            "lost": 29
+          }
+        },
+        {
+          "left": "pairs",
+          "right": "mixed",
+          "recall200": {
+            "delta": -0.0014933910084441902,
+            "interval": [
+              -0.008001459584291042,
+              0.005052931755934838
+            ],
+            "gained": 72,
+            "tied": 1168,
+            "lost": 88
+          },
+          "ndcg": {
+            "delta": 0.0028259778329588355,
+            "interval": [
+              0.00023757727980847074,
+              0.00562474549695331
+            ],
+            "gained": 54,
+            "tied": 1215,
+            "lost": 59
+          }
+        }
+      ]
+    }
+  ],
+  "pooled": {
+    "users": 1651,
+    "users_sha256": "702879711fde2b5aaea20771a9f9fcb1c96c5ea03002f184d361f627b9982f97",
+    "arms": {
+      "local": {
+        "reach": 0.5573502476108989,
+        "recall200": 0.14754159956231133,
+        "recall": 0.02242489548386981,
+        "ndcg": 0.01558856995958073
+      },
+      "restricted": {
+        "reach": 0.5573502476108989,
+        "recall200": 0.15475813535654723,
+        "recall": 0.023188898709941782,
+        "ndcg": 0.016510686275833707
+      },
+      "wide": {
+        "reach": 0.6358274934549624,
+        "recall200": 0.15475813535654723,
+        "recall": 0.023188898709941782,
+        "ndcg": 0.016510686275833707
+      },
+      "author": {
+        "reach": 0.6358274934549624,
+        "recall200": 0.15871435065801126,
+        "recall": 0.027103356261481873,
+        "ndcg": 0.0180664911802179
+      },
+      "pairs": {
+        "reach": 0.6358274934549624,
+        "recall200": 0.1866118988770793,
+        "recall": 0.031256684712108476,
+        "ndcg": 0.021581429247605827
+      },
+      "mixed": {
+        "reach": 0.6358274934549624,
+        "recall200": 0.18868723376165772,
+        "recall": 0.03536127851888813,
+        "ndcg": 0.02230350551842321
+      }
+    },
+    "comparisons": [
+      {
+        "left": "wide",
+        "right": "mixed",
+        "recall200": {
+          "delta": 0.03392909840511049,
+          "interval": [
+            0.027325587020036634,
+            0.04075522283178661
+          ],
+          "gained": 469,
+          "tied": 1047,
+          "lost": 135
+        },
+        "ndcg": {
+          "delta": 0.005792819242589501,
+          "interval": [
+            0.0036893411736288067,
+            0.007994214590775404
+          ],
+          "gained": 198,
+          "tied": 1245,
+          "lost": 208
+        }
+      },
+      {
+        "left": "local",
+        "right": "restricted",
+        "recall200": {
+          "delta": 0.0072165357942359,
+          "interval": [
+            0.0020529024006628745,
+            0.01251792297100392
+          ],
+          "gained": 288,
+          "tied": 1159,
+          "lost": 204
+        },
+        "ndcg": {
+          "delta": 0.0009221163162529779,
+          "interval": [
+            7.107192746599928e-05,
+            0.0017689126382498172
+          ],
+          "gained": 111,
+          "tied": 1481,
+          "lost": 59
+        }
+      },
+      {
+        "left": "restricted",
+        "right": "wide",
+        "recall200": {
+          "delta": 0.0,
+          "interval": null,
+          "gained": 0,
+          "tied": 1651,
+          "lost": 0
+        },
+        "ndcg": {
+          "delta": 0.0,
+          "interval": null,
+          "gained": 0,
+          "tied": 1651,
+          "lost": 0
+        }
+      },
+      {
+        "left": "wide",
+        "right": "author",
+        "recall200": {
+          "delta": 0.003956215301464037,
+          "interval": [
+            -0.000990816103398596,
+            0.008842743676989449
+          ],
+          "gained": 209,
+          "tied": 1235,
+          "lost": 207
+        },
+        "ndcg": {
+          "delta": 0.0015558049043841928,
+          "interval": [
+            -0.0002765414771483747,
+            0.003481762138472815
+          ],
+          "gained": 95,
+          "tied": 1315,
+          "lost": 241
+        }
+      },
+      {
+        "left": "wide",
+        "right": "pairs",
+        "recall200": {
+          "delta": 0.03185376352053206,
+          "interval": [
+            0.02648373417439829,
+            0.03765717953938577
+          ],
+          "gained": 434,
+          "tied": 1162,
+          "lost": 55
+        },
+        "ndcg": {
+          "delta": 0.005070742971772122,
+          "interval": [
+            0.003578890204314914,
+            0.006720504459653505
+          ],
+          "gained": 130,
+          "tied": 1439,
+          "lost": 82
+        }
+      },
+      {
+        "left": "local",
+        "right": "mixed",
+        "recall200": {
+          "delta": 0.04114563419934639,
+          "interval": [
+            0.03335313396746606,
+            0.0486988857622883
+          ],
+          "gained": 567,
+          "tied": 912,
+          "lost": 172
+        },
+        "ndcg": {
+          "delta": 0.006714935558842479,
+          "interval": [
+            0.0046078120511110375,
+            0.008940417381324752
+          ],
+          "gained": 198,
+          "tied": 1270,
+          "lost": 183
+        }
+      },
+      {
+        "left": "author",
+        "right": "mixed",
+        "recall200": {
+          "delta": 0.02997288310364645,
+          "interval": [
+            0.025207747042112698,
+            0.03499924350959717
+          ],
+          "gained": 420,
+          "tied": 1195,
+          "lost": 36
+        },
+        "ndcg": {
+          "delta": 0.004237014338205308,
+          "interval": [
+            0.0028295576162158395,
+            0.0057849417334639745
+          ],
+          "gained": 135,
+          "tied": 1398,
+          "lost": 118
+        }
+      },
+      {
+        "left": "pairs",
+        "right": "mixed",
+        "recall200": {
+          "delta": 0.002075334884578424,
+          "interval": [
+            -0.002520043473323306,
+            0.006743049397729148
+          ],
+          "gained": 176,
+          "tied": 1284,
+          "lost": 191
+        },
+        "ndcg": {
+          "delta": 0.0007220762708173795,
+          "interval": [
+            -0.0010792203923796796,
+            0.0025743464934257407
+          ],
+          "gained": 112,
+          "tied": 1279,
+          "lost": 260
+        }
+      }
+    ]
+  },
+  "prior": {
+    "users": 1307,
+    "windows": [
+      {
+        "weeks": [
+          15,
+          16
+        ],
+        "users": 1007,
+        "local": 2050,
+        "expanded": 434,
+        "unseen": 1761
+      },
+      {
+        "weeks": [
+          19,
+          20
+        ],
+        "users": 961,
+        "local": 1861,
+        "expanded": 320,
+        "unseen": 1373
+      },
+      {
+        "weeks": [
+          23,
+          24
+        ],
+        "users": 1003,
+        "local": 2447,
+        "expanded": 371,
+        "unseen": 1569
+      }
+    ],
+    "seed_count": 3,
+    "local": 6358,
+    "expanded": 1125,
+    "unseen": 4703
+  },
+  "costs": {
+    "local": {
+      "passes_ms": [
+        490.9604,
+        595.113,
+        571.6338
+      ],
+      "median_ms": 571.6338
+    },
+    "restricted": {
+      "passes_ms": [
+        1138.6456,
+        1303.7051,
+        1208.489
+      ],
+      "median_ms": 1208.489
+    },
+    "wide": {
+      "passes_ms": [
+        1119.452,
+        1208.4591,
+        1163.0766
+      ],
+      "median_ms": 1163.0766
+    },
+    "author": {
+      "passes_ms": [
+        1624.9417,
+        1763.3576,
+        1801.1312
+      ],
+      "median_ms": 1763.3576
+    },
+    "pairs": {
+      "passes_ms": [
+        7631.7656,
+        7896.9676,
+        8549.2249
+      ],
+      "median_ms": 7896.9676
+    },
+    "mixed": {
+      "passes_ms": [
+        7597.3184,
+        8905.9137,
+        8312.9816
+      ],
+      "median_ms": 8312.9816
+    }
+  },
+  "gates": {
+    "local": {
+      "worst": {
+        "top_share": 0.44992215879605607,
+        "coverage": 0.008018021457752662,
+        "diversity": 0.6153967153113568,
+        "author_ratio": 1.0
+      },
+      "checks": {
+        "top_share": true,
+        "coverage": true,
+        "diversity": true,
+        "author_ratio": true,
+        "budget": true
+      },
+      "eligible": true
+    },
+    "restricted": {
+      "worst": {
+        "top_share": 0.44992215879605607,
+        "coverage": 0.008018021457752662,
+        "diversity": 0.6154275931305744,
+        "author_ratio": 1.0
+      },
+      "checks": {
+        "top_share": true,
+        "coverage": true,
+        "diversity": true,
+        "author_ratio": true,
+        "budget": true
+      },
+      "eligible": true
+    },
+    "wide": {
+      "worst": {
+        "top_share": 0.44992215879605607,
+        "coverage": 0.0018430429516771692,
+        "diversity": 0.6154275931305744,
+        "author_ratio": 1.0
+      },
+      "checks": {
+        "top_share": true,
+        "coverage": false,
+        "diversity": true,
+        "author_ratio": true,
+        "budget": true
+      },
+      "eligible": false
+    },
+    "author": {
+      "worst": {
+        "top_share": 0.44992215879605607,
+        "coverage": 0.014287971073002054,
+        "diversity": 0.6944889289815547,
+        "author_ratio": 1.0
+      },
+      "checks": {
+        "top_share": true,
+        "coverage": true,
+        "diversity": true,
+        "author_ratio": true,
+        "budget": true
+      },
+      "eligible": true
+    },
+    "pairs": {
+      "worst": {
+        "top_share": 0.44992215879605607,
+        "coverage": 0.004151234838777624,
+        "diversity": 0.6525853033435882,
+        "author_ratio": 1.0
+      },
+      "checks": {
+        "top_share": true,
+        "coverage": false,
+        "diversity": true,
+        "author_ratio": true,
+        "budget": true
+      },
+      "eligible": false
+    },
+    "mixed": {
+      "worst": {
+        "top_share": 0.44992215879605607,
+        "coverage": 0.015069070228712855,
+        "diversity": 0.7332176358152526,
+        "author_ratio": 1.0
+      },
+      "checks": {
+        "top_share": true,
+        "coverage": true,
+        "diversity": true,
+        "author_ratio": true,
+        "budget": true
+      },
+      "eligible": true
+    }
+  },
+  "measured_at": "2026-12-24T02:55:45.357816+00:00",
+  "environment": {
+    "os": "Windows-11-10.0.22631-SP0",
+    "cpu": "Intel64 Family 6 Model 191 Stepping 2, GenuineIntel",
+    "logical_cpus": 20,
+    "python": "3.14.0",
+    "numpy": "2.3.4",
+    "pandas": "2.3.3",
+    "threadpoolctl": "3.6.0",
+    "pools": [
+      {
+        "internal_api": "openblas",
+        "version": "0.3.30",
+        "num_threads": 1
+      }
+    ],
+    "clock": "perf_counter_ns"
+  },
+  "decision": {
+    "retrieval_gain": true,
+    "both_eligible": false,
+    "supported": false
+  }
+}

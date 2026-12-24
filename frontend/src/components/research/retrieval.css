@@ -1,0 +1,34 @@
+.retrieval-study {font-size:13px}
+.retrieval-study .review-head {gap:12px}
+.retrieval-study .review-head>span {color:var(--muted)}
+.retrieval-flow {
+  display:grid;grid-template-columns:auto repeat(3,auto 1fr);gap:16px;align-items:center;
+  margin:15px 0 10px;background:var(--subtle);padding:14px 22px;border-radius:10px;color:var(--muted)
+}
+.retrieval-flow>div {display:flex;gap:12px;align-items:center;justify-content:center}
+.retrieval-flow strong {color:var(--accent);font:650 25px var(--font-data)}
+.retrieval-flow>div:last-child strong {color:var(--teal)}
+.retrieval-study table {margin:14px 0;width:100%;white-space:nowrap}
+.app .retrieval-study .table-scroll :is(th,td) {height:auto;padding:10px 12px;text-align:right;font-size:13px}
+.app .retrieval-study .table-scroll th:first-child {text-align:left}
+.app .retrieval-study .table-scroll tbody th {background:transparent;color:var(--text)}
+.retrieval-grid .chosen,.prior-table tbody tr:first-child {background:var(--accent-soft)}
+.retrieval-grid .chosen th {box-shadow:inset 3px 0 var(--accent)}
+.retrieval-study tbody tr {height:auto}
+.retrieval-study .retrieval-grid tbody th:first-child {padding-left:12px}
+.retrieval-grid .fail {color:var(--rose);font-weight:600}
+.retrieval-pair {display:grid;grid-template-columns:1fr 1fr;gap:20px;margin:15px 0 18px}
+.retrieval-pair>div {padding:12px 15px;border-left:3px solid var(--accent);background:var(--subtle)}
+.retrieval-pair>div+div {border-color:var(--teal)}
+.retrieval-pair strong {margin-left:9px;color:var(--accent);font-size:18px}
+.retrieval-pair>div+div strong {color:var(--teal)}
+.retrieval-study .review-notes {margin-top:16px}
+.prior-share {display:grid;grid-template-columns:1fr 70px;align-items:center;gap:8px}
+.prior-share i,.prior-share b {display:block;height:9px;background:var(--border);border-radius:3px}
+.prior-share b {background:var(--teal)}
+@container (max-width:1000px) {
+  .retrieval-flow {gap:8px;padding:14px}
+  .retrieval-flow>div {gap:3px;flex-direction:column}
+  .retrieval-flow strong {font-size:20px}
+  .app .retrieval-study .table-scroll :is(th,td) {padding:10px 5px;font-size:12px}
+}
