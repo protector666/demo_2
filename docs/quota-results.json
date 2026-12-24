@@ -1,0 +1,3208 @@
+{
+  "plan": {
+    "dataset_id": "vk_lsvd",
+    "source_sha256": "7f9f5ebbae6362e72a59f6690fa12b0cb2471e7c54f78fa2b46dcb78820fbbb5",
+    "source_manifest_sha256": "f5c3f278990745c684c6c733e65fdfb8bef431ccbd62d6335972158aa06a4b71",
+    "excluded_version": "v2-eb544ef0f5c5a29653f014b4",
+    "excluded_sha256": "8146e877dacfd350186e6067d2ed01106bc3bf7dafa21a52ff1bddb6f679ce7e",
+    "history": [
+      0,
+      12
+    ],
+    "top_k": 10,
+    "relevance": "timespent > 3 or like. Initial warm users >=2 relevant distinct items. Score any unseen distinct relevant targets including outside catalog.",
+    "interval": {
+      "samples": 5000,
+      "seed": 2474,
+      "minimum_users": 30,
+      "level": 0.95,
+      "unit": "paired percentile bootstrap by user, suppress constant differences"
+    },
+    "schema": "vk-quota-v1",
+    "previous_sha256": "a511127a6ec934f7ce872dc0e19037816e217c32642a5a9f0608ed7caaaf1711",
+    "sample": {
+      "users": 2400,
+      "seed": 24074,
+      "order": "week 00-12 ascending SHA256(seed:user_id), exclude workspace and complete cohorts 18 through 23"
+    },
+    "windows": [
+      [
+        15,
+        16
+      ],
+      [
+        19,
+        20
+      ],
+      [
+        23,
+        24
+      ]
+    ],
+    "policies": [
+      "author",
+      "legacy",
+      "light",
+      "balanced",
+      "early",
+      "more"
+    ],
+    "ranking": "All use full historical catalog, full heat and identical author channel. Heat by distinct positive users in last two weeks, ties by string ID. Filter seen. As stage 23, legacy uses dictionary co-occurrence; balanced must match it exactly with compressed index. Deterministic.",
+    "depth": 200,
+    "allocation": "Order users by SHA256(21063:user_id); greedily take nine eligible items then scan from SHA256(21064:user_id) modulo depth for slot ten. At most one item per author per list, per-video cap floor(0.45*N). Never relax.",
+    "cap": 0.45,
+    "limits": {
+      "max_top_share": 0.6,
+      "min_coverage": 0.005,
+      "min_diversity": 0.5,
+      "min_author_ratio": 0.95,
+      "budget_ms": 6000
+    },
+    "diversity": "1 minus mean intersection size over all unordered distinct user pairs divided by 10. Author ratio is mean distinct authors per list divided by 10. Coverage over current catalog. Concentration top ten items' share of all positions.",
+    "timing": {
+      "threads": 1,
+      "repeats": 3,
+      "unit": "perf_counter_ns, one warmup then three rotated passes per cutoff. Include all required history processing, index, retrieval and allocation. Alternate reference and optimized index order. Exclude disk, static metadata, scoring, audit and hashes. Median of three cumulative sums over windows."
+    },
+    "contrasts": [
+      [
+        "author",
+        "balanced"
+      ],
+      [
+        "author",
+        "light"
+      ],
+      [
+        "author",
+        "early"
+      ],
+      [
+        "author",
+        "more"
+      ],
+      [
+        "light",
+        "balanced"
+      ],
+      [
+        "balanced",
+        "early"
+      ],
+      [
+        "early",
+        "more"
+      ],
+      [
+        "legacy",
+        "balanced"
+      ]
+    ],
+    "primary": "balanced minus author. Both must pass budget and exposure; paired user macro Recall@200 lower 95% bound >0 and NDCG@10 lower 95% bound >minimum_gain. Remaining schedules, window results and comparisons exploratory. No deployment.",
+    "minimum_gain": 0.001,
+    "personal": "Use up to 8 latest distinct positives (week desc, string ID asc). Author: all catalog items of those authors ordered by heat. Pairs: per user in last two weeks use latest 8 distinct positives. Sum undirected co-user counts against anchors, ties by heat then string ID. Alternate slots by schedule, skip repeats and seen, fall back to heat.",
+    "anchors": 8,
+    "schedules": {
+      "author": "HAHHH",
+      "legacy": "HAHPH",
+      "light": "HAHHHHAHPH",
+      "balanced": "HAHPH",
+      "early": "PAHHH",
+      "more": "PAHPH"
+    },
+    "audit": "For stage 23 mixed and every new arm, trace targets in full catalog outside cohort catalog. Partition retrieved targets by initial rank and final delivery. Check displacement and rescue, and paired delivered NDCG losses. Count targets once per user/window."
+  },
+  "plan_sha256": "19d06912c19841c8e48775a6365cf5c700b6e798efdca3298c8538687abe6008",
+  "sample": {
+    "pool": 81116,
+    "exclusions": [
+      1000,
+      8000,
+      4800,
+      2600,
+      2400,
+      2400,
+      2400
+    ],
+    "overlap": 0,
+    "selected": 2400,
+    "users_sha256": "e4d0c00aefe5f6c9849df2e6bbbdc2dc65117ed845623c35e5d992eed6517eba",
+    "warm": 1942,
+    "warm_sha256": "0376ad80c2c7c370408608fd51f8b95ad60975acfba0d95c76f24e5b000248a1",
+    "rows": 52925
+  },
+  "windows": [
+    {
+      "weeks": [
+        15,
+        16
+      ],
+      "runs": [
+        {
+          "order": [
+            "author",
+            "legacy",
+            "light",
+            "balanced",
+            "early",
+            "more"
+          ],
+          "index_order": [
+            "legacy",
+            "compact"
+          ],
+          "ns": {
+            "prepare": 39528900,
+            "catalog": 43861700,
+            "positives": 36193600,
+            "popularity": 122234900,
+            "anchors": 59041700,
+            "author_index": 58611000,
+            "needed": 1368300,
+            "legacy": 286732100,
+            "compact": 209522800,
+            "retrieve_author": 187539400,
+            "allocate_author": 26750800,
+            "retrieve_legacy": 2867885900,
+            "allocate_legacy": 34751600,
+            "retrieve_light": 656292200,
+            "allocate_light": 29540400,
+            "retrieve_balanced": 593904800,
+            "allocate_balanced": 30191200,
+            "retrieve_early": 601682900,
+            "allocate_early": 31148800,
+            "retrieve_more": 600771500,
+            "allocate_more": 36436300
+          },
+          "fills": {
+            "author": {
+              "H": 324135,
+              "A": 64265,
+              "P": 0
+            },
+            "legacy": {
+              "H": 252731,
+              "A": 64261,
+              "P": 71408
+            },
+            "light": {
+              "H": 287785,
+              "A": 64263,
+              "P": 36352
+            },
+            "balanced": {
+              "H": 252731,
+              "A": 64261,
+              "P": 71408
+            },
+            "early": {
+              "H": 252687,
+              "A": 64256,
+              "P": 71457
+            },
+            "more": {
+              "H": 185425,
+              "A": 64252,
+              "P": 138723
+            }
+          },
+          "hashes": {
+            "author": "c87215e67de0840ee45b490219f81119c9baec57642fd039ef4014e089e42db5",
+            "legacy": "f562ac1217e3df2107ad5f1344efb3eda160cf4bd7bcb8f1d403eac883348ef1",
+            "light": "01e4a30a48f9872e41a31097ae2e509ec768ec93435177aef5a303afe45283d8",
+            "balanced": "f562ac1217e3df2107ad5f1344efb3eda160cf4bd7bcb8f1d403eac883348ef1",
+            "early": "c425ea50e3b5c457f1e0e18f234bef77042a7f7851aaaf1b09e8dd45784ba73c",
+            "more": "7a074c4d0589b2831f0bff461c5184320195ac78475d834d6fd0355a01cbe177"
+          }
+        },
+        {
+          "order": [
+            "legacy",
+            "light",
+            "balanced",
+            "early",
+            "more",
+            "author"
+          ],
+          "index_order": [
+            "compact",
+            "legacy"
+          ],
+          "ns": {
+            "prepare": 40702700,
+            "catalog": 44637600,
+            "positives": 34172500,
+            "popularity": 125610300,
+            "anchors": 53805600,
+            "author_index": 32886800,
+            "needed": 1258500,
+            "compact": 202630700,
+            "legacy": 291387700,
+            "retrieve_legacy": 2848774600,
+            "allocate_legacy": 31591200,
+            "retrieve_light": 754138600,
+            "allocate_light": 61276100,
+            "retrieve_balanced": 760036400,
+            "allocate_balanced": 31129400,
+            "retrieve_early": 669232300,
+            "allocate_early": 28758900,
+            "retrieve_more": 618680600,
+            "allocate_more": 32019700,
+            "retrieve_author": 195052700,
+            "allocate_author": 27455100
+          },
+          "fills": {
+            "legacy": {
+              "H": 252731,
+              "A": 64261,
+              "P": 71408
+            },
+            "light": {
+              "H": 287785,
+              "A": 64263,
+              "P": 36352
+            },
+            "balanced": {
+              "H": 252731,
+              "A": 64261,
+              "P": 71408
+            },
+            "early": {
+              "H": 252687,
+              "A": 64256,
+              "P": 71457
+            },
+            "more": {
+              "H": 185425,
+              "A": 64252,
+              "P": 138723
+            },
+            "author": {
+              "H": 324135,
+              "A": 64265,
+              "P": 0
+            }
+          },
+          "hashes": {
+            "legacy": "f562ac1217e3df2107ad5f1344efb3eda160cf4bd7bcb8f1d403eac883348ef1",
+            "light": "01e4a30a48f9872e41a31097ae2e509ec768ec93435177aef5a303afe45283d8",
+            "balanced": "f562ac1217e3df2107ad5f1344efb3eda160cf4bd7bcb8f1d403eac883348ef1",
+            "early": "c425ea50e3b5c457f1e0e18f234bef77042a7f7851aaaf1b09e8dd45784ba73c",
+            "more": "7a074c4d0589b2831f0bff461c5184320195ac78475d834d6fd0355a01cbe177",
+            "author": "c87215e67de0840ee45b490219f81119c9baec57642fd039ef4014e089e42db5"
+          }
+        },
+        {
+          "order": [
+            "light",
+            "balanced",
+            "early",
+            "more",
+            "author",
+            "legacy"
+          ],
+          "index_order": [
+            "legacy",
+            "compact"
+          ],
+          "ns": {
+            "prepare": 41090700,
+            "catalog": 44405500,
+            "positives": 35087000,
+            "popularity": 115038700,
+            "anchors": 55463700,
+            "author_index": 33635400,
+            "needed": 1442100,
+            "legacy": 281471600,
+            "compact": 208247300,
+            "retrieve_light": 644808800,
+            "allocate_light": 27011500,
+            "retrieve_balanced": 617061400,
+            "allocate_balanced": 30014800,
+            "retrieve_early": 623267100,
+            "allocate_early": 30932000,
+            "retrieve_more": 623411000,
+            "allocate_more": 28475500,
+            "retrieve_author": 189736800,
+            "allocate_author": 27269900,
+            "retrieve_legacy": 3267197100,
+            "allocate_legacy": 30160800
+          },
+          "fills": {
+            "light": {
+              "H": 287785,
+              "A": 64263,
+              "P": 36352
+            },
+            "balanced": {
+              "H": 252731,
+              "A": 64261,
+              "P": 71408
+            },
+            "early": {
+              "H": 252687,
+              "A": 64256,
+              "P": 71457
+            },
+            "more": {
+              "H": 185425,
+              "A": 64252,
+              "P": 138723
+            },
+            "author": {
+              "H": 324135,
+              "A": 64265,
+              "P": 0
+            },
+            "legacy": {
+              "H": 252731,
+              "A": 64261,
+              "P": 71408
+            }
+          },
+          "hashes": {
+            "light": "01e4a30a48f9872e41a31097ae2e509ec768ec93435177aef5a303afe45283d8",
+            "balanced": "f562ac1217e3df2107ad5f1344efb3eda160cf4bd7bcb8f1d403eac883348ef1",
+            "early": "c425ea50e3b5c457f1e0e18f234bef77042a7f7851aaaf1b09e8dd45784ba73c",
+            "more": "7a074c4d0589b2831f0bff461c5184320195ac78475d834d6fd0355a01cbe177",
+            "author": "c87215e67de0840ee45b490219f81119c9baec57642fd039ef4014e089e42db5",
+            "legacy": "f562ac1217e3df2107ad5f1344efb3eda160cf4bd7bcb8f1d403eac883348ef1"
+          }
+        },
+        {
+          "order": [
+            "balanced",
+            "early",
+            "more",
+            "author",
+            "legacy",
+            "light"
+          ],
+          "index_order": [
+            "compact",
+            "legacy"
+          ],
+          "ns": {
+            "prepare": 40882600,
+            "catalog": 43907000,
+            "positives": 34635400,
+            "popularity": 114628200,
+            "anchors": 56062200,
+            "author_index": 34484700,
+            "needed": 1356300,
+            "compact": 212015300,
+            "legacy": 295728600,
+            "retrieve_balanced": 608853100,
+            "allocate_balanced": 29017500,
+            "retrieve_early": 615090200,
+            "allocate_early": 29271200,
+            "retrieve_more": 605837800,
+            "allocate_more": 30007900,
+            "retrieve_author": 193124400,
+            "allocate_author": 29485100,
+            "retrieve_legacy": 2804163800,
+            "allocate_legacy": 34093200,
+            "retrieve_light": 604745300,
+            "allocate_light": 29224700
+          },
+          "fills": {
+            "balanced": {
+              "H": 252731,
+              "A": 64261,
+              "P": 71408
+            },
+            "early": {
+              "H": 252687,
+              "A": 64256,
+              "P": 71457
+            },
+            "more": {
+              "H": 185425,
+              "A": 64252,
+              "P": 138723
+            },
+            "author": {
+              "H": 324135,
+              "A": 64265,
+              "P": 0
+            },
+            "legacy": {
+              "H": 252731,
+              "A": 64261,
+              "P": 71408
+            },
+            "light": {
+              "H": 287785,
+              "A": 64263,
+              "P": 36352
+            }
+          },
+          "hashes": {
+            "balanced": "f562ac1217e3df2107ad5f1344efb3eda160cf4bd7bcb8f1d403eac883348ef1",
+            "early": "c425ea50e3b5c457f1e0e18f234bef77042a7f7851aaaf1b09e8dd45784ba73c",
+            "more": "7a074c4d0589b2831f0bff461c5184320195ac78475d834d6fd0355a01cbe177",
+            "author": "c87215e67de0840ee45b490219f81119c9baec57642fd039ef4014e089e42db5",
+            "legacy": "f562ac1217e3df2107ad5f1344efb3eda160cf4bd7bcb8f1d403eac883348ef1",
+            "light": "01e4a30a48f9872e41a31097ae2e509ec768ec93435177aef5a303afe45283d8"
+          }
+        }
+      ],
+      "flow": {
+        "rows": 9279,
+        "positive": 6647,
+        "cold_user": 197,
+        "seen": 0,
+        "duplicate": 0,
+        "targets": 6450
+      },
+      "targets_sha256": "a706923be404a2cd1f108cfeaf830097cbadd95bfa20a0cc46968aeb643815cc",
+      "losses": {
+        "author": {
+          "bands": {
+            "1-10": {
+              "retrieved": 0,
+              "hits": 0
+            },
+            "11-50": {
+              "retrieved": 11,
+              "hits": 3
+            },
+            "51-100": {
+              "retrieved": 10,
+              "hits": 0
+            },
+            "101-200": {
+              "retrieved": 5,
+              "hits": 0
+            }
+          },
+          "removed": {
+            "cap": 0,
+            "author": 0,
+            "rotation": 0
+          }
+        },
+        "legacy": {
+          "bands": {
+            "1-10": {
+              "retrieved": 0,
+              "hits": 0
+            },
+            "11-50": {
+              "retrieved": 11,
+              "hits": 3
+            },
+            "51-100": {
+              "retrieved": 13,
+              "hits": 0
+            },
+            "101-200": {
+              "retrieved": 6,
+              "hits": 0
+            }
+          },
+          "removed": {
+            "cap": 0,
+            "author": 0,
+            "rotation": 0
+          }
+        },
+        "light": {
+          "bands": {
+            "1-10": {
+              "retrieved": 0,
+              "hits": 0
+            },
+            "11-50": {
+              "retrieved": 11,
+              "hits": 3
+            },
+            "51-100": {
+              "retrieved": 10,
+              "hits": 0
+            },
+            "101-200": {
+              "retrieved": 8,
+              "hits": 0
+            }
+          },
+          "removed": {
+            "cap": 0,
+            "author": 0,
+            "rotation": 0
+          }
+        },
+        "balanced": {
+          "bands": {
+            "1-10": {
+              "retrieved": 0,
+              "hits": 0
+            },
+            "11-50": {
+              "retrieved": 11,
+              "hits": 3
+            },
+            "51-100": {
+              "retrieved": 13,
+              "hits": 0
+            },
+            "101-200": {
+              "retrieved": 6,
+              "hits": 0
+            }
+          },
+          "removed": {
+            "cap": 0,
+            "author": 0,
+            "rotation": 0
+          }
+        },
+        "early": {
+          "bands": {
+            "1-10": {
+              "retrieved": 0,
+              "hits": 0
+            },
+            "11-50": {
+              "retrieved": 11,
+              "hits": 3
+            },
+            "51-100": {
+              "retrieved": 13,
+              "hits": 0
+            },
+            "101-200": {
+              "retrieved": 6,
+              "hits": 0
+            }
+          },
+          "removed": {
+            "cap": 0,
+            "author": 0,
+            "rotation": 0
+          }
+        },
+        "more": {
+          "bands": {
+            "1-10": {
+              "retrieved": 0,
+              "hits": 0
+            },
+            "11-50": {
+              "retrieved": 13,
+              "hits": 3
+            },
+            "51-100": {
+              "retrieved": 12,
+              "hits": 0
+            },
+            "101-200": {
+              "retrieved": 11,
+              "hits": 0
+            }
+          },
+          "removed": {
+            "cap": 0,
+            "author": 0,
+            "rotation": 0
+          }
+        }
+      },
+      "local": 18239,
+      "wide": 79138,
+      "wide_sha256": "4eff612ab66ba79ddc493eb84a6bdafaba233bbc8fc787eb22ea837f6e74e126",
+      "local_sha256": "41c3857e5c97a859d1e6662a1aa3f8db195ae44984aeae19ea7560a091d234ed",
+      "authors_sha256": "a6c0ddb7352e6bf237a43742aef863fabd55d58cb1cb722d1cf015a2a9efc00d",
+      "exposure": {
+        "deterministic": {
+          "author": {
+            "top_share": 0.44953656024716787,
+            "distinct": 1625,
+            "coverage": 0.020533751168844296,
+            "author_ratio": 1.0,
+            "diversity": 0.6960270301388383
+          },
+          "legacy": {
+            "top_share": 0.44953656024716787,
+            "distinct": 1729,
+            "coverage": 0.021847911243650334,
+            "author_ratio": 1.0,
+            "diversity": 0.734691366474754
+          },
+          "light": {
+            "top_share": 0.44953656024716787,
+            "distinct": 1668,
+            "coverage": 0.021077105815158332,
+            "author_ratio": 1.0,
+            "diversity": 0.7138269474736445
+          },
+          "balanced": {
+            "top_share": 0.44953656024716787,
+            "distinct": 1729,
+            "coverage": 0.021847911243650334,
+            "author_ratio": 1.0,
+            "diversity": 0.734691366474754
+          },
+          "early": {
+            "top_share": 0.44953656024716787,
+            "distinct": 1737,
+            "coverage": 0.021949000480173873,
+            "author_ratio": 1.0,
+            "diversity": 0.7352230660297521
+          },
+          "more": {
+            "top_share": 0.43681771369721933,
+            "distinct": 1850,
+            "coverage": 0.023376885946068893,
+            "author_ratio": 1.0,
+            "diversity": 0.7698971884814171
+          }
+        }
+      },
+      "counts": {
+        "author": {
+          "reachable": 3848,
+          "retrieved": 953,
+          "hits": 179,
+          "new_retrieved": 26,
+          "new_hits": 3
+        },
+        "legacy": {
+          "reachable": 3848,
+          "retrieved": 1103,
+          "hits": 189,
+          "new_retrieved": 30,
+          "new_hits": 3
+        },
+        "light": {
+          "reachable": 3848,
+          "retrieved": 1045,
+          "hits": 184,
+          "new_retrieved": 29,
+          "new_hits": 3
+        },
+        "balanced": {
+          "reachable": 3848,
+          "retrieved": 1103,
+          "hits": 189,
+          "new_retrieved": 30,
+          "new_hits": 3
+        },
+        "early": {
+          "reachable": 3848,
+          "retrieved": 1103,
+          "hits": 193,
+          "new_retrieved": 30,
+          "new_hits": 3
+        },
+        "more": {
+          "reachable": 3848,
+          "retrieved": 1162,
+          "hits": 194,
+          "new_retrieved": 36,
+          "new_hits": 3
+        }
+      },
+      "users": 1311,
+      "users_sha256": "0e1e8e45f812976457f7f1591830cd07d267b33b51cd0f7e0e331f4eb9cb2356",
+      "arms": {
+        "author": {
+          "reach": 0.600324703557039,
+          "recall200": 0.19090206632403037,
+          "recall": 0.03837534579873163,
+          "ndcg": 0.02782546798306267
+        },
+        "legacy": {
+          "reach": 0.600324703557039,
+          "recall200": 0.21700268615212134,
+          "recall": 0.039827789248752146,
+          "ndcg": 0.028996834774232594
+        },
+        "light": {
+          "reach": 0.600324703557039,
+          "recall200": 0.20964065972090656,
+          "recall": 0.039819357658007995,
+          "ndcg": 0.028587705118143163
+        },
+        "balanced": {
+          "reach": 0.600324703557039,
+          "recall200": 0.21700268615212134,
+          "recall": 0.039827789248752146,
+          "ndcg": 0.028996834774232594
+        },
+        "early": {
+          "reach": 0.600324703557039,
+          "recall200": 0.21736163980223125,
+          "recall": 0.04166679542885403,
+          "ndcg": 0.032973628151931486
+        },
+        "more": {
+          "reach": 0.600324703557039,
+          "recall200": 0.22662666384334265,
+          "recall": 0.04308025689862635,
+          "ndcg": 0.03333171046737668
+        }
+      },
+      "comparisons": [
+        {
+          "left": "author",
+          "right": "balanced",
+          "recall200": {
+            "delta": 0.026100619828090962,
+            "interval": [
+              0.01900565264374112,
+              0.033947673162652854
+            ],
+            "gained": 147,
+            "tied": 1149,
+            "lost": 15
+          },
+          "ndcg": {
+            "delta": 0.00117136679116993,
+            "interval": [
+              -0.0005512916248958133,
+              0.003060218376961298
+            ],
+            "gained": 32,
+            "tied": 1219,
+            "lost": 60
+          }
+        },
+        {
+          "left": "author",
+          "right": "light",
+          "recall200": {
+            "delta": 0.018738593396876217,
+            "interval": [
+              0.013701990705501097,
+              0.02456604504048997
+            ],
+            "gained": 91,
+            "tied": 1216,
+            "lost": 4
+          },
+          "ndcg": {
+            "delta": 0.0007622371350804964,
+            "interval": [
+              -0.00043616879186033524,
+              0.002133969346742238
+            ],
+            "gained": 17,
+            "tied": 1262,
+            "lost": 32
+          }
+        },
+        {
+          "left": "author",
+          "right": "early",
+          "recall200": {
+            "delta": 0.02645957347820089,
+            "interval": [
+              0.019419598144652758,
+              0.03433829462295952
+            ],
+            "gained": 146,
+            "tied": 1151,
+            "lost": 14
+          },
+          "ndcg": {
+            "delta": 0.005148160168868818,
+            "interval": [
+              0.0023609233302505153,
+              0.008101154235816272
+            ],
+            "gained": 51,
+            "tied": 1219,
+            "lost": 41
+          }
+        },
+        {
+          "left": "author",
+          "right": "more",
+          "recall200": {
+            "delta": 0.03572459751931232,
+            "interval": [
+              0.026921559058974427,
+              0.04484244342561275
+            ],
+            "gained": 207,
+            "tied": 1060,
+            "lost": 44
+          },
+          "ndcg": {
+            "delta": 0.005506242484314012,
+            "interval": [
+              0.0025093406720777273,
+              0.008733413051168185
+            ],
+            "gained": 58,
+            "tied": 1189,
+            "lost": 64
+          }
+        },
+        {
+          "left": "light",
+          "right": "balanced",
+          "recall200": {
+            "delta": 0.007362026431214746,
+            "interval": [
+              0.0019433619100970019,
+              0.01273906568845322
+            ],
+            "gained": 65,
+            "tied": 1235,
+            "lost": 11
+          },
+          "ndcg": {
+            "delta": 0.0004091296560894335,
+            "interval": [
+              -0.0007148951199060327,
+              0.0015655238741834375
+            ],
+            "gained": 25,
+            "tied": 1244,
+            "lost": 42
+          }
+        },
+        {
+          "left": "balanced",
+          "right": "early",
+          "recall200": {
+            "delta": 0.00035895365010992956,
+            "interval": [
+              -6.730380939561178e-05,
+              0.0011441647597254005
+            ],
+            "gained": 1,
+            "tied": 1309,
+            "lost": 1
+          },
+          "ndcg": {
+            "delta": 0.003976793377698888,
+            "interval": [
+              0.0017589944852912155,
+              0.006328556097891745
+            ],
+            "gained": 61,
+            "tied": 1227,
+            "lost": 23
+          }
+        },
+        {
+          "left": "early",
+          "right": "more",
+          "recall200": {
+            "delta": 0.009265024041111429,
+            "interval": [
+              0.0039047573099182608,
+              0.014760842714409304
+            ],
+            "gained": 90,
+            "tied": 1185,
+            "lost": 36
+          },
+          "ndcg": {
+            "delta": 0.00035808231544519407,
+            "interval": [
+              -0.0011533231752389368,
+              0.0019228586208662616
+            ],
+            "gained": 29,
+            "tied": 1225,
+            "lost": 57
+          }
+        },
+        {
+          "left": "legacy",
+          "right": "balanced",
+          "recall200": {
+            "delta": 0.0,
+            "interval": null,
+            "gained": 0,
+            "tied": 1311,
+            "lost": 0
+          },
+          "ndcg": {
+            "delta": 0.0,
+            "interval": null,
+            "gained": 0,
+            "tied": 1311,
+            "lost": 0
+          }
+        }
+      ]
+    },
+    {
+      "weeks": [
+        19,
+        20
+      ],
+      "runs": [
+        {
+          "order": [
+            "author",
+            "legacy",
+            "light",
+            "balanced",
+            "early",
+            "more"
+          ],
+          "index_order": [
+            "legacy",
+            "compact"
+          ],
+          "ns": {
+            "prepare": 51816200,
+            "catalog": 55696600,
+            "positives": 33810500,
+            "popularity": 149031700,
+            "anchors": 71086500,
+            "author_index": 46659600,
+            "needed": 1317900,
+            "legacy": 260288900,
+            "compact": 202430700,
+            "retrieve_author": 206073000,
+            "allocate_author": 28671800,
+            "retrieve_legacy": 2087597700,
+            "allocate_legacy": 30472000,
+            "retrieve_light": 552318300,
+            "allocate_light": 30444300,
+            "retrieve_balanced": 566991600,
+            "allocate_balanced": 32336200,
+            "retrieve_early": 575400700,
+            "allocate_early": 28537700,
+            "retrieve_more": 618028700,
+            "allocate_more": 36405400
+          },
+          "fills": {
+            "author": {
+              "H": 319876,
+              "A": 68524,
+              "P": 0
+            },
+            "legacy": {
+              "H": 248614,
+              "A": 68520,
+              "P": 71266
+            },
+            "light": {
+              "H": 283724,
+              "A": 68521,
+              "P": 36155
+            },
+            "balanced": {
+              "H": 248614,
+              "A": 68520,
+              "P": 71266
+            },
+            "early": {
+              "H": 248601,
+              "A": 68510,
+              "P": 71289
+            },
+            "more": {
+              "H": 180747,
+              "A": 68504,
+              "P": 139149
+            }
+          },
+          "hashes": {
+            "author": "4400c1eca570f5cb20e860c858a5026d1b25fb2e7d2884e0bb8eb2b4b80e1d68",
+            "legacy": "e99f324e61ec9f3fab3ef507c8adbbb8d39fb8ec5d8c1b11af9818ea2d042e02",
+            "light": "91d9f3dbf9072c18bfe77579c591a76cbf8600458f58dc0cd0b0831b9a2b754f",
+            "balanced": "e99f324e61ec9f3fab3ef507c8adbbb8d39fb8ec5d8c1b11af9818ea2d042e02",
+            "early": "6bc1d3ead48e3dd5bfd4d21d1ed43b2ab16ef3df6e1d34cf8b06010f761218b7",
+            "more": "4e11bf10244cff5e607742aa0ffacd0f616a76fb58dcf8b5107c57f9bfc244bf"
+          }
+        },
+        {
+          "order": [
+            "legacy",
+            "light",
+            "balanced",
+            "early",
+            "more",
+            "author"
+          ],
+          "index_order": [
+            "compact",
+            "legacy"
+          ],
+          "ns": {
+            "prepare": 48843100,
+            "catalog": 56070500,
+            "positives": 33009700,
+            "popularity": 159220000,
+            "anchors": 74235300,
+            "author_index": 45206200,
+            "needed": 1467500,
+            "compact": 216345000,
+            "legacy": 278450000,
+            "retrieve_legacy": 2179392600,
+            "allocate_legacy": 31262100,
+            "retrieve_light": 563649700,
+            "allocate_light": 30480500,
+            "retrieve_balanced": 566889000,
+            "allocate_balanced": 30487300,
+            "retrieve_early": 575842800,
+            "allocate_early": 31453300,
+            "retrieve_more": 550994400,
+            "allocate_more": 31093400,
+            "retrieve_author": 203402500,
+            "allocate_author": 28927300
+          },
+          "fills": {
+            "legacy": {
+              "H": 248614,
+              "A": 68520,
+              "P": 71266
+            },
+            "light": {
+              "H": 283724,
+              "A": 68521,
+              "P": 36155
+            },
+            "balanced": {
+              "H": 248614,
+              "A": 68520,
+              "P": 71266
+            },
+            "early": {
+              "H": 248601,
+              "A": 68510,
+              "P": 71289
+            },
+            "more": {
+              "H": 180747,
+              "A": 68504,
+              "P": 139149
+            },
+            "author": {
+              "H": 319876,
+              "A": 68524,
+              "P": 0
+            }
+          },
+          "hashes": {
+            "legacy": "e99f324e61ec9f3fab3ef507c8adbbb8d39fb8ec5d8c1b11af9818ea2d042e02",
+            "light": "91d9f3dbf9072c18bfe77579c591a76cbf8600458f58dc0cd0b0831b9a2b754f",
+            "balanced": "e99f324e61ec9f3fab3ef507c8adbbb8d39fb8ec5d8c1b11af9818ea2d042e02",
+            "early": "6bc1d3ead48e3dd5bfd4d21d1ed43b2ab16ef3df6e1d34cf8b06010f761218b7",
+            "more": "4e11bf10244cff5e607742aa0ffacd0f616a76fb58dcf8b5107c57f9bfc244bf",
+            "author": "4400c1eca570f5cb20e860c858a5026d1b25fb2e7d2884e0bb8eb2b4b80e1d68"
+          }
+        },
+        {
+          "order": [
+            "light",
+            "balanced",
+            "early",
+            "more",
+            "author",
+            "legacy"
+          ],
+          "index_order": [
+            "legacy",
+            "compact"
+          ],
+          "ns": {
+            "prepare": 51919400,
+            "catalog": 60227000,
+            "positives": 32998500,
+            "popularity": 149120600,
+            "anchors": 73451100,
+            "author_index": 44926800,
+            "needed": 1596200,
+            "legacy": 260967500,
+            "compact": 205362500,
+            "retrieve_light": 560782200,
+            "allocate_light": 28604600,
+            "retrieve_balanced": 561750300,
+            "allocate_balanced": 30282300,
+            "retrieve_early": 552006200,
+            "allocate_early": 31340400,
+            "retrieve_more": 591501500,
+            "allocate_more": 29496100,
+            "retrieve_author": 219214900,
+            "allocate_author": 28686700,
+            "retrieve_legacy": 2157610900,
+            "allocate_legacy": 32864300
+          },
+          "fills": {
+            "light": {
+              "H": 283724,
+              "A": 68521,
+              "P": 36155
+            },
+            "balanced": {
+              "H": 248614,
+              "A": 68520,
+              "P": 71266
+            },
+            "early": {
+              "H": 248601,
+              "A": 68510,
+              "P": 71289
+            },
+            "more": {
+              "H": 180747,
+              "A": 68504,
+              "P": 139149
+            },
+            "author": {
+              "H": 319876,
+              "A": 68524,
+              "P": 0
+            },
+            "legacy": {
+              "H": 248614,
+              "A": 68520,
+              "P": 71266
+            }
+          },
+          "hashes": {
+            "light": "91d9f3dbf9072c18bfe77579c591a76cbf8600458f58dc0cd0b0831b9a2b754f",
+            "balanced": "e99f324e61ec9f3fab3ef507c8adbbb8d39fb8ec5d8c1b11af9818ea2d042e02",
+            "early": "6bc1d3ead48e3dd5bfd4d21d1ed43b2ab16ef3df6e1d34cf8b06010f761218b7",
+            "more": "4e11bf10244cff5e607742aa0ffacd0f616a76fb58dcf8b5107c57f9bfc244bf",
+            "author": "4400c1eca570f5cb20e860c858a5026d1b25fb2e7d2884e0bb8eb2b4b80e1d68",
+            "legacy": "e99f324e61ec9f3fab3ef507c8adbbb8d39fb8ec5d8c1b11af9818ea2d042e02"
+          }
+        },
+        {
+          "order": [
+            "balanced",
+            "early",
+            "more",
+            "author",
+            "legacy",
+            "light"
+          ],
+          "index_order": [
+            "compact",
+            "legacy"
+          ],
+          "ns": {
+            "prepare": 48923700,
+            "catalog": 58824800,
+            "positives": 33972000,
+            "popularity": 133510200,
+            "anchors": 89083400,
+            "author_index": 43649300,
+            "needed": 1499200,
+            "compact": 208754100,
+            "legacy": 258711100,
+            "retrieve_balanced": 555918400,
+            "allocate_balanced": 29933000,
+            "retrieve_early": 563500400,
+            "allocate_early": 30357800,
+            "retrieve_more": 562835700,
+            "allocate_more": 30024200,
+            "retrieve_author": 208131200,
+            "allocate_author": 29159100,
+            "retrieve_legacy": 2127170600,
+            "allocate_legacy": 33107600,
+            "retrieve_light": 596802900,
+            "allocate_light": 32110800
+          },
+          "fills": {
+            "balanced": {
+              "H": 248614,
+              "A": 68520,
+              "P": 71266
+            },
+            "early": {
+              "H": 248601,
+              "A": 68510,
+              "P": 71289
+            },
+            "more": {
+              "H": 180747,
+              "A": 68504,
+              "P": 139149
+            },
+            "author": {
+              "H": 319876,
+              "A": 68524,
+              "P": 0
+            },
+            "legacy": {
+              "H": 248614,
+              "A": 68520,
+              "P": 71266
+            },
+            "light": {
+              "H": 283724,
+              "A": 68521,
+              "P": 36155
+            }
+          },
+          "hashes": {
+            "balanced": "e99f324e61ec9f3fab3ef507c8adbbb8d39fb8ec5d8c1b11af9818ea2d042e02",
+            "early": "6bc1d3ead48e3dd5bfd4d21d1ed43b2ab16ef3df6e1d34cf8b06010f761218b7",
+            "more": "4e11bf10244cff5e607742aa0ffacd0f616a76fb58dcf8b5107c57f9bfc244bf",
+            "author": "4400c1eca570f5cb20e860c858a5026d1b25fb2e7d2884e0bb8eb2b4b80e1d68",
+            "legacy": "e99f324e61ec9f3fab3ef507c8adbbb8d39fb8ec5d8c1b11af9818ea2d042e02",
+            "light": "91d9f3dbf9072c18bfe77579c591a76cbf8600458f58dc0cd0b0831b9a2b754f"
+          }
+        }
+      ],
+      "flow": {
+        "rows": 8493,
+        "positive": 6034,
+        "cold_user": 132,
+        "seen": 0,
+        "duplicate": 0,
+        "targets": 5902
+      },
+      "targets_sha256": "b56ec32cc285a18468741f9b94a27914d455aad4cce0c3f93791f75b48b320e5",
+      "losses": {
+        "author": {
+          "bands": {
+            "1-10": {
+              "retrieved": 1,
+              "hits": 0
+            },
+            "11-50": {
+              "retrieved": 9,
+              "hits": 4
+            },
+            "51-100": {
+              "retrieved": 2,
+              "hits": 0
+            },
+            "101-200": {
+              "retrieved": 1,
+              "hits": 0
+            }
+          },
+          "removed": {
+            "cap": 0,
+            "author": 1,
+            "rotation": 0
+          }
+        },
+        "legacy": {
+          "bands": {
+            "1-10": {
+              "retrieved": 1,
+              "hits": 0
+            },
+            "11-50": {
+              "retrieved": 9,
+              "hits": 3
+            },
+            "51-100": {
+              "retrieved": 2,
+              "hits": 0
+            },
+            "101-200": {
+              "retrieved": 2,
+              "hits": 0
+            }
+          },
+          "removed": {
+            "cap": 0,
+            "author": 1,
+            "rotation": 0
+          }
+        },
+        "light": {
+          "bands": {
+            "1-10": {
+              "retrieved": 1,
+              "hits": 0
+            },
+            "11-50": {
+              "retrieved": 9,
+              "hits": 4
+            },
+            "51-100": {
+              "retrieved": 2,
+              "hits": 0
+            },
+            "101-200": {
+              "retrieved": 1,
+              "hits": 0
+            }
+          },
+          "removed": {
+            "cap": 0,
+            "author": 1,
+            "rotation": 0
+          }
+        },
+        "balanced": {
+          "bands": {
+            "1-10": {
+              "retrieved": 1,
+              "hits": 0
+            },
+            "11-50": {
+              "retrieved": 9,
+              "hits": 3
+            },
+            "51-100": {
+              "retrieved": 2,
+              "hits": 0
+            },
+            "101-200": {
+              "retrieved": 2,
+              "hits": 0
+            }
+          },
+          "removed": {
+            "cap": 0,
+            "author": 1,
+            "rotation": 0
+          }
+        },
+        "early": {
+          "bands": {
+            "1-10": {
+              "retrieved": 1,
+              "hits": 0
+            },
+            "11-50": {
+              "retrieved": 9,
+              "hits": 3
+            },
+            "51-100": {
+              "retrieved": 2,
+              "hits": 0
+            },
+            "101-200": {
+              "retrieved": 1,
+              "hits": 0
+            }
+          },
+          "removed": {
+            "cap": 0,
+            "author": 1,
+            "rotation": 0
+          }
+        },
+        "more": {
+          "bands": {
+            "1-10": {
+              "retrieved": 2,
+              "hits": 1
+            },
+            "11-50": {
+              "retrieved": 8,
+              "hits": 2
+            },
+            "51-100": {
+              "retrieved": 2,
+              "hits": 0
+            },
+            "101-200": {
+              "retrieved": 8,
+              "hits": 0
+            }
+          },
+          "removed": {
+            "cap": 0,
+            "author": 1,
+            "rotation": 0
+          }
+        }
+      },
+      "local": 22139,
+      "wide": 96098,
+      "wide_sha256": "7798c72a1846dbab464c96517584c44ecab20fda615abd389f7ef6b291269455",
+      "local_sha256": "e8af78b8ddaab95cec9e16040973ba500b90a6eee2ea304c080884364e95629f",
+      "authors_sha256": "5825286de21765ff40d676f27889b96d39b09589f6d025405f9e253cd9947dc1",
+      "exposure": {
+        "deterministic": {
+          "author": {
+            "top_share": 0.44953656024716787,
+            "distinct": 1618,
+            "coverage": 0.0168369789173552,
+            "author_ratio": 1.0,
+            "diversity": 0.7008366269417433
+          },
+          "legacy": {
+            "top_share": 0.44953656024716787,
+            "distinct": 1698,
+            "coverage": 0.01766946242377573,
+            "author_ratio": 1.0,
+            "diversity": 0.7379827994849077
+          },
+          "light": {
+            "top_share": 0.44953656024716787,
+            "distinct": 1654,
+            "coverage": 0.01721159649524444,
+            "author_ratio": 1.0,
+            "diversity": 0.7193460429742279
+          },
+          "balanced": {
+            "top_share": 0.44953656024716787,
+            "distinct": 1698,
+            "coverage": 0.01766946242377573,
+            "author_ratio": 1.0,
+            "diversity": 0.7379827994849077
+          },
+          "early": {
+            "top_share": 0.44953656024716787,
+            "distinct": 1700,
+            "coverage": 0.017690274511436243,
+            "author_ratio": 1.0,
+            "diversity": 0.7404762321650376
+          },
+          "more": {
+            "top_share": 0.4367662203913491,
+            "distinct": 1789,
+            "coverage": 0.01861641241232908,
+            "author_ratio": 1.0,
+            "diversity": 0.7748706300329334
+          }
+        }
+      },
+      "counts": {
+        "author": {
+          "reachable": 3750,
+          "retrieved": 630,
+          "hits": 96,
+          "new_retrieved": 13,
+          "new_hits": 4
+        },
+        "legacy": {
+          "reachable": 3750,
+          "retrieved": 742,
+          "hits": 102,
+          "new_retrieved": 14,
+          "new_hits": 3
+        },
+        "light": {
+          "reachable": 3750,
+          "retrieved": 706,
+          "hits": 99,
+          "new_retrieved": 13,
+          "new_hits": 4
+        },
+        "balanced": {
+          "reachable": 3750,
+          "retrieved": 742,
+          "hits": 102,
+          "new_retrieved": 14,
+          "new_hits": 3
+        },
+        "early": {
+          "reachable": 3750,
+          "retrieved": 739,
+          "hits": 101,
+          "new_retrieved": 13,
+          "new_hits": 3
+        },
+        "more": {
+          "reachable": 3750,
+          "retrieved": 816,
+          "hits": 109,
+          "new_retrieved": 20,
+          "new_hits": 3
+        }
+      },
+      "users": 1268,
+      "users_sha256": "cbb39d2bf9ff182bbac9fb9ab290dd403f5f1047de89e434419966bed3e34780",
+      "arms": {
+        "author": {
+          "reach": 0.6499856002486462,
+          "recall200": 0.12492003779235869,
+          "recall": 0.02420853362786099,
+          "ndcg": 0.01587738692920699
+        },
+        "legacy": {
+          "reach": 0.6499856002486462,
+          "recall200": 0.14938636656317347,
+          "recall": 0.025948221441989897,
+          "ndcg": 0.016384439491149802
+        },
+        "light": {
+          "reach": 0.6499856002486462,
+          "recall200": 0.1416943592408428,
+          "recall": 0.02502576975661131,
+          "ndcg": 0.016381129155478933
+        },
+        "balanced": {
+          "reach": 0.6499856002486462,
+          "recall200": 0.14938636656317347,
+          "recall": 0.025948221441989897,
+          "ndcg": 0.016384439491149802
+        },
+        "early": {
+          "reach": 0.6499856002486462,
+          "recall200": 0.148137680969062,
+          "recall": 0.026682262580296566,
+          "ndcg": 0.0182872296377626
+        },
+        "more": {
+          "reach": 0.6499856002486462,
+          "recall200": 0.16104691568758353,
+          "recall": 0.02644399476406448,
+          "ndcg": 0.017615956785906932
+        }
+      },
+      "comparisons": [
+        {
+          "left": "author",
+          "right": "balanced",
+          "recall200": {
+            "delta": 0.02446632877081476,
+            "interval": [
+              0.017682847135843553,
+              0.03209368286957208
+            ],
+            "gained": 118,
+            "tied": 1132,
+            "lost": 18
+          },
+          "ndcg": {
+            "delta": 0.000507052561942815,
+            "interval": [
+              -0.0010255750093492637,
+              0.002263511070436939
+            ],
+            "gained": 23,
+            "tied": 1200,
+            "lost": 45
+          }
+        },
+        {
+          "left": "author",
+          "right": "light",
+          "recall200": {
+            "delta": 0.016774321448484095,
+            "interval": [
+              0.01155985062287252,
+              0.022730986551971716
+            ],
+            "gained": 81,
+            "tied": 1178,
+            "lost": 9
+          },
+          "ndcg": {
+            "delta": 0.0005037422262719437,
+            "interval": [
+              -0.0007001556724865445,
+              0.001931826005773247
+            ],
+            "gained": 11,
+            "tied": 1242,
+            "lost": 15
+          }
+        },
+        {
+          "left": "author",
+          "right": "early",
+          "recall200": {
+            "delta": 0.0232176431767033,
+            "interval": [
+              0.01663129111892999,
+              0.030808959622510592
+            ],
+            "gained": 114,
+            "tied": 1137,
+            "lost": 17
+          },
+          "ndcg": {
+            "delta": 0.0024098427085556084,
+            "interval": [
+              2.8129728807327623e-05,
+              0.005168624850752193
+            ],
+            "gained": 29,
+            "tied": 1191,
+            "lost": 48
+          }
+        },
+        {
+          "left": "author",
+          "right": "more",
+          "recall200": {
+            "delta": 0.03612687789522485,
+            "interval": [
+              0.027656702731045767,
+              0.045527650412846295
+            ],
+            "gained": 187,
+            "tied": 1055,
+            "lost": 26
+          },
+          "ndcg": {
+            "delta": 0.001738569856699942,
+            "interval": [
+              -0.000823236295289366,
+              0.004568417350504559
+            ],
+            "gained": 40,
+            "tied": 1173,
+            "lost": 55
+          }
+        },
+        {
+          "left": "light",
+          "right": "balanced",
+          "recall200": {
+            "delta": 0.007692007322330666,
+            "interval": [
+              0.0034287680583895523,
+              0.01246527696839404
+            ],
+            "gained": 46,
+            "tied": 1211,
+            "lost": 11
+          },
+          "ndcg": {
+            "delta": 3.310335670871339e-06,
+            "interval": [
+              -0.0007554310791998579,
+              0.0008561323431307086
+            ],
+            "gained": 16,
+            "tied": 1213,
+            "lost": 39
+          }
+        },
+        {
+          "left": "balanced",
+          "right": "early",
+          "recall200": {
+            "delta": -0.0012486855941114617,
+            "interval": [
+              -0.003286014721345951,
+              -6.572029442691904e-05
+            ],
+            "gained": 1,
+            "tied": 1263,
+            "lost": 4
+          },
+          "ndcg": {
+            "delta": 0.0019027901466127934,
+            "interval": [
+              0.0004381102259182281,
+              0.003575428059819274
+            ],
+            "gained": 32,
+            "tied": 1217,
+            "lost": 19
+          }
+        },
+        {
+          "left": "early",
+          "right": "more",
+          "recall200": {
+            "delta": 0.012909234718521545,
+            "interval": [
+              0.007221044078848735,
+              0.018845564603536646
+            ],
+            "gained": 91,
+            "tied": 1161,
+            "lost": 16
+          },
+          "ndcg": {
+            "delta": -0.0006712728518556665,
+            "interval": [
+              -0.00172488693591899,
+              0.0002982894165840688
+            ],
+            "gained": 19,
+            "tied": 1212,
+            "lost": 37
+          }
+        },
+        {
+          "left": "legacy",
+          "right": "balanced",
+          "recall200": {
+            "delta": 0.0,
+            "interval": null,
+            "gained": 0,
+            "tied": 1268,
+            "lost": 0
+          },
+          "ndcg": {
+            "delta": 0.0,
+            "interval": null,
+            "gained": 0,
+            "tied": 1268,
+            "lost": 0
+          }
+        }
+      ]
+    },
+    {
+      "weeks": [
+        23,
+        24
+      ],
+      "runs": [
+        {
+          "order": [
+            "author",
+            "legacy",
+            "light",
+            "balanced",
+            "early",
+            "more"
+          ],
+          "index_order": [
+            "legacy",
+            "compact"
+          ],
+          "ns": {
+            "prepare": 67044000,
+            "catalog": 76708600,
+            "positives": 35133900,
+            "popularity": 189255700,
+            "anchors": 122774400,
+            "author_index": 101474800,
+            "needed": 1803200,
+            "legacy": 300278000,
+            "compact": 225993900,
+            "retrieve_author": 209834500,
+            "allocate_author": 31463000,
+            "retrieve_legacy": 1606770400,
+            "allocate_legacy": 30422900,
+            "retrieve_light": 497650900,
+            "allocate_light": 27592400,
+            "retrieve_balanced": 494670700,
+            "allocate_balanced": 32344800,
+            "retrieve_early": 518757600,
+            "allocate_early": 33741000,
+            "retrieve_more": 506473600,
+            "allocate_more": 31762500
+          },
+          "fills": {
+            "author": {
+              "H": 317594,
+              "A": 70806,
+              "P": 0
+            },
+            "legacy": {
+              "H": 246727,
+              "A": 70804,
+              "P": 70869
+            },
+            "light": {
+              "H": 281465,
+              "A": 70806,
+              "P": 36129
+            },
+            "balanced": {
+              "H": 246727,
+              "A": 70804,
+              "P": 70869
+            },
+            "early": {
+              "H": 246704,
+              "A": 70799,
+              "P": 70897
+            },
+            "more": {
+              "H": 179467,
+              "A": 70797,
+              "P": 138136
+            }
+          },
+          "hashes": {
+            "author": "db44efd075777fa05a74e10f93e23e99f5a26f4e85c10fbf8f5a0172c8a079ac",
+            "legacy": "8c6dae18cb8051c3e609bac3be23f69e6fdd02da8d8d55e033999a0ad75103f1",
+            "light": "04928cfe702e06e82bd579de46aa5e95034953bad06c67ef7e6ff811bf8efddd",
+            "balanced": "8c6dae18cb8051c3e609bac3be23f69e6fdd02da8d8d55e033999a0ad75103f1",
+            "early": "491769b6e86c13a3cd5d220dba43bd3bcf10856dc28d639f0abdf025af823404",
+            "more": "d2d987a380861e87a7fe5e3f705baa6e181b2bc3f9b21407c499f1690bc8dafd"
+          }
+        },
+        {
+          "order": [
+            "legacy",
+            "light",
+            "balanced",
+            "early",
+            "more",
+            "author"
+          ],
+          "index_order": [
+            "compact",
+            "legacy"
+          ],
+          "ns": {
+            "prepare": 73851300,
+            "catalog": 135810100,
+            "positives": 56680700,
+            "popularity": 245518500,
+            "anchors": 111029900,
+            "author_index": 118571700,
+            "needed": 1747300,
+            "compact": 267935800,
+            "legacy": 301418400,
+            "retrieve_legacy": 1620087200,
+            "allocate_legacy": 35351000,
+            "retrieve_light": 512183500,
+            "allocate_light": 41651800,
+            "retrieve_balanced": 660375900,
+            "allocate_balanced": 31075800,
+            "retrieve_early": 513421600,
+            "allocate_early": 32601400,
+            "retrieve_more": 529466900,
+            "allocate_more": 29802600,
+            "retrieve_author": 216286900,
+            "allocate_author": 30007100
+          },
+          "fills": {
+            "legacy": {
+              "H": 246727,
+              "A": 70804,
+              "P": 70869
+            },
+            "light": {
+              "H": 281465,
+              "A": 70806,
+              "P": 36129
+            },
+            "balanced": {
+              "H": 246727,
+              "A": 70804,
+              "P": 70869
+            },
+            "early": {
+              "H": 246704,
+              "A": 70799,
+              "P": 70897
+            },
+            "more": {
+              "H": 179467,
+              "A": 70797,
+              "P": 138136
+            },
+            "author": {
+              "H": 317594,
+              "A": 70806,
+              "P": 0
+            }
+          },
+          "hashes": {
+            "legacy": "8c6dae18cb8051c3e609bac3be23f69e6fdd02da8d8d55e033999a0ad75103f1",
+            "light": "04928cfe702e06e82bd579de46aa5e95034953bad06c67ef7e6ff811bf8efddd",
+            "balanced": "8c6dae18cb8051c3e609bac3be23f69e6fdd02da8d8d55e033999a0ad75103f1",
+            "early": "491769b6e86c13a3cd5d220dba43bd3bcf10856dc28d639f0abdf025af823404",
+            "more": "d2d987a380861e87a7fe5e3f705baa6e181b2bc3f9b21407c499f1690bc8dafd",
+            "author": "db44efd075777fa05a74e10f93e23e99f5a26f4e85c10fbf8f5a0172c8a079ac"
+          }
+        },
+        {
+          "order": [
+            "light",
+            "balanced",
+            "early",
+            "more",
+            "author",
+            "legacy"
+          ],
+          "index_order": [
+            "legacy",
+            "compact"
+          ],
+          "ns": {
+            "prepare": 66496600,
+            "catalog": 73286000,
+            "positives": 35359100,
+            "popularity": 191756700,
+            "anchors": 94373400,
+            "author_index": 61962000,
+            "needed": 1667200,
+            "legacy": 327166700,
+            "compact": 299875500,
+            "retrieve_light": 643259700,
+            "allocate_light": 49272500,
+            "retrieve_balanced": 553326100,
+            "allocate_balanced": 30034400,
+            "retrieve_early": 513826900,
+            "allocate_early": 29726600,
+            "retrieve_more": 552221400,
+            "allocate_more": 39758500,
+            "retrieve_author": 254692700,
+            "allocate_author": 66503000,
+            "retrieve_legacy": 1724709300,
+            "allocate_legacy": 34228500
+          },
+          "fills": {
+            "light": {
+              "H": 281465,
+              "A": 70806,
+              "P": 36129
+            },
+            "balanced": {
+              "H": 246727,
+              "A": 70804,
+              "P": 70869
+            },
+            "early": {
+              "H": 246704,
+              "A": 70799,
+              "P": 70897
+            },
+            "more": {
+              "H": 179467,
+              "A": 70797,
+              "P": 138136
+            },
+            "author": {
+              "H": 317594,
+              "A": 70806,
+              "P": 0
+            },
+            "legacy": {
+              "H": 246727,
+              "A": 70804,
+              "P": 70869
+            }
+          },
+          "hashes": {
+            "light": "04928cfe702e06e82bd579de46aa5e95034953bad06c67ef7e6ff811bf8efddd",
+            "balanced": "8c6dae18cb8051c3e609bac3be23f69e6fdd02da8d8d55e033999a0ad75103f1",
+            "early": "491769b6e86c13a3cd5d220dba43bd3bcf10856dc28d639f0abdf025af823404",
+            "more": "d2d987a380861e87a7fe5e3f705baa6e181b2bc3f9b21407c499f1690bc8dafd",
+            "author": "db44efd075777fa05a74e10f93e23e99f5a26f4e85c10fbf8f5a0172c8a079ac",
+            "legacy": "8c6dae18cb8051c3e609bac3be23f69e6fdd02da8d8d55e033999a0ad75103f1"
+          }
+        },
+        {
+          "order": [
+            "balanced",
+            "early",
+            "more",
+            "author",
+            "legacy",
+            "light"
+          ],
+          "index_order": [
+            "compact",
+            "legacy"
+          ],
+          "ns": {
+            "prepare": 62783800,
+            "catalog": 71862200,
+            "positives": 36653000,
+            "popularity": 170785900,
+            "anchors": 93267600,
+            "author_index": 85547500,
+            "needed": 1617200,
+            "compact": 235115300,
+            "legacy": 295789300,
+            "retrieve_balanced": 566471600,
+            "allocate_balanced": 30296700,
+            "retrieve_early": 538255000,
+            "allocate_early": 31921400,
+            "retrieve_more": 528740800,
+            "allocate_more": 34351600,
+            "retrieve_author": 225598200,
+            "allocate_author": 33299900,
+            "retrieve_legacy": 2062421800,
+            "allocate_legacy": 40477200,
+            "retrieve_light": 635682100,
+            "allocate_light": 32578100
+          },
+          "fills": {
+            "balanced": {
+              "H": 246727,
+              "A": 70804,
+              "P": 70869
+            },
+            "early": {
+              "H": 246704,
+              "A": 70799,
+              "P": 70897
+            },
+            "more": {
+              "H": 179467,
+              "A": 70797,
+              "P": 138136
+            },
+            "author": {
+              "H": 317594,
+              "A": 70806,
+              "P": 0
+            },
+            "legacy": {
+              "H": 246727,
+              "A": 70804,
+              "P": 70869
+            },
+            "light": {
+              "H": 281465,
+              "A": 70806,
+              "P": 36129
+            }
+          },
+          "hashes": {
+            "balanced": "8c6dae18cb8051c3e609bac3be23f69e6fdd02da8d8d55e033999a0ad75103f1",
+            "early": "491769b6e86c13a3cd5d220dba43bd3bcf10856dc28d639f0abdf025af823404",
+            "more": "d2d987a380861e87a7fe5e3f705baa6e181b2bc3f9b21407c499f1690bc8dafd",
+            "author": "db44efd075777fa05a74e10f93e23e99f5a26f4e85c10fbf8f5a0172c8a079ac",
+            "legacy": "8c6dae18cb8051c3e609bac3be23f69e6fdd02da8d8d55e033999a0ad75103f1",
+            "light": "04928cfe702e06e82bd579de46aa5e95034953bad06c67ef7e6ff811bf8efddd"
+          }
+        }
+      ],
+      "flow": {
+        "rows": 9769,
+        "positive": 7340,
+        "cold_user": 157,
+        "seen": 0,
+        "duplicate": 0,
+        "targets": 7183
+      },
+      "targets_sha256": "2b0d9c1b3f31f96501f595c7de0fb2f74ae1740b3bb32cb1849af37d624936e6",
+      "losses": {
+        "author": {
+          "bands": {
+            "1-10": {
+              "retrieved": 0,
+              "hits": 0
+            },
+            "11-50": {
+              "retrieved": 9,
+              "hits": 1
+            },
+            "51-100": {
+              "retrieved": 2,
+              "hits": 0
+            },
+            "101-200": {
+              "retrieved": 3,
+              "hits": 0
+            }
+          },
+          "removed": {
+            "cap": 0,
+            "author": 0,
+            "rotation": 0
+          }
+        },
+        "legacy": {
+          "bands": {
+            "1-10": {
+              "retrieved": 1,
+              "hits": 1
+            },
+            "11-50": {
+              "retrieved": 9,
+              "hits": 1
+            },
+            "51-100": {
+              "retrieved": 6,
+              "hits": 0
+            },
+            "101-200": {
+              "retrieved": 8,
+              "hits": 0
+            }
+          },
+          "removed": {
+            "cap": 0,
+            "author": 0,
+            "rotation": 0
+          }
+        },
+        "light": {
+          "bands": {
+            "1-10": {
+              "retrieved": 0,
+              "hits": 0
+            },
+            "11-50": {
+              "retrieved": 10,
+              "hits": 1
+            },
+            "51-100": {
+              "retrieved": 3,
+              "hits": 0
+            },
+            "101-200": {
+              "retrieved": 6,
+              "hits": 0
+            }
+          },
+          "removed": {
+            "cap": 0,
+            "author": 0,
+            "rotation": 0
+          }
+        },
+        "balanced": {
+          "bands": {
+            "1-10": {
+              "retrieved": 1,
+              "hits": 1
+            },
+            "11-50": {
+              "retrieved": 9,
+              "hits": 1
+            },
+            "51-100": {
+              "retrieved": 6,
+              "hits": 0
+            },
+            "101-200": {
+              "retrieved": 8,
+              "hits": 0
+            }
+          },
+          "removed": {
+            "cap": 0,
+            "author": 0,
+            "rotation": 0
+          }
+        },
+        "early": {
+          "bands": {
+            "1-10": {
+              "retrieved": 1,
+              "hits": 1
+            },
+            "11-50": {
+              "retrieved": 9,
+              "hits": 1
+            },
+            "51-100": {
+              "retrieved": 6,
+              "hits": 0
+            },
+            "101-200": {
+              "retrieved": 8,
+              "hits": 0
+            }
+          },
+          "removed": {
+            "cap": 0,
+            "author": 0,
+            "rotation": 0
+          }
+        },
+        "more": {
+          "bands": {
+            "1-10": {
+              "retrieved": 1,
+              "hits": 1
+            },
+            "11-50": {
+              "retrieved": 13,
+              "hits": 0
+            },
+            "51-100": {
+              "retrieved": 4,
+              "hits": 0
+            },
+            "101-200": {
+              "retrieved": 11,
+              "hits": 0
+            }
+          },
+          "removed": {
+            "cap": 0,
+            "author": 0,
+            "rotation": 0
+          }
+        }
+      },
+      "local": 26053,
+      "wide": 113942,
+      "wide_sha256": "f127f12bf7f14ece8704bc8d43daf2ecbaaca648bf96a63e321305bd8feab1ea",
+      "local_sha256": "73c939959a01bd438f947cdb51e22f712d4cb6020820c42b19b305295fcb1b48",
+      "authors_sha256": "03dba446c9ff28b31cdbeb62369f0ddbd3ed7c19bc4f9c394881da7e68b197f9",
+      "exposure": {
+        "deterministic": {
+          "author": {
+            "top_share": 0.44953656024716787,
+            "distinct": 1709,
+            "coverage": 0.014998859068648961,
+            "author_ratio": 1.0,
+            "diversity": 0.700371887254863
+          },
+          "legacy": {
+            "top_share": 0.44953656024716787,
+            "distinct": 1817,
+            "coverage": 0.015946709729511507,
+            "author_ratio": 1.0,
+            "diversity": 0.7579251673068179
+          },
+          "light": {
+            "top_share": 0.44953656024716787,
+            "distinct": 1760,
+            "coverage": 0.015446455214056274,
+            "author_ratio": 1.0,
+            "diversity": 0.7264523314184509
+          },
+          "balanced": {
+            "top_share": 0.44953656024716787,
+            "distinct": 1817,
+            "coverage": 0.015946709729511507,
+            "author_ratio": 1.0,
+            "diversity": 0.7579251673068179
+          },
+          "early": {
+            "top_share": 0.44953656024716787,
+            "distinct": 1852,
+            "coverage": 0.016253883554791033,
+            "author_ratio": 1.0,
+            "diversity": 0.7591645085108539
+          },
+          "more": {
+            "top_share": 0.39382080329557156,
+            "distinct": 1943,
+            "coverage": 0.01705253550051781,
+            "author_ratio": 1.0,
+            "diversity": 0.8088927161777058
+          }
+        }
+      },
+      "counts": {
+        "author": {
+          "reachable": 4826,
+          "retrieved": 837,
+          "hits": 74,
+          "new_retrieved": 14,
+          "new_hits": 1
+        },
+        "legacy": {
+          "reachable": 4826,
+          "retrieved": 1118,
+          "hits": 133,
+          "new_retrieved": 24,
+          "new_hits": 2
+        },
+        "light": {
+          "reachable": 4826,
+          "retrieved": 1008,
+          "hits": 103,
+          "new_retrieved": 19,
+          "new_hits": 1
+        },
+        "balanced": {
+          "reachable": 4826,
+          "retrieved": 1118,
+          "hits": 133,
+          "new_retrieved": 24,
+          "new_hits": 2
+        },
+        "early": {
+          "reachable": 4826,
+          "retrieved": 1112,
+          "hits": 135,
+          "new_retrieved": 24,
+          "new_hits": 2
+        },
+        "more": {
+          "reachable": 4826,
+          "retrieved": 1284,
+          "hits": 170,
+          "new_retrieved": 29,
+          "new_hits": 1
+        }
+      },
+      "users": 1308,
+      "users_sha256": "743320b04c39a73a3992edd91de26955a84372922dd1e7fdf0a2bde0d2d94ea6",
+      "arms": {
+        "author": {
+          "reach": 0.6508826390199888,
+          "recall200": 0.12569545224966375,
+          "recall": 0.010221164033157907,
+          "ndcg": 0.008735125966908
+        },
+        "legacy": {
+          "reach": 0.6508826390199888,
+          "recall200": 0.16573315345489784,
+          "recall": 0.021893551709087817,
+          "ndcg": 0.016184796890163812
+        },
+        "light": {
+          "reach": 0.6508826390199888,
+          "recall200": 0.1511102274219868,
+          "recall": 0.01673531932563507,
+          "ndcg": 0.01268664733770038
+        },
+        "balanced": {
+          "reach": 0.6508826390199888,
+          "recall200": 0.16573315345489784,
+          "recall": 0.021893551709087817,
+          "ndcg": 0.016184796890163812
+        },
+        "early": {
+          "reach": 0.6508826390199888,
+          "recall200": 0.16438721664451145,
+          "recall": 0.020880462482066226,
+          "ndcg": 0.01857305116357382
+        },
+        "more": {
+          "reach": 0.6508826390199888,
+          "recall200": 0.18826580636273163,
+          "recall": 0.025995742658058762,
+          "ndcg": 0.021512923203789648
+        }
+      },
+      "comparisons": [
+        {
+          "left": "author",
+          "right": "balanced",
+          "recall200": {
+            "delta": 0.040037701205234054,
+            "interval": [
+              0.03269580578152706,
+              0.04779173872458296
+            ],
+            "gained": 249,
+            "tied": 1036,
+            "lost": 23
+          },
+          "ndcg": {
+            "delta": 0.007449670923255812,
+            "interval": [
+              0.004960835692083077,
+              0.010142155884919962
+            ],
+            "gained": 78,
+            "tied": 1197,
+            "lost": 33
+          }
+        },
+        {
+          "left": "author",
+          "right": "light",
+          "recall200": {
+            "delta": 0.025414775172323024,
+            "interval": [
+              0.019336793285503615,
+              0.031779786762376215
+            ],
+            "gained": 162,
+            "tied": 1137,
+            "lost": 9
+          },
+          "ndcg": {
+            "delta": 0.0039515213707923815,
+            "interval": [
+              0.002056782286124989,
+              0.006025664588768275
+            ],
+            "gained": 45,
+            "tied": 1233,
+            "lost": 30
+          }
+        },
+        {
+          "left": "author",
+          "right": "early",
+          "recall200": {
+            "delta": 0.03869176439484771,
+            "interval": [
+              0.031206772577172352,
+              0.04648015473894274
+            ],
+            "gained": 246,
+            "tied": 1038,
+            "lost": 24
+          },
+          "ndcg": {
+            "delta": 0.009837925196665822,
+            "interval": [
+              0.006762953993090438,
+              0.013206719998945543
+            ],
+            "gained": 83,
+            "tied": 1189,
+            "lost": 36
+          }
+        },
+        {
+          "left": "author",
+          "right": "more",
+          "recall200": {
+            "delta": 0.06257035411306786,
+            "interval": [
+              0.05298393502801111,
+              0.07269659420616253
+            ],
+            "gained": 364,
+            "tied": 902,
+            "lost": 42
+          },
+          "ndcg": {
+            "delta": 0.012777797236881647,
+            "interval": [
+              0.009498523982859443,
+              0.016304603617589366
+            ],
+            "gained": 119,
+            "tied": 1158,
+            "lost": 31
+          }
+        },
+        {
+          "left": "light",
+          "right": "balanced",
+          "recall200": {
+            "delta": 0.014622926032911028,
+            "interval": [
+              0.00948685271934893,
+              0.0201076897572476
+            ],
+            "gained": 119,
+            "tied": 1167,
+            "lost": 22
+          },
+          "ndcg": {
+            "delta": 0.0034981495524634308,
+            "interval": [
+              0.0022340056561408112,
+              0.0048704520888508745
+            ],
+            "gained": 58,
+            "tied": 1221,
+            "lost": 29
+          }
+        },
+        {
+          "left": "balanced",
+          "right": "early",
+          "recall200": {
+            "delta": -0.0013459368103863516,
+            "interval": [
+              -0.00325503330448858,
+              -0.00018227153834952055
+            ],
+            "gained": 1,
+            "tied": 1300,
+            "lost": 7
+          },
+          "ndcg": {
+            "delta": 0.0023882542734100093,
+            "interval": [
+              0.00088527399805411,
+              0.004008160208287453
+            ],
+            "gained": 64,
+            "tied": 1216,
+            "lost": 28
+          }
+        },
+        {
+          "left": "early",
+          "right": "more",
+          "recall200": {
+            "delta": 0.02387858971822016,
+            "interval": [
+              0.017072093701734663,
+              0.030693237053147554
+            ],
+            "gained": 176,
+            "tied": 1102,
+            "lost": 30
+          },
+          "ndcg": {
+            "delta": 0.0029398720402158247,
+            "interval": [
+              0.001520535875519632,
+              0.004426199583540411
+            ],
+            "gained": 74,
+            "tied": 1199,
+            "lost": 35
+          }
+        },
+        {
+          "left": "legacy",
+          "right": "balanced",
+          "recall200": {
+            "delta": 0.0,
+            "interval": null,
+            "gained": 0,
+            "tied": 1308,
+            "lost": 0
+          },
+          "ndcg": {
+            "delta": 0.0,
+            "interval": null,
+            "gained": 0,
+            "tied": 1308,
+            "lost": 0
+          }
+        }
+      ]
+    }
+  ],
+  "pooled": {
+    "users": 1661,
+    "users_sha256": "1f2f281840894eb383c38d7d4e8957fb2718e7785d30de567af249a5503da06d",
+    "arms": {
+      "author": {
+        "reach": 0.6482167484786164,
+        "recall200": 0.1502376411755966,
+        "recall": 0.02508507202354897,
+        "ndcg": 0.017182415667235683
+      },
+      "legacy": {
+        "reach": 0.6482167484786164,
+        "recall200": 0.18127709359449404,
+        "recall": 0.030203620003536637,
+        "ndcg": 0.020117082801601616
+      },
+      "light": {
+        "reach": 0.6482167484786164,
+        "recall200": 0.17250364792613895,
+        "recall": 0.02841525755952555,
+        "ndcg": 0.01901705211215273
+      },
+      "balanced": {
+        "reach": 0.6482167484786164,
+        "recall200": 0.18127709359449404,
+        "recall": 0.030203620003536637,
+        "ndcg": 0.020117082801601616
+      },
+      "early": {
+        "reach": 0.6482167484786164,
+        "recall200": 0.1801736959533091,
+        "recall": 0.03072291741230941,
+        "ndcg": 0.022771029750616064
+      },
+      "more": {
+        "reach": 0.6482167484786164,
+        "recall200": 0.1958445632784728,
+        "recall": 0.03364376047996815,
+        "ndcg": 0.023872734902158563
+      }
+    },
+    "comparisons": [
+      {
+        "left": "author",
+        "right": "balanced",
+        "recall200": {
+          "delta": 0.031039452418897443,
+          "interval": [
+            0.0252622257344794,
+            0.037119181061081294
+          ],
+          "gained": 429,
+          "tied": 1182,
+          "lost": 50
+        },
+        "ndcg": {
+          "delta": 0.002934667134365932,
+          "interval": [
+            0.0015887887261603298,
+            0.00443150732396723
+          ],
+          "gained": 124,
+          "tied": 1411,
+          "lost": 126
+        }
+      },
+      {
+        "left": "author",
+        "right": "light",
+        "recall200": {
+          "delta": 0.022266006750542352,
+          "interval": [
+            0.01798997405392643,
+            0.027028436149650305
+          ],
+          "gained": 306,
+          "tied": 1333,
+          "lost": 22
+        },
+        "ndcg": {
+          "delta": 0.0018346364449170474,
+          "interval": [
+            0.0007804924250997261,
+            0.0030038510226381857
+          ],
+          "gained": 71,
+          "tied": 1521,
+          "lost": 69
+        }
+      },
+      {
+        "left": "author",
+        "right": "early",
+        "recall200": {
+          "delta": 0.029936054777712502,
+          "interval": [
+            0.024071427341193604,
+            0.035960808788740174
+          ],
+          "gained": 423,
+          "tied": 1188,
+          "lost": 50
+        },
+        "ndcg": {
+          "delta": 0.005588614083380383,
+          "interval": [
+            0.003749637931245569,
+            0.007510740340830884
+          ],
+          "gained": 152,
+          "tied": 1399,
+          "lost": 110
+        }
+      },
+      {
+        "left": "author",
+        "right": "more",
+        "recall200": {
+          "delta": 0.0456069221028762,
+          "interval": [
+            0.03864975777676382,
+            0.05294811719649317
+          ],
+          "gained": 581,
+          "tied": 996,
+          "lost": 84
+        },
+        "ndcg": {
+          "delta": 0.006690319234922879,
+          "interval": [
+            0.004653966401653069,
+            0.00874899102394241
+          ],
+          "gained": 193,
+          "tied": 1334,
+          "lost": 134
+        }
+      },
+      {
+        "left": "light",
+        "right": "balanced",
+        "recall200": {
+          "delta": 0.008773445668355091,
+          "interval": [
+            0.004939521318182957,
+            0.01262895183855671
+          ],
+          "gained": 213,
+          "tied": 1406,
+          "lost": 42
+        },
+        "ndcg": {
+          "delta": 0.0011000306894488846,
+          "interval": [
+            0.0004396279135909917,
+            0.0017576487993548034
+          ],
+          "gained": 92,
+          "tied": 1465,
+          "lost": 104
+        }
+      },
+      {
+        "left": "balanced",
+        "right": "early",
+        "recall200": {
+          "delta": -0.0011033976411849416,
+          "interval": [
+            -0.0026982327205106716,
+            -6.295124063920338e-05
+          ],
+          "gained": 3,
+          "tied": 1646,
+          "lost": 12
+        },
+        "ndcg": {
+          "delta": 0.0026539469490144516,
+          "interval": [
+            0.0015571256788749583,
+            0.0038553988164769563
+          ],
+          "gained": 147,
+          "tied": 1449,
+          "lost": 65
+        }
+      },
+      {
+        "left": "early",
+        "right": "more",
+        "recall200": {
+          "delta": 0.015670867325163703,
+          "interval": [
+            0.011596828462168196,
+            0.019973823557081955
+          ],
+          "gained": 302,
+          "tied": 1290,
+          "lost": 69
+        },
+        "ndcg": {
+          "delta": 0.0011017051515424957,
+          "interval": [
+            0.0002411693645120429,
+            0.002039240265864717
+          ],
+          "gained": 114,
+          "tied": 1425,
+          "lost": 122
+        }
+      },
+      {
+        "left": "legacy",
+        "right": "balanced",
+        "recall200": {
+          "delta": 0.0,
+          "interval": null,
+          "gained": 0,
+          "tied": 1661,
+          "lost": 0
+        },
+        "ndcg": {
+          "delta": 0.0,
+          "interval": null,
+          "gained": 0,
+          "tied": 1661,
+          "lost": 0
+        }
+      }
+    ]
+  },
+  "prior": {
+    "users": 1651,
+    "windows": [
+      {
+        "weeks": [
+          15,
+          16
+        ],
+        "losses": {
+          "mixed": {
+            "bands": {
+              "1-10": {
+                "retrieved": 1,
+                "hits": 1
+              },
+              "11-50": {
+                "retrieved": 14,
+                "hits": 3
+              },
+              "51-100": {
+                "retrieved": 9,
+                "hits": 0
+              },
+              "101-200": {
+                "retrieved": 11,
+                "hits": 0
+              }
+            },
+            "removed": {
+              "cap": 0,
+              "author": 0,
+              "rotation": 0
+            }
+          }
+        }
+      },
+      {
+        "weeks": [
+          19,
+          20
+        ],
+        "losses": {
+          "mixed": {
+            "bands": {
+              "1-10": {
+                "retrieved": 1,
+                "hits": 1
+              },
+              "11-50": {
+                "retrieved": 16,
+                "hits": 0
+              },
+              "51-100": {
+                "retrieved": 3,
+                "hits": 0
+              },
+              "101-200": {
+                "retrieved": 5,
+                "hits": 0
+              }
+            },
+            "removed": {
+              "cap": 0,
+              "author": 0,
+              "rotation": 0
+            }
+          }
+        }
+      },
+      {
+        "weeks": [
+          23,
+          24
+        ],
+        "losses": {
+          "mixed": {
+            "bands": {
+              "1-10": {
+                "retrieved": 1,
+                "hits": 1
+              },
+              "11-50": {
+                "retrieved": 7,
+                "hits": 0
+              },
+              "51-100": {
+                "retrieved": 4,
+                "hits": 0
+              },
+              "101-200": {
+                "retrieved": 3,
+                "hits": 0
+              }
+            },
+            "removed": {
+              "cap": 0,
+              "author": 0,
+              "rotation": 0
+            }
+          }
+        }
+      }
+    ]
+  },
+  "regressions": {
+    "recall_up": 47,
+    "recall_same": 72,
+    "recall_down": 7
+  },
+  "costs": {
+    "author": {
+      "passes_ms": [
+        2190.9941,
+        2046.7022,
+        1972.2614
+      ],
+      "median_ms": 2046.7022,
+      "fills": {
+        "H": 961605,
+        "A": 203595,
+        "P": 0
+      },
+      "parts_ms": {
+        "common": [
+          1489.8625,
+          1260.5982,
+          1253.4635
+        ],
+        "index": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "retrieve": [
+          614.7421,
+          663.6444,
+          626.8538
+        ],
+        "allocate": [
+          86.3895,
+          122.4596,
+          91.9441
+        ]
+      }
+    },
+    "legacy": {
+      "passes_ms": [
+        9112.0506,
+        9381.6804,
+        9209.5994
+      ],
+      "median_ms": 9209.5994,
+      "fills": {
+        "H": 748072,
+        "A": 203585,
+        "P": 213543
+      },
+      "parts_ms": {
+        "common": [
+          1489.8625,
+          1260.5982,
+          1253.4635
+        ],
+        "index": [
+          875.7294,
+          874.3113,
+          854.7017
+        ],
+        "retrieve": [
+          6648.2544,
+          7149.5173,
+          6993.7562
+        ],
+        "allocate": [
+          98.2043,
+          97.2536,
+          107.678
+        ]
+      }
+    },
+    "light": {
+      "passes_ms": [
+        4144.6275,
+        3932.5283,
+        3844.9648
+      ],
+      "median_ms": 3932.5283,
+      "fills": {
+        "H": 852974,
+        "A": 203590,
+        "P": 108636
+      },
+      "parts_ms": {
+        "common": [
+          1489.8625,
+          1260.5982,
+          1253.4635
+        ],
+        "index": [
+          691.3848,
+          718.1908,
+          660.3574
+        ],
+        "retrieve": [
+          1829.9718,
+          1848.8507,
+          1837.2303
+        ],
+        "allocate": [
+          133.4084,
+          104.8886,
+          93.9136
+        ]
+      }
+    },
+    "balanced": {
+      "passes_ms": [
+        4261.2411,
+        3801.2583,
+        3734.3112
+      ],
+      "median_ms": 3801.2583,
+      "fills": {
+        "H": 748072,
+        "A": 203585,
+        "P": 213543
+      },
+      "parts_ms": {
+        "common": [
+          1489.8625,
+          1260.5982,
+          1253.4635
+        ],
+        "index": [
+          691.3848,
+          718.1908,
+          660.3574
+        ],
+        "retrieve": [
+          1987.3013,
+          1732.1378,
+          1731.2431
+        ],
+        "allocate": [
+          92.6925,
+          90.3315,
+          89.2472
+        ]
+      }
+    },
+    "early": {
+      "passes_ms": [
+        4032.5576,
+        3759.8882,
+        3722.2169
+      ],
+      "median_ms": 3759.8882,
+      "fills": {
+        "H": 747992,
+        "A": 203565,
+        "P": 213643
+      },
+      "parts_ms": {
+        "common": [
+          1489.8625,
+          1260.5982,
+          1253.4635
+        ],
+        "index": [
+          691.3848,
+          718.1908,
+          660.3574
+        ],
+        "retrieve": [
+          1758.4967,
+          1689.1002,
+          1716.8456
+        ],
+        "allocate": [
+          92.8136,
+          91.999,
+          91.5504
+        ]
+      }
+    },
+    "more": {
+      "passes_ms": [
+        3973.3049,
+        3843.653,
+        3705.6189
+      ],
+      "median_ms": 3843.653,
+      "fills": {
+        "H": 545639,
+        "A": 203553,
+        "P": 416008
+      },
+      "parts_ms": {
+        "common": [
+          1489.8625,
+          1260.5982,
+          1253.4635
+        ],
+        "index": [
+          691.3848,
+          718.1908,
+          660.3574
+        ],
+        "retrieve": [
+          1699.1419,
+          1767.1339,
+          1697.4143
+        ],
+        "allocate": [
+          92.9157,
+          97.7301,
+          94.3837
+        ]
+      }
+    }
+  },
+  "gates": {
+    "author": {
+      "worst": {
+        "top_share": 0.44953656024716787,
+        "coverage": 0.014998859068648961,
+        "diversity": 0.6960270301388383,
+        "author_ratio": 1.0
+      },
+      "checks": {
+        "top_share": true,
+        "coverage": true,
+        "diversity": true,
+        "author_ratio": true,
+        "budget": true
+      },
+      "eligible": true
+    },
+    "legacy": {
+      "worst": {
+        "top_share": 0.44953656024716787,
+        "coverage": 0.015946709729511507,
+        "diversity": 0.734691366474754,
+        "author_ratio": 1.0
+      },
+      "checks": {
+        "top_share": true,
+        "coverage": true,
+        "diversity": true,
+        "author_ratio": true,
+        "budget": false
+      },
+      "eligible": false
+    },
+    "light": {
+      "worst": {
+        "top_share": 0.44953656024716787,
+        "coverage": 0.015446455214056274,
+        "diversity": 0.7138269474736445,
+        "author_ratio": 1.0
+      },
+      "checks": {
+        "top_share": true,
+        "coverage": true,
+        "diversity": true,
+        "author_ratio": true,
+        "budget": true
+      },
+      "eligible": true
+    },
+    "balanced": {
+      "worst": {
+        "top_share": 0.44953656024716787,
+        "coverage": 0.015946709729511507,
+        "diversity": 0.734691366474754,
+        "author_ratio": 1.0
+      },
+      "checks": {
+        "top_share": true,
+        "coverage": true,
+        "diversity": true,
+        "author_ratio": true,
+        "budget": true
+      },
+      "eligible": true
+    },
+    "early": {
+      "worst": {
+        "top_share": 0.44953656024716787,
+        "coverage": 0.016253883554791033,
+        "diversity": 0.7352230660297521,
+        "author_ratio": 1.0
+      },
+      "checks": {
+        "top_share": true,
+        "coverage": true,
+        "diversity": true,
+        "author_ratio": true,
+        "budget": true
+      },
+      "eligible": true
+    },
+    "more": {
+      "worst": {
+        "top_share": 0.43681771369721933,
+        "coverage": 0.01705253550051781,
+        "diversity": 0.7698971884814171,
+        "author_ratio": 1.0
+      },
+      "checks": {
+        "top_share": true,
+        "coverage": true,
+        "diversity": true,
+        "author_ratio": true,
+        "budget": true
+      },
+      "eligible": true
+    }
+  },
+  "measured_at": "2026-12-24T03:13:05.537105+00:00",
+  "environment": {
+    "os": "Windows-11-10.0.22631-SP0",
+    "cpu": "Intel64 Family 6 Model 191 Stepping 2, GenuineIntel",
+    "logical_cpus": 20,
+    "python": "3.14.0",
+    "numpy": "2.3.4",
+    "pandas": "2.3.3",
+    "threadpoolctl": "3.6.0",
+    "pools": [
+      {
+        "internal_api": "openblas",
+        "version": "0.3.30",
+        "num_threads": 1
+      }
+    ],
+    "clock": "perf_counter_ns"
+  },
+  "decision": {
+    "retrieval_gain": true,
+    "both_eligible": true,
+    "supported": true
+  }
+}

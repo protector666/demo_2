@@ -1,0 +1,49 @@
+.app .research-tabs.vk-tabs {column-gap:clamp(9px,1.3vw,22px)}
+@media(max-width:1160px) {
+  .app .research-tabs.vk-tabs {column-gap:10px}
+  .app .research-tabs.vk-tabs button {font-size:12px;padding-inline:0}
+}
+.quota-study .review-head {margin-bottom:8px}
+.quota-study :is(p+p,details) {margin-top:9px}
+.quota-key,.quota-key span,.quota-slots,.quota-stack,.quota-band div {display:flex;align-items:center}
+.quota-key {gap:16px;flex-wrap:wrap;font-size:13px;color:var(--muted);margin:14px 0 8px}
+.quota-key span {gap:6px}
+.quota-key i {width:10px;height:10px;border-radius:3px}
+.quota-study :is(.H,.common) {background:var(--blue)}
+.quota-study :is(.A,.retrieve),.quota-band i:first-child {background:var(--teal)}
+.quota-study :is(.P,.index),.quota-band i+i {background:var(--amber)}
+.quota-study .allocate {background:var(--muted)}
+.quota-study .table-scroll {margin-bottom:10px}
+.app .quota-study .table-scroll :is(th,td) {height:auto;padding:10px 12px;text-align:right;font-size:13px;white-space:nowrap}
+.app .quota-study .table-scroll th:first-child {text-align:left}
+.app .quota-study .table-scroll tbody th {background:transparent;color:var(--text);font-weight:550}
+.app .quota-study .table-scroll tbody .chosen :is(th,td) {background:var(--accent-soft);font-weight:650}
+.app .quota-study .fail {color:var(--rose)}
+.app .quota-study :is(.quota-grid,.quota-clock) th:nth-child(2) {text-align:center}
+.quota-slots {justify-content:center;gap:3px}
+.quota-slots i {width:clamp(6px,.8vw,14px);height:16px;border-radius:3px}
+.quota-compare {font-size:13px;margin-top:16px;color:var(--muted);margin-bottom:12px}
+.quota-pair {display:grid;grid-template-columns:1fr 1fr;border-radius:10px;background:var(--subtle);padding:12px 0;margin:12px 0}
+.quota-pair>div {padding-inline:20px}
+.quota-pair>div+div {border-left:1px solid var(--border)}
+.quota-pair strong {margin-left:10px;color:var(--accent);font-size:21px}
+.quota-pair p+p {margin-top:0}
+.quota-loss {margin:16px 0;border-block:1px solid var(--border)}
+.quota-band {display:grid;grid-template-columns:14% 13% 1fr 12% 12%;align-items:center;text-align:right;padding:14px;font-size:14px}
+.quota-band>:first-child {text-align:left}
+.quota-band>:nth-child(3) {margin-left:32px;text-align:left}
+.quota-legend {display:flex;align-items:center;gap:6px}
+.quota-legend i {width:10px;height:10px;border-radius:3px}
+.quota-band:first-child {color:var(--muted);font-size:13px}
+.quota-band:last-child {background:var(--subtle)}
+.quota-band+.quota-band {border-top:1px solid var(--border)}
+.quota-band div,.quota-stack {height:14px;border-radius:4px;overflow:hidden;background:var(--subtle)}
+.quota-stack i,.quota-band div i {height:100%}
+.quota-clock td:nth-child(2) {width:32%}
+.quota-pass {padding:8px 10px;border-radius:8px;background:var(--surface);color:var(--text);border:1px solid var(--border)}
+@container (max-width:900px) {
+  .app .quota-study .table-scroll :is(th,td) {padding:9px 5px;font-size:12px}
+  .quota-slots {gap:2px}
+  .quota-pair>div {padding-inline:12px}
+  .quota-key {gap:9px}
+}

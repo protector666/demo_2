@@ -62,7 +62,7 @@ def batch(initial, frame, end, items, recent, authors, plan, index):
     return tables, dict(order=sequence,ns=clock,hashes={k:evaluation.digest(v) for k,v in tables.items()})
 
 
-def generate(initial, source, plan, output=None):
+def generate(initial, source, plan, output=None, *, run_batch=batch):
     windows = []
     for span in plan["windows"]:
         end = span[0]-1
@@ -70,7 +70,7 @@ def generate(initial, source, plan, output=None):
         items, recent = rd.wider(source,end)
         authors = rd.fd.author_map(source,rd.catalog(items))
         print("cutoff",end,len(items),len(authors),flush=True)
-        tables, warm = batch(initial,frame,end,items,recent,authors,plan,0)
+        tables, warm = run_batch(initial,frame,end,items,recent,authors,plan,0)
         if output is None:
             yield tables
             continue
@@ -80,7 +80,7 @@ def generate(initial, source, plan, output=None):
         runs = [warm]
         for i in range(1,plan["timing"]["repeats"]+1):
             print("measure",end,i,flush=True)
-            tables, run = batch(initial,frame,end,items,recent,authors,plan,i)
+            tables, run = run_batch(initial,frame,end,items,recent,authors,plan,i)
             require(run["hashes"] == warm["hashes"], "轮转前后榜单不同。")
             runs.append(run)
             del tables

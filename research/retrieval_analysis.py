@@ -101,7 +101,7 @@ def summarize(records, plan):
     return dict(users=len(rows),users_sha256=evaluation.digest(sorted(rows)),arms=arms,comparisons=comparisons)
 
 
-def score(initial, source, w, tables, plan):
+def score(initial, source, w, tables, plan, *, audit=None):
     end = w["weeks"][0]-1
     seen, local = rd.fd.prepare(rd.history(initial,source,end),end)
     small = set(local)
@@ -137,7 +137,8 @@ def score(initial, source, w, tables, plan):
                                 new_retrieved=len(new.intersection(pools[u])),new_hits=len(new.intersection(lists[u])))
             rows[u][name] = dict(reach=reachable/len(targets),recall200=retrieved/len(targets),
                                  ndcg=item["ndcg"],recall=item["recall"])
-    return dict(weeks=w["weeks"],runs=w["runs"],flow=flow,targets_sha256=target_sha,
+    extra = {"losses":audit(goals,small,authors,tables,plan,counts)} if audit else {}
+    return dict(weeks=w["weeks"],runs=w["runs"],flow=flow,targets_sha256=target_sha,**extra,
                 local=len(local),wide=len(wide),wide_sha256=evaluation.digest(sorted(wide)),
                 local_sha256=evaluation.digest(local),authors_sha256=evaluation.digest(authors),
                 exposure={"deterministic":distribution},counts=counts,**summarize([rows],plan)),rows

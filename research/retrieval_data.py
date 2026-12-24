@@ -87,7 +87,7 @@ def author_index(order, authors):
     return index
 
 
-def interleave(heat, author, pairs, seen, pattern, depth):
+def interleave(heat, author, pairs, seen, pattern, depth, fills=None):
     channels = {"H":iter(heat),"A":iter(author),"P":iter(pairs)}
     used, out = set(), []
     for i in range(depth):
@@ -97,6 +97,8 @@ def interleave(heat, author, pairs, seen, pattern, depth):
                 if v not in seen and v not in used:
                     used.add(v)
                     out.append(v)
+                    if fills is not None:
+                        fills[source] += 1
                     break
             if len(out)>i:
                 break
@@ -104,7 +106,7 @@ def interleave(heat, author, pairs, seen, pattern, depth):
     return out
 
 
-def retrieve(users, seen, order, authors, plan, name, seeds=None, by_author=None, pairs=None):
+def retrieve(users, seen, order, authors, plan, name, seeds=None, by_author=None, pairs=None, fills=None):
     pattern = plan["schedules"].get(name,"H")
     priority = {v:i for i,v in enumerate(order)} if pattern != "H" else None
     pools = {}
@@ -118,5 +120,5 @@ def retrieve(users, seen, order, authors, plan, name, seeds=None, by_author=None
             for v in seeds[u]:
                 counts.update(pairs.get(v,{}))
             co = sorted(counts,key=lambda v:(-counts[v],priority[v]))
-        pools[u] = interleave(order,author,co,seen[u],pattern,plan["depth"])
+        pools[u] = interleave(order,author,co,seen[u],pattern,plan["depth"],fills)
     return pools
