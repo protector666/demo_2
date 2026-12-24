@@ -76,7 +76,7 @@ def paired_hits(a, b, small):
     return result
 
 
-def audit(goals, small, authors, tables, plan, counts, seeds, by_person):
+def hit_ledger(goals, small, tables, plan, counts, by_person):
     hits = {k:{u:set(g).intersection(table["lists"][u]) for u,g in goals.items()}
             for k,table in tables.items()}
     by_person.update({u:{k:len(v[u]) for k,v in hits.items()} for u in goals})
@@ -87,6 +87,11 @@ def audit(goals, small, authors, tables, plan, counts, seeds, by_person):
             require(sum(v["kept"]+v[m] for v in row.values())==counts[k]["hits"] and
                     row["new"]["kept"]+row["new"][m]==counts[k]["new_hits"], "命中未闭合。")
         pairs.append(row)
+    return pairs, hits
+
+
+def audit(goals, small, authors, tables, plan, counts, seeds, by_person):
+    pairs,_ = hit_ledger(goals,small,tables,plan,counts,by_person)
     moves = {k:promotions(tables[v],tables[k],goals,small,authors,seeds)
              for k,v in plan["parents"].items()}
     return dict(pairs=pairs,moves=moves)

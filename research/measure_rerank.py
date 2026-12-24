@@ -46,7 +46,7 @@ def rerank(pools, local, authors, seeds):
     return result
 
 
-def batch(initial, frame, end, items, recent, authors, plan, index):
+def batch(initial, frame, end, items, recent, authors, plan, index, *, transform=None):
     ns = {}
     def timed(key, func):
         start = perf_counter_ns()
@@ -76,7 +76,11 @@ def batch(initial, frame, end, items, recent, authors, plan, index):
     for k in sequence:
         if k in plan["parents"]:
             base = raw[plan["parents"][k]]
-            pools = timed("rerank_"+k,lambda:rerank(base,set(local),authors,seeds))
+            def move():
+                if transform is None:
+                    return rerank(base,set(local),authors,seeds)
+                return transform(base,set(local),authors,seeds,pairs,plan,k)
+            pools = timed("rerank_"+k,move)
         else:
             pools = raw[k]
         lists = timed("allocate_"+k,lambda:rd.fd.allocate(pools,authors,plan))
@@ -85,22 +89,25 @@ def batch(initial, frame, end, items, recent, authors, plan, index):
                         hashes={k:evaluation.digest(v) for k,v in tables.items()})
 
 
+def measure(data, source, output, plan, run_batch, **exclude):
+    output.mkdir(parents=True,exist_ok=False)
+    with threadpoolctl.threadpool_limits(limits=1):
+        environment()
+        initial, sample = rd.fd.cohort(data,source,plan,**exclude)
+        print(sample,flush=True)
+        write(output/"sample.json",sample)
+        list(generate(initial,source,plan,output,run_batch=run_batch))
+        vk.verify_inputs(data,source,plan)
+        print("verified",flush=True)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--data",type=Path,required=True)
     parser.add_argument("--source",type=Path,default=vk.vk_ingestion.default_source_root())
     parser.add_argument("--output",type=Path,required=True)
     args = parser.parse_args()
-    plan = locked_plan()
-    args.output.mkdir(parents=True,exist_ok=False)
-    with threadpoolctl.threadpool_limits(limits=1):
-        environment()
-        initial, sample = rd.fd.cohort(args.data,args.source,plan,exclude_quota=True)
-        print(sample,flush=True)
-        write(args.output/"sample.json",sample)
-        list(generate(initial,args.source,plan,args.output,run_batch=batch))
-        vk.verify_inputs(args.data,args.source,plan)
-        print("verified",flush=True)
+    measure(args.data,args.source,args.output,locked_plan(),batch,exclude_quota=True)
 
 
 if __name__ == "__main__":

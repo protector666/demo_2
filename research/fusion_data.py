@@ -15,7 +15,9 @@ def locked_plan():
     return json.loads(path.read_bytes())
 
 
-def cohort(data, source, plan, *, exclude_fusion=False, exclude_budget=False, exclude_retrieval=False, exclude_quota=False):
+def cohort(data, source, plan, *, exclude_fusion=False, exclude_budget=False, exclude_retrieval=False, exclude_quota=False,
+           exclude_rerank=False):
+    exclude_quota = exclude_quota or exclude_rerank
     exclude_retrieval = exclude_retrieval or exclude_quota
     reports = [weekly_routes.weekly_report(), weekly_routes.refresh_report(), weekly_routes.cadence_report()]
     if exclude_fusion or exclude_budget or exclude_retrieval:
@@ -26,6 +28,8 @@ def cohort(data, source, plan, *, exclude_fusion=False, exclude_budget=False, ex
         reports.append(weekly_routes.retrieval_report())
     if exclude_quota:
         reports.append(weekly_routes.quota_report())
+    if exclude_rerank:
+        reports.append(weekly_routes.rerank_report())
     require(evaluation.digest(reports[-1]) == plan["previous_sha256"], "前期样本凭证不符。")
     pool = set(vk.read_weeks(source, plan["history"]).user_id)
     old = vk.verify_inputs(data, source, plan)

@@ -13,6 +13,7 @@ REPORT_SHA = "6fab0cfb4cc047f1594b8bf2d1547cfc0ddfa11312087bbaad101a6975e72555"
 REFRESH_SHA = "09c4a201f286a2f10afedd31682ad3f47d9d34ae17116857ddeb0ac7a6e03460"
 SPARSE_SHA = "7960d4f50b7fb0ebb1c65cd1fc3c8d7850cb8a024724e568bf1ad56499c30905"
 CADENCE_SHA = "de57f401c2c8bc71b32cd024064b650daea7f5624c5160accd371ec62bc3b81c"
+PROTECTION_SHA = "54ee20e9f174422a081714d09642407f63bd94cca9e980d78b32d58423173e2a"
 RERANK_SHA = "b5298253624272e3c9af330cfe6fb526b7e31bdce233f6b50f1a439ffd62a2eb"
 QUOTA_SHA = "c4127efc07e48b8169e59c882b58a96a32fd3abd7c2e0a3242795eb28ae7906c"
 RETRIEVAL_SHA = "a511127a6ec934f7ce872dc0e19037816e217c32642a5a9f0608ed7caaaf1711"
@@ -98,6 +99,18 @@ def rerank_report():
     if report["plan"]["previous_sha256"] != evaluation.digest(quota_report()):
         raise ValueError("重排报告与名额研究凭证不符。")
     return report
+
+
+def protection_report():
+    report = vk_report("protection", PROTECTION_SHA)
+    if report["plan"]["previous_sha256"] != evaluation.digest(rerank_report()):
+        raise ValueError("保护报告与前期重排凭证不符。")
+    return report
+
+
+@router.get("/api/experiments/protection")
+def protection(request: Request, dataset_id: DatasetId, expected_version: str, download: bool = False):
+    return checked_vk(request, dataset_id, expected_version, download, protection_report, "protection", "收益保护")
 
 
 @router.get("/api/experiments/rerank")
