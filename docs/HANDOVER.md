@@ -10,6 +10,14 @@
 - 交接前把当前分支、证据路径、未解决的问题及下一次的首个操作写回任务板。若中断时尚未来得及写回，先核对工作区与本机验收文件，避免重复导入、训练或发布。
 - 研究路线和早期对话仅供参考。阶段推进、验收和是否发布分别记录。论文、答辩和演示视频暂缓。
 
+## 第二十六阶段接管点
+
+- 2026-12-24 已完成 DEV-082 至 DEV-085。先在 `demo_2` 执行 `git status -sb` 与 `git log -4 --oneline`。工作分支 `feature/stage26-vk-protection` 从 `a74ca0a` 接续，预设 `3761a0f`，实现与汇总 `db1aaea`，随后为验收交接提交。本轮用户指定本地提交并上传 [GitHub 功能分支](https://github.com/protector666/demo_2/tree/feature/stage26-vk-protection)，包含第二十五阶段历史。比对 `git rev-parse HEAD` 与 `git ls-remote --heads origin feature/stage26-vk-protection`。保留 main、原始数据、历史报告与 91 个未跟踪展示文件。下方旧阶段推送状态仅代表当时。
+- 启动方式不变。先看[本轮验收](STAGE26.md)、[预设方案](protection-plan.json)与[匿名结果](protection-results.json)。VK-LSVD → 推荐实验室 → 收益保护。选择窗口和策略行，再核对兴趣触发及联合验收条件。原目录保护按实际丢失次数判断，新获命中不能抵扣。
+- 新抽 2,400 人，1,987 人出榜，1,715 人评分。首位共现 20% 为基准，按需第九位相对基准新增目录净增 9 次，原目录净减 12 次，总净减 3 次。原目录毛损失 20 次，超过 4 次上限。三批 3.926 秒。四组均未达标，默认策略保持不变。更严格的事后诊断总净增 2 次，仍超限，不能据此改判。
+- 本机证据在 `.runtime/stage26/`。先核对 `replay.log`、`prior-replay.log`、`independent.log`、`split.log`、`probe.log`、`accepted-offline.json` 和 `accepted-live.json`。下载 `final-report.json` 规范化摘要以 `54ee20e9f174422a` 开头。缺少本地逐人榜单可从原始周文件按[复算步骤](STAGE26.md#复算步骤)重建。
+- 项目核心功能、推荐研究和本机验收已具备交付候选依据。下一轮尚未立项。建议先收尾，整理成果入口与复算索引，冻结候选范围，避免默认继续扩展算法。唯一未完成项是部分完成的 QA-001，须等用户恢复异机验证。开发版 `1.32.0-rc.1`，正式版 `1.31.0` 不变。移动端、答辩与正式发布继续暂缓。
+
 ## 第二十五阶段接管点
 
 - 2026-12-24 已完成 DEV-078 至 DEV-081。先在 `demo_2` 执行 `git status -sb`、`git log -4 --oneline`。当前 `feature/stage25-vk-rerank` 从 `8a7ac9b` 接续，预设方案 `a4a603e`，实现与匿名报告 `0ccb07e`，随后为交接提交。本轮用户指定仅本地提交，未推送。远程仍保留上一阶段分支。请保留 91 个未跟踪展示文件。

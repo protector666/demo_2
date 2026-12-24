@@ -1,5 +1,9 @@
 # 可选的真实算法训练
 
+## VK 按需重排与收益保护
+
+`protection.py` 以同一份首位共现候选和历史证据决定是否前移。`protection_analysis.py` 核对原目录毛损失、前十净命中与新增命中区间。`run_protection.py` 分别负责计时、汇总和下载复算。`protection_probe.py` 是独立的事后诊断，不参与预设裁决。见[第二十六阶段复算步骤](../docs/STAGE26.md#复算步骤)。
+
 ## VK 首位共现与个性化重排
 
 `measure_rerank.py` 先冻结三个召回顺序，再从其中两份固定候选分别前移至多一项。`rerank_analysis.py` 核验重排规则、计算成本、成对命中得失、退化人数与各窗下限。`run_rerank.py` 汇总或从原件重建并核验下载报告。见[第二十五阶段复算步骤](../docs/STAGE25.md#复算步骤)。

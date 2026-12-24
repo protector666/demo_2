@@ -115,6 +115,13 @@
 - `attribution` 限上一轮用户。`pooled` 为全期，`slices` 分窗口和种子。各有全部评分人群 `all` 和全期双侧未命中人群 `missed`。`stages` 以 `events` 为分母，`deepest` 以 `users` 为分母。`rescued` 是 `hit` 的子集。
 - 顶层 `sample`、`pooled`、`bands`、`windows` 属于独立样本，配对方向为右减左。成本 `costs` 记录三批累计毫秒、拟合次数和 BPR 调用人次。`gates` 按最差出榜分布和累计耗时中位数判断。`decision` 仅适用于全期首组比较，双方达标且区间下限严格超过最小收益时为 `supported`，资格不符为 `ineligible`，其余为 `insufficient`。见[验收记录](STAGE22.md)。
 
+### VK 收益保护
+
+`GET /api/experiments/protection` 沿用[多路召回](#vk-多路召回)的参数、版本保护、下载与错误处理。只读核验[保护方案](protection-plan.json)、[匿名结果](protection-results.json)、上轮重排和历轮凭证。
+
+- `pooled` 和 `windows` 各有四组对首位共现 20% 的配对。`comparisons[].balance` 分开原目录和新增目录命中，`loss` 以基准原目录命中为分母，分母为零时 `rate` 和 `passed` 为空。`quality` 为对应范围排序退化检查。
+- `windows[].losses.moves` 拆分触发、未触发及分配结果。`decision.policies` 提供全期和各窗联合验收，`new_evidence` 的差值单位是次/人，变化人数不足时区间为空。只有 `decision.primary` 参与预设结论。后续更严格的[敏感性诊断](STAGE26.md#事后诊断)未并入报告。
+
 ### VK 个性化重排
 
 `GET /api/experiments/rerank` 沿用[多路召回](#vk-多路召回)的请求参数、版本校验、下载与错误处理。只读核验[重排方案](rerank-plan.json)、[汇总结果](rerank-results.json)和召回名额报告摘要。
