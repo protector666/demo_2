@@ -1,0 +1,110 @@
+{
+  "dataset_id": "vk_lsvd",
+  "source_sha256": "7f9f5ebbae6362e72a59f6690fa12b0cb2471e7c54f78fa2b46dcb78820fbbb5",
+  "source_manifest_sha256": "f5c3f278990745c684c6c733e65fdfb8bef431ccbd62d6335972158aa06a4b71",
+  "excluded_version": "v2-eb544ef0f5c5a29653f014b4",
+  "excluded_sha256": "8146e877dacfd350186e6067d2ed01106bc3bf7dafa21a52ff1bddb6f679ce7e",
+  "history": [
+    0,
+    12
+  ],
+  "top_k": 10,
+  "relevance": "timespent > 3 or like. Initial warm users >=2 relevant distinct items. Score any unseen distinct relevant targets including outside catalog.",
+  "interval": {
+    "samples": 5000,
+    "seed": 2370,
+    "minimum_users": 30,
+    "level": 0.95,
+    "unit": "paired percentile bootstrap by user, suppress constant differences"
+  },
+  "schema": "vk-retrieval-v1",
+  "previous_sha256": "e421071446cd8e049da3fbd4327afc5ede54e1f6f971a7e42fa8025a214f5792",
+  "sample": {
+    "users": 2400,
+    "seed": 23070,
+    "order": "week 00-12 ascending SHA256(seed:user_id), exclude workspace and complete cohorts 18 through 22"
+  },
+  "windows": [
+    [
+      15,
+      16
+    ],
+    [
+      19,
+      20
+    ],
+    [
+      23,
+      24
+    ]
+  ],
+  "policies": [
+    "local",
+    "restricted",
+    "wide",
+    "author",
+    "pairs",
+    "mixed"
+  ],
+  "ranking": "local: cohort catalog and heat. restricted: full heat limited to cohort catalog. wide: full training subset catalog and heat. Other arms use wide plus personal channels. Heat by distinct positive users in last two weeks, ties by string video ID. Filter all current seen. No stochastic ranking.",
+  "depth": 200,
+  "allocation": "Order users by SHA256(21063:user_id); greedily take nine eligible items then scan from SHA256(21064:user_id) modulo depth for slot ten. At most one item per author per list, per-video cap floor(0.45*N). Never relax.",
+  "cap": 0.45,
+  "limits": {
+    "max_top_share": 0.6,
+    "min_coverage": 0.005,
+    "min_diversity": 0.5,
+    "min_author_ratio": 0.95,
+    "budget_ms": 9000
+  },
+  "diversity": "1 minus mean intersection size over all unordered distinct user pairs divided by 10. Author ratio is mean distinct authors per list divided by 10. Coverage over current catalog. Concentration top ten items' share of all positions.",
+  "timing": {
+    "threads": 1,
+    "repeats": 3,
+    "unit": "perf_counter_ns, warmup then rotate order. Charge each policy all required history preparation, heat/index creation, retrieval and allocation. Exclude disk/metadata loading, scoring and hashes. Median of three cumulative sums across windows."
+  },
+  "contrasts": [
+    [
+      "wide",
+      "mixed"
+    ],
+    [
+      "local",
+      "restricted"
+    ],
+    [
+      "restricted",
+      "wide"
+    ],
+    [
+      "wide",
+      "author"
+    ],
+    [
+      "wide",
+      "pairs"
+    ],
+    [
+      "local",
+      "mixed"
+    ],
+    [
+      "author",
+      "mixed"
+    ],
+    [
+      "pairs",
+      "mixed"
+    ]
+  ],
+  "primary": "mixed minus wide, paired macro Recall@200 with lower 95% bound above zero for retrieval gain. For an overall recommendation also require both eligible and lower bound of paired NDCG@10 above minimum_gain. Other contrasts exploratory. No deployment.",
+  "minimum_gain": 0.001,
+  "personal": "Use up to 8 latest distinct positives (week desc, string ID asc). Author: all catalog items of those authors ordered by heat. Pairs: per user in last two weeks use latest 8 distinct positives. Sum undirected co-user counts against anchors, ties by heat then string ID. Alternate slots by schedule, skip repeats and seen, fall back to heat.",
+  "anchors": 8,
+  "schedules": {
+    "author": "HAHHH",
+    "pairs": "HHHPH",
+    "mixed": "HAHPH"
+  },
+  "audit": "Previous both-missed cohort: count targets outside local but historically present in full training subset versus unseen in either, once per person/video/window. Independently evaluate new users; aggregate each user over eligible windows first. Report raw target counts separately."
+}
