@@ -10,6 +10,14 @@
 - 交接前把当前分支、证据路径、未解决的问题及下一次的首个操作写回任务板。若中断时尚未来得及写回，先核对工作区与本机验收文件，避免重复导入、训练或发布。
 - 研究路线和早期对话仅供参考。阶段推进、验收和是否发布分别记录。论文、答辩和演示视频暂缓。
 
+## 第二十四阶段接管点
+
+- 2026-12-24 已完成 DEV-074 至 DEV-077。先在 `demo_2` 核对 `git status -sb`、`git log -4 --oneline`。当前分支 `feature/stage24-vk-quota` 从 `dceaa4d` 接续，预设方案 `65cc583`，实现与结果 `49cdbd0`，随后为验收交接提交。按用户要求将含第十四至二十三阶段历史的当前分支同步到 [GitHub](https://github.com/protector666/demo_2/tree/feature/stage24-vk-quota)。比对 `git rev-parse HEAD` 与 `git ls-remote --heads origin feature/stage24-vk-quota`。保留 main、原发布版本和 `docs/showcase/PulseLens-截图与可编辑清单/` 下 91 个未跟踪文件。下方旧阶段的推送状态仅反映当时情况。
+- 启动方式不变。先看[验收记录](STAGE24.md)、[方案](quota-plan.json)和[匿名报告](quota-results.json)。VK-LSVD → 推荐实验室 → 召回名额，先选热度＋作者与共现 20%，再看窗口、目标去向与分项成本。
+- 新抽 2,400 人，1,942 人出榜，1,661 人评分。主比较前 200 召回率提高 3.1039 个百分点，NDCG@10 提高 0.2935 个百分点。新旧索引输出相同，三批从 9.210 降至 3.801 秒。主比较达到 6 秒预算与收益条件。净增 75 次命中来自原目录，两侧新增目标各命中 8 次。首两窗的 NDCG 区间含零，全期仍有 126 人下降。未切换默认策略。
+- 先核对 `.runtime/stage24/` 下的 `replay.log`、`independent.log`、`overlap.log`、`accepted-offline.json`、`accepted-live.json`。最终下载 `updated-report.json` 规范化摘要以 `c4127efc07e48b81` 开头。恢复副本和逐人输出仅本地保留。缺少榜单时可从原件按[复算步骤](STAGE24.md#复算步骤)重建。
+- 后续尚未立项。建议先锁定新留出用户及按窗退化标准，预设共现 20% 为对照，拆开首位共现和第 11–50 位重排的收益，跟踪新增目标净命中。开发版本 `1.32.0-rc.1`，保留 `1.31.0` 正式清单。QA-001、移动端、答辩和发布继续暂缓。
+
 ## 第二十三阶段接管点
 
 - 2026-12-24 已完成 DEV-070 至 DEV-073。先在 `demo_2` 运行 `git status -sb` 与 `git log -4 --oneline`。当前分支 `feature/stage23-vk-retrieval` 从 `89f0870` 接续，预设方案 `f24c291`，实现和报告 `1fc0d13`，随后为交接提交。第十四至二十三阶段仅本地。保留 `docs/showcase/PulseLens-截图与可编辑清单/` 下 91 个未跟踪文件。

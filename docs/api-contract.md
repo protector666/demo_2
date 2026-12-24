@@ -115,6 +115,13 @@
 - `attribution` 限上一轮用户。`pooled` 为全期，`slices` 分窗口和种子。各有全部评分人群 `all` 和全期双侧未命中人群 `missed`。`stages` 以 `events` 为分母，`deepest` 以 `users` 为分母。`rescued` 是 `hit` 的子集。
 - 顶层 `sample`、`pooled`、`bands`、`windows` 属于独立样本，配对方向为右减左。成本 `costs` 记录三批累计毫秒、拟合次数和 BPR 调用人次。`gates` 按最差出榜分布和累计耗时中位数判断。`decision` 仅适用于全期首组比较，双方达标且区间下限严格超过最小收益时为 `supported`，资格不符为 `ineligible`，其余为 `insufficient`。见[验收记录](STAGE22.md)。
 
+### VK 召回名额
+
+`GET /api/experiments/quota` 沿用[多路召回](#vk-多路召回)的参数、版本保护、空态、下载和错误约定。另核对[名额方案](quota-plan.json)、[归档结果](quota-results.json)与前轮召回报告的关联摘要。
+
+- `pooled` 与各 `windows` 提供六种策略和八组配对。仅全期首组用于 `decision`。每窗 `counts` 为目标次数，`losses` 按分配前名次记录新增目标召回和最终命中，`removed` 只拆解原前十被移除的目标。上轮样本另见 `prior.windows`。
+- `regressions` 按前 200 召回变化拆分主比较 NDCG 下降人数。`costs` 含实际来源计数、三轮总时钟与分项毫秒，`gates` 包含分布和累计预算。详见[验收记录](STAGE24.md)。
+
 ### VK 多路召回
 
 `GET /api/experiments/retrieval` 要求 `dataset_id=vk_lsvd` 和 `expected_version`。检查当前来源、版本、快照、前期凭证、[预设方案](retrieval-plan.json)与[匿名结果](retrieval-results.json)。缺少必填参数返回 422，版本冲突、文件异常或无法下载返回 409。无匹配样本返回 `available:false` 和原因。正常返回 `available`、`sha256`、`report`。`download=1` 仅下载匿名报告。

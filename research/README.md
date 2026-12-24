@@ -1,5 +1,9 @@
 # 可选的真实算法训练
 
+## VK 召回名额与共现索引
+
+`quota_index.py` 用热度序号压缩共现邻接表。`measure_quota.py` 轮转计时并对照原字典法的完整候选、出榜与来源数量。`quota_analysis.py` 追踪新增目标、退化用户和每条路径的成本。`run_quota.py` 核验两轮榜单及下载报告。见[第二十四阶段复算步骤](../docs/STAGE24.md#复算步骤)。
+
 ## VK 多路召回
 
 `retrieval_data.py` 生成历史目录、作者及共现索引。`measure_retrieval.py` 在评分前锁定前 200 与约束前十，按策略计时。`retrieval_analysis.py` 和 `run_retrieval.py` 区分原样本目录缺口和新样本收益，支持下载复算。见[第二十三阶段](../docs/STAGE23.md#复算步骤)。
