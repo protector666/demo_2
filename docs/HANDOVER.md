@@ -1,6 +1,6 @@
 # 接手 PulseLens
 
-从 `demo_2/` 工作。先看[项目现状](PROJECT_STATUS.md)，再查[项目任务板](ROADMAP.md#当前进度)。产品与论文材料从[交付索引](delivery-index.md)进入。带日期的 `PROJECT_HANDOFF_2026-11-21.md`、`NEW_CHAT_PROMPT.md` 和 `.planning/` 保存历史背景，当前接管版本见项目现状。
+从 `demo_2/` 工作。先看[项目现状](PROJECT_STATUS.md)，再查[项目任务板](ROADMAP.md#当前进度)。本轮从[候选交付与研究结论](CANDIDATE.md)进入。原 1.31.0 产品与论文材料见[正式交付索引](delivery-index.md)。带日期的 `PROJECT_HANDOFF_2026-11-21.md`、`NEW_CHAT_PROMPT.md` 和 `.planning/` 保存历史背景，当前接管版本见项目现状。
 
 ## 接续开发阶段
 
@@ -9,6 +9,15 @@
 - 已有部分成果时先复核可复用范围，仅补未完成项。记录缺少的环境或资源，继续同阶段可独立开展的工作。
 - 交接前把当前分支、证据路径、未解决的问题及下一次的首个操作写回任务板。若中断时尚未来得及写回，先核对工作区与本机验收文件，避免重复导入、训练或发布。
 - 研究路线和早期对话仅供参考。阶段推进、验收和是否发布分别记录。论文、答辩和演示视频暂缓。
+
+## 第二十七阶段接管点
+
+2026-12-25，`feature/stage27-delivery` 从 `4951d9b` 接续。DEV-086 至 DEV-089 已完成，[本机验收记录](STAGE27.md)与[交付候选](CANDIDATE.md)为当前入口。本阶段已获本地提交和上传新分支授权。保留 main、正式构建、展示素材、源数据与历史报告。
+
+1. 在 `demo_2` 执行 `git status -sb`、`git log -3 --oneline`、`git rev-list --left-right --count "HEAD...@{upstream}"`，核对分支和未跟踪展示素材。锁定清单随末次提交保存，不写入自身摘要。
+2. 本机记录在 `.runtime/stage27/`。已有恢复副本时执行 `.\.venv\Scripts\python.exe scripts/verify_candidate.py --data .runtime/stage27/checked/demo_2/backend/data`。若缓存缺失，先执行 `.\.venv\Scripts\python.exe backend/app/workbench.py`。正式清单与开发工作区有 70 个历史差异路径，不据此覆盖基线。
+3. 需要展示研究结论时，打开 VK 推荐实验室的「研究导览」。首位共现可作后续实验对照，按需前移越过损失上限，默认策略保持不变。复用已验证的三份报告，无需重复训练。
+4. 功能开发与本机收尾结束，暂不追加例行算法阶段。下一步优先在具备独立 Windows 环境且用户恢复 QA-001 后，验证锁定安装、启动与恢复。正式发布另行评审。异机、移动端和答辩仍暂缓。
 
 ## 第二十六阶段接管点
 
