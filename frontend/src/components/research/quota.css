@@ -1,8 +1,3 @@
-.app .research-tabs.vk-tabs {column-gap:clamp(9px,1.3vw,22px)}
-@media(max-width:1160px) {
-  .app .research-tabs.vk-tabs {column-gap:10px}
-  .app .research-tabs.vk-tabs button {font-size:12px;padding-inline:0}
-}
 .quota-study .review-head {margin-bottom:8px}
 .quota-study :is(p+p,details) {margin-top:9px}
 .quota-key,.quota-key span,.quota-slots,.quota-stack,.quota-band div {display:flex;align-items:center}
