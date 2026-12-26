@@ -2,7 +2,7 @@
 
 [新版概览与性能对照](docs/STAGE28.md) · [稳定候选](docs/CANDIDATE.md) · [候选验收](docs/STAGE27.md) · [开发进度](docs/ROADMAP.md#当前进度) · [接续开发阶段](docs/HANDOVER.md#接续开发阶段)
 
-**第二十八阶段开发版**　基于 `1.32.0-rc.1`，沿用包版本。稳定候选位于 `feature/stage27-delivery` 的 `bfed9d4`。　使用 `.\start.cmd` 启动。兼容入口 `.\start-workbench.cmd` 调用同一个启动器。七个页面、导入与报表的改动及验证范围见 [DEV-002 至 DEV-004](docs/DEV-002-004.md)。原版构建与 1.31.0 发布清单保留。
+**当前开发版**　沿用包版本 `1.32.0-rc.1`，健康接口也返回此版本。核对交付物时请同时确认 Git 提交和构建，见[本机交付清单](docs/STAGE31.md)。阶段 27 冻结候选为 `bfed9d4`，原 1.31.0 发布清单及构建保留。兼容入口 `.\start-workbench.cmd` 调用同一个启动器。
 
 [开发指南](docs/DEVELOPMENT.md) · [接口说明](docs/api-contract.md)
 
@@ -42,7 +42,7 @@
 
 ## 快速启动（Windows）
 
-已有依赖时，双击 `start.cmd` 即可。首次安装或依赖有变化时，先运行 `setup.cmd`。也可在本目录执行以下命令。
+已有依赖时，双击 `start.cmd` 即可。首次安装或依赖有变化时，先运行 `setup.cmd`。以下命令在项目目录执行。需要复现三源样本时，先按[恢复步骤](docs/STAGE31.md#dev-102-本机使用与回退)准备配套数据再启动。仅取得 Git 源码不会带回 SQLite、实验产物或历史构建。
 
 ```powershell
 .\setup.cmd

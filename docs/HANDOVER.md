@@ -1,6 +1,6 @@
 # 接手 PulseLens
 
-从 `demo_2/` 工作。先看[项目现状](PROJECT_STATUS.md)，再查[项目任务板](ROADMAP.md#当前进度)。本轮从[稳定性验收](STAGE30.md)进入。保留[概览与体验对照](STAGE28.md)及[候选交付与研究结论](CANDIDATE.md)。原 1.31.0 产品与论文材料见[正式交付索引](delivery-index.md)。带日期的 `PROJECT_HANDOFF_2026-11-21.md`、`NEW_CHAT_PROMPT.md` 和 `.planning/` 保存历史背景，当前接管版本见项目现状。
+从 `demo_2/` 工作。先看[项目现状](PROJECT_STATUS.md)，再查[项目任务板](ROADMAP.md#当前进度)。本轮从[本机交付清单](STAGE31.md)进入。保留[概览与体验对照](STAGE28.md)及[候选交付与研究结论](CANDIDATE.md)。原 1.31.0 产品与论文材料见[正式交付索引](delivery-index.md)。带日期的 `PROJECT_HANDOFF_2026-11-21.md`、`NEW_CHAT_PROMPT.md` 和 `.planning/` 保存历史背景，当前接管版本见项目现状。
 
 ## 接续开发阶段
 
@@ -24,9 +24,16 @@
 - 如确需独立写入副本，在确认对应版本与协议后使用同一脚本的 `restore` 子命令，保留相同 `--bundle` 与 `--sha256` 参数，加上 `--output` 指向本阶段尚不存在的独立 `backend/data` 目录；该命令会核验内容与恢复时间戳。不要覆盖现存目录。若数据版本不同或备份不可用，停止复用并先确认正确来源，不从其他阶段猜测补齐。
 - 阶段结束时记录输入快照摘要、代码提交、复算条件、验收日志、报告和独有数据变化。对不再需要的数据副本，先停写入进程、逐文件核验清单/大小/SHA-256，与独立可恢复副本完全一致才列入清理候选，经所有者授权后仅清理确切重复数据路径并记录回执。不能匹配或含新数据的目录保留；不删除整个阶段目录、原始数据、正式运行库、冻结候选及历史验收证据。第15～26阶段若确需复验，先按上述清单恢复独立副本，不重新长期保存12份相同数据。
 
+## 第三十一阶段接管点
+
+2026-12-26，`feature/stage31-delivery-readiness` 从 `main` 的 `b066392` 建立。DEV-101～103 仅本地提交，交菲比复核。先在 `demo_2` 核对 `git status -sb`、`git log -3 --oneline` 和 `git diff --stat main...HEAD`，保留 91 个未跟踪展示文件。
+
+- 对照[本机交付清单](STAGE31.md)与 `.runtime/stage31/` 的 `inventory.json`、`backup.json`、`original.json`、`plan.json`、`tests.log`、`launcher.json` 和 `stop.json`。本机开发环境可见系统包，锁定安装另用干净目录。旧检查点的源码包不含当前 main。
+- 本轮未启动服务，未增加或清理阶段数据。保留阶段 27～30 副本与指定独立备份。QA-001 仍部分完成。复核后由所有者决定是否安排发布前检查，不自动发布或推进新阶段。
+
 ## 第三十阶段接管点
 
-2026-12-26，`feature/stage30-stability` 从 `main` 的 `48f0098` 建立。DEV-098～100 已本机验收，功能提交 `35b41ed`，仅本地提交，交菲比复核。
+2026-12-26，`feature/stage30-stability` 从 `main` 的 `48f0098` 建立。DEV-098～100 已本机验收，功能提交 `35b41ed`，后经菲比独立复核并合并同步至 `b066392`。下列为当时的交接步骤。
 
 1. 在 `demo_2` 执行 `git status -sb`、`git log -3 --oneline` 和 `git diff --stat main...HEAD`。保留 91 个未跟踪展示文件。对照[第三十阶段](STAGE30.md)与 `.runtime/stage30/` 下的 `actual-dims.json`、`edges-dims.json`、`original.json` 和 `data-audit.json`。
 2. 重点核对同名控件取消定位、重复协议阻断、核验失败隐藏勾选及重试恢复。服务已停，保留第 27～29 阶段副本和本轮临时副本。清理、推送、合并及发布均须另行授权。本阶段就此结束。
@@ -195,7 +202,7 @@ if ($LASTEXITCODE) { throw "备份校验失败" }
 if ($LASTEXITCODE) { throw "恢复失败" }
 ```
 
-- 以后恢复时，`$digest` 使用当时单独保存的值。目标必须是全新路径。将 `--output` 指向新项目副本下尚不存在的 `backend/data`。先完成恢复，再在该副本运行迁移预检、安装、启动与三源验证。若有问题，停止副本并回到原工作目录。不要将文件覆盖到正在使用的目录。
+- 以后恢复时，`$digest` 使用当时单独保存的值。目标必须是全新路径。将 `--output` 指向新项目副本下尚不存在的 `backend/data`。新副本先准备依赖，恢复后用该副本的 Python 运行[迁移预检](DEVELOPMENT.md)，再启动并验证三源。示例的 `.runtime/recovery-example-01` 仅供演练，默认启动器不会自动使用它。若有问题，停止副本并回到原工作目录。不要将文件覆盖到正在使用的目录。
 - 工具使用 SQLite 在线备份接口读取本地文件，采集 `versions`、`experiments`、`studies`、`report-receipts`（含分析报告）、`analysis`、`content-benchmarks`、`kuairand-benchmarks` 和 `kuairand-controls`。可选的 `--category-file` 加入与审计记录一致的清华分类字典。字典已在数据目录时自动包含。没有字典时可省略该参数，根分类功能将受限。恢复后优先使用原工作区字典，缺失时才读取有相同摘要的恢复字典。
 - 工具核对文件清单、SQLite 完整性、活动样本行数和数据库引用。清单还保存库外文件的原始修改时间，恢复时逐一还原。使用能保留这些时间精度的目标文件系统。Windows 新目录继承目标父目录权限，备份前核对父目录的访问范围。旧版本 9 条无回执记录按原表摘要识别。未保存模型的实验单独计数。无数据库索引的独立分析报告只能验证已采集的文件。采集之前已被移走的报告无法从数据库找回。
 - 若要运行完整的 Gemini 来源验收，还需从原件单独复制 `interaction_filtered.csv`、`categories_cn_en.csv` 和 `字段描述.xlsx` 到新项目同级的 `数据集/Gemini_job/`，保留修改时间并对照 [Gemini 审计记录](gemini-source-catalog.json)核验文件大小和摘要。仅带回分类字典可以使用根分类分析，不能据此确认三份外部原件仍在。
