@@ -19,7 +19,7 @@ import { useDialogFocus } from './components/dialog'
 import SourceQuality from './components/SourceQuality.vue'
 import { EXPOSURE_LABELS,KUAIRAND_DATASET,sourceQuality } from './quality'
 const nav = [
-  {id:'overview',label:'分析概览',icon:LayoutDashboard,description:'查看观看趋势、互动表现与内容分布'},
+  {id:'overview',label:'分析概览',icon:LayoutDashboard,description:'比较时段变化，查看观看趋势与互动表现'},
   {id:'data',label:'数据管理',icon:Database,description:'核对数据来源，管理导入记录和样本版本'},
   {id:'behaviors',label:'行为探索',icon:MousePointer2,description:'查询行为日志，比较活跃、留存和重复观看'},
   {id:'users',label:'用户画像',icon:UsersRound,description:'根据观看频次与完播率探索用户群体'},

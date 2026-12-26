@@ -1,6 +1,7 @@
 <script setup>
 import { computed, ref } from 'vue'
 import { Table2, Eye, UsersRound, Play, CheckCheck, Timer, FlaskConical, Heart, ArrowUpRight, Sparkles, ChevronRight, Info, ChartNoAxesCombined, CircleHelp } from 'lucide-vue-next'
+import OverviewInsight from '../components/OverviewInsight.vue'
 import Chart from '../components/Chart.vue'
 import DataState from '../components/DataState.vue'
 import WatchBreakdown from '../components/WatchBreakdown.vue'
@@ -10,7 +11,7 @@ import CategoryAnalysis from '../components/CategoryAnalysis.vue'
 import ExposureComparison from '../components/ExposureComparison.vue'
 import { useQuery, state, selectedDataset, resetFilters, navigateWorkspace } from '../store'
 import { number,percent } from '../api'
-import { KUAIRAND_DATASET,evaluationAvailability,periodAxisLabel } from '../quality'
+import { evaluationAvailability,periodAxisLabel } from '../quality'
 const {data,loading,error,reload} = useQuery('/overview',()=>({include_actions:true}))
 const trendMetric = ref('combined')
 const exposureTrendMetric = ref('avg_watch_time')
@@ -22,7 +23,7 @@ const insights=computed(()=>(data.value?.insights||[]).filter(insight=>hasCatego
 const icons={views:Eye,users:UsersRound,effective_rate:Play,completion_rate:CheckCheck,avg_watch_time:Timer,like_rate:Heart}
 const colors=['purple','blue','purple','teal','amber','rose']
 function value(k){if(k.value==null)return '—'; if(k.key.includes('rate')) return percent(k.value); return number(k.value)+(k.key==='avg_watch_time'?' s':'')}
-function kpiFoot(k){if(k.key==='like_rate')return `点赞 ${number(k.numerator)} / ${number(k.denominator)}`;if(k.key.includes('rate'))return `${number(k.denominator)} 条可计算`;return k.key==='users'?'去重匿名用户':k.key==='avg_watch_time'?(selectedDataset.value?.capabilities?.official_splits?'官方秒数；255 边界单独标记':'保留重播产生的观看时长'):state.dataset===KUAIRAND_DATASET?'筛选后的观测行数':'筛选后的曝光数'}
+function kpiFoot(k){if(k.key==='like_rate')return `点赞 ${number(k.numerator)} / ${number(k.denominator)}`;if(k.key.includes('rate'))return `${number(k.denominator)} 条可计算`;return k.key==='users'?'去重匿名用户':k.key==='avg_watch_time'?(selectedDataset.value?.capabilities?.official_splits?'官方秒数，标记 255 边界':'保留重播产生的观看时长'):state.dataset==='shortvideo'?'筛选后的曝光数':'筛选后的观测行数'}
 const topCategories = computed(()=>[...(data.value?.categories||[])].sort((a,b)=>b.views-a.views).slice(0,7))
 function drill(name) {
   navigateWorkspace('behaviors', state.dataset, {category:name})
@@ -69,6 +70,7 @@ const peak = computed(()=>(data.value?.trend || []).reduce((best,row)=>
     <button class="btn" @click="resetFilters">查看全部数据</button>
   </div>
   <template v-else>
+    <OverviewInsight :snapshot="{id:data.dataset.id,version:data.dataset.version,rows:data.total_rows}"/>
     <section class="kpi-strip" aria-label="核心指标"><button v-for="(kpi,index) in data.kpis" :key="kpi.key" class="kpi-item" @click="state.metric=kpi"><div class="kpi-label"><span :class="['metric-icon',colors[index%colors.length]]"><component :is="icons[kpi.key]||Eye" :size="15"/></span>{{kpi.label}}<CircleHelp class="kpi-help" :size="12"/></div><strong>{{value(kpi)}}</strong>
       <MetricTrend :samples="data.trend" :metric="kpi.key"/>
       <span class="kpi-foot">{{kpiFoot(kpi)}}<ChevronRight :size="11"/></span></button></section>
@@ -129,7 +131,7 @@ const peak = computed(()=>(data.value?.trend || []).reduce((best,row)=>
           <i><b :style="{width:100*row.views/topCategories[0].views+'%'}"/></i>
           <strong>{{number(row.views)}}</strong><ChevronRight :size="14"/>
         </button>
-      </div><div v-else class="inline-empty">当前数据源未提供内容分类字段，暂不推断内容主题或用户兴趣。可在行为明细中查看视频 ID 与观看记录。</div></section><section class="panel insights-panel"><div class="panel-heading"><div><h2><Sparkles :size="17" class="purple-text"/>数据洞察</h2><p>来自当前样本的描述性观察</p></div><span class="pill purple">自动归纳</span></div><div class="insight-list"><article v-for="(insight,index) in insights" :key="index"><span :class="['insight-mark',index%2?'teal':'purple']"><ChartNoAxesCombined v-if="index%2" :size="16"/><ArrowUpRight v-else :size="16"/></span><div><h3>{{insight.title}}</h3><p>{{insight.body}}</p></div></article><div v-if="!insights.length" class="inline-empty">当前筛选样本不足，暂不生成洞察。</div></div><button class="insight-link" @click="navigateWorkspace('bias')">深入探索视频时长偏差 <ArrowUpRight :size="16"/></button></section></div>
+      </div><div v-else class="inline-empty">当前数据源未提供内容分类字段，暂不推断内容主题或用户兴趣。可在行为明细中查看视频 ID 与观看记录。</div></section><section class="panel insights-panel"><div class="panel-heading"><div><h2><Sparkles :size="17" class="purple-text"/>样本特征</h2><p>当前筛选下的整体分布</p></div></div><div class="insight-list"><article v-for="(insight,index) in insights" :key="index"><span :class="['insight-mark',index%2?'teal':'purple']"><ChartNoAxesCombined v-if="index%2" :size="16"/><ArrowUpRight v-else :size="16"/></span><div><h3>{{insight.title}}</h3><p>{{insight.body}}</p></div></article><div v-if="!insights.length" class="inline-empty">当前筛选样本不足，暂不生成洞察。</div></div><button class="insight-link" @click="navigateWorkspace('bias')">深入探索视频时长偏差 <ArrowUpRight :size="16"/></button></section></div>
     <div class="research-note"><div class="research-note-icon"><FlaskConical/></div><div><strong>对照推荐策略的离线效果</strong><p>{{evaluation.supported?'从热门推荐基线开始，使用统一的时间划分与候选集评估算法。':evaluation.reason}}</p></div><button class="btn" @click="navigateWorkspace('experiments')">进入推荐实验室 <ChevronRight :size="15"/></button></div>
   </template>
 </template>

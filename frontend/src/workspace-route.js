@@ -62,6 +62,7 @@ export function readWorkspaceRoute(hash) {
     if (['experiments','behaviors'].includes(field('kind'))) route.reportKind = field('kind')
   }
   if (page === 'behaviors' && ['changes','insights'].includes(field('tab'))) route.behaviorTab = field('tab')
+  if (page === 'overview' && ['effective_rate','avg_watch_time'].includes(field('metric'))) route.changeMetric = field('metric')
   if (route.behaviorTab === 'changes' || route.reportTab === 'analysis') {
     if (['effective_rate','like_rate','views','avg_watch_time'].includes(field('metric'))) route.changeMetric = field('metric')
     const group = field('group')
@@ -101,6 +102,7 @@ export function workspaceHref(page, dataset, scope = {}) {
     if (scope.reportKind !== 'overview') put('kind',scope.reportKind)
   }
   if (page === 'behaviors' && scope.behaviorTab !== 'logs') put('tab',scope.behaviorTab)
+  if (page === 'overview' && ['effective_rate','avg_watch_time'].includes(scope.changeMetric)) put('metric',scope.changeMetric)
   if ((page === 'behaviors' && scope.behaviorTab === 'changes') || (page === 'reports' && scope.reportTab === 'analysis')) {
     if (scope.changeMetric !== defaultView.changeMetric) put('metric', scope.changeMetric)
     if (scope.changeGroup !== defaultView.changeGroup) put('group', scope.changeGroup)
