@@ -79,7 +79,7 @@ const pending = computed(() => loading.value || q.value !== query.value || !data
             <span><strong :title="row.title">{{row.title||'视频 '+row.video_id}}</strong>
               <small>{{row.title?row.video_id:'查看行为详情'}}</small></span><ChevronRight :size="15"/>
           </button></td>
-          <td class="id-text"><button class="text-btn profile-link" :aria-label="'查看用户画像 '+row.user_id"
+          <td class="id-text"><button class="text-btn profile-link" :data-return-key="'log-'+row.id" :aria-label="'查看用户画像 '+row.user_id"
             @click="navigateWorkspace('users',state.dataset,{profile:row.user_id})">{{ row.user_id }} <ChevronRight :size="13"/></button></td>
           <td v-if="hasCategory"><span class="pill quiet category-pill" :title="row.category">{{row.category||'未分类'}}</span></td>
           <td class="numeric">{{number(row.watch_time)}} s</td>

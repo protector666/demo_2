@@ -1,4 +1,5 @@
 <script setup>
+import { restorePosition } from './workspace-return'
 import { version } from "../package.json"
 import { computed, ref, onMounted, onBeforeUnmount, watch, nextTick } from 'vue'
 import { ChevronDown, ShieldCheck, Activity, LayoutDashboard, Database, MousePointer2, UsersRound, FlaskConical, ChartNoAxesCombined, Files, Moon, Sun, Maximize2, Minimize2, Download, ChevronRight, RotateCw, X, BookOpen, CircleHelp, Check, AlertCircle, Menu } from 'lucide-vue-next'
@@ -56,9 +57,10 @@ const filterable = computed(() => state.page!=='data' && !frozen.value)
 const dateFilterable = computed(() => filterable.value && selectedDataset.value?.time_granularity!=='week')
 watch(() => [state.dataset,state.start,state.end,state.week,state.category,state.exposurePolicy,state.threshold,state.revision], () => {state.metric=null})
 const pageTitle = ref(null)
-watch(() => state.page, async (_,previous) => {
+watch(() => [state.page,state.dataset], async (_,previous) => {
   document.title = activePage.value.label + ' · PulseLens 脉镜'
   await nextTick()
+  if (!state.profile && restorePosition()) return
   if(previous && !state.profile) pageTitle.value?.focus({preventScroll:true})
   window.scrollTo({top:0,left:0,behavior:'auto'})
 }, {immediate:true})
@@ -164,7 +166,7 @@ function navigate(page){navigateWorkspace(page);mobileMenu.value=false}
           </select>
           <button v-if="filtersChanged" class="text-btn" @click="resetFilters">清除筛选</button>
           </template>
-          <span v-else-if="frozen" class="frozen-scope">按实验快照评估，常规筛选不适用</span>
+          <span v-else-if="frozen" class="frozen-scope">按实验快照评估，常规筛选不适用{{filtersChanged||state.cohort?'，返回分析时保留筛选':''}}</span>
           <button class="provenance" :aria-expanded="showSource" @click="showSource=!showSource">
             <ShieldCheck :size="15"/>{{sourceQuality(selectedDataset).label}}<ChevronDown :size="14"/>
           </button>

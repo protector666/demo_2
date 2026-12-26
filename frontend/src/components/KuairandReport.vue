@@ -2,7 +2,7 @@
 import { computed } from 'vue'
 import { Download, ExternalLink, FileChartColumn, FlaskConical } from 'lucide-vue-next'
 import { number } from '../api'
-import { useQuery } from '../store'
+import { state, useQuery } from '../store'
 import { KUAIRAND_DATASET } from '../quality'
 import { workspaceHref } from '../workspace-route'
 import DataState from './DataState.vue'
@@ -19,7 +19,7 @@ const reportUrl = computed(()=>report.value ? `/api/research/kuairand/${report.v
         <h2><FileChartColumn :size="18"/>快手随机曝光研究报告</h2>
         <p>查看两条基线在不同列表长度下的得分、各名次贡献，以及按候选规模和训练历史分组的结果。</p>
       </div>
-      <a v-if="report" class="btn" :href="workspaceHref('experiments',KUAIRAND_DATASET)"><FlaskConical :size="15"/>查看实验结果</a>
+      <a v-if="report" class="btn" :href="workspaceHref('experiments',KUAIRAND_DATASET,state)"><FlaskConical :size="15"/>查看实验结果</a>
     </div>
     <DataState v-if="loading||error" :loading="loading" :error="error" @retry="reload"/>
     <div v-else-if="!report" class="inline-empty">{{ data?.reason }}</div>

@@ -1,3 +1,4 @@
+import { defaultLab, readLab, writeLab } from './lab-route.js'
 import { KUAIRAND_DATASET } from './quality.js'
 
 const pages = ['overview', 'data', 'behaviors', 'users', 'experiments', 'bias', 'reports']
@@ -56,6 +57,12 @@ export function readWorkspaceRoute(hash) {
     if (['duration','watch_time','watch_ratio'].includes(field('sort'))) route.orderBy = field('sort')
     if (field('dir') === 'asc') route.direction = 'asc'
   }
+  if (page === 'experiments') {
+    const lab=readLab(search,dataset)
+    const canonical=new URLSearchParams()
+    writeLab(canonical,dataset,lab)
+    if (canonical.size) route.lab=lab
+  }
   if (page === 'users' && field('user')) route.profile = field('user')
   if (page === 'reports') {
     if (['history','export','evidence','analysis'].includes(field('tab'))) route.reportTab = field('tab')
@@ -96,6 +103,7 @@ export function workspaceHref(page, dataset, scope = {}) {
     if (scope.orderBy !== 'time') put('sort',scope.orderBy)
     if (scope.direction === 'asc') put('dir','asc')
   }
+  if (page === 'experiments') writeLab(search,dataset,scope.lab)
   if (page === 'users') put('user',scope.profile)
   if (page === 'reports') {
     put('tab',scope.reportTab)
@@ -112,5 +120,6 @@ export function workspaceHref(page, dataset, scope = {}) {
 }
 
 export function routeState(hash) {
-  return {...defaultFilters, ...defaultView, ...readWorkspaceRoute(hash)}
+  const route=readWorkspaceRoute(hash)
+  return {...defaultFilters, ...defaultView, lab:defaultLab(route.dataset), ...route}
 }

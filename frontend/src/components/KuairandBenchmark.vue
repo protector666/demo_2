@@ -1,11 +1,12 @@
 <script setup>
 import ResearchTabs from './research/ResearchTabs.vue'
 import RecallEvidence from './research/RecallEvidence.vue'
-import { computed, ref } from 'vue'
+import { computed } from 'vue'
+import { kuaiTabs as sections } from '../lab-route'
 import { Download, FileChartColumn, FlaskConical } from 'lucide-vue-next'
 import { number } from '../api'
 import { rankingPercent } from '../experiments'
-import { useQuery } from '../store'
+import { state, useQuery } from '../store'
 import { KUAIRAND_DATASET } from '../quality'
 import { workspaceHref } from '../workspace-route'
 import DataState from './DataState.vue'
@@ -16,8 +17,7 @@ import KuairandProfileShuffle from './KuairandProfileShuffle.vue'
 
 const { data, loading, error, reload } = useQuery('/research/kuairand',()=>({}),false)
 const result = computed(()=>data.value?.summary)
-const section=ref('result')
-const sections=[['result','总体效果'],['recall','命中与召回'],['rankings','用户榜单'],['cutoffs','名次贡献'],['history','分组诊断'],['shuffle','打乱对照']]
+const section=computed({get:()=>state.lab.section,set:value=>{state.lab.section=value}})
 const metricLabels = {recall:'Recall@10', ndcg:'NDCG@10'}
 function points(value) {
   return `${value>0?'+':''}${(value*100).toFixed(2)}`
@@ -33,7 +33,7 @@ function points(value) {
         <p>用早期常规推荐训练，在用户后来随机曝光的候选中比较 Top 10 排序。</p>
       </div>
       <div v-if="result" class="actions wrap">
-        <a class="btn" :href="workspaceHref('reports',KUAIRAND_DATASET)"><FileChartColumn :size="15"/>查看研究报告</a>
+        <a class="btn" :href="workspaceHref('reports',KUAIRAND_DATASET,state)"><FileChartColumn :size="15"/>查看研究报告</a>
         <a class="btn" :href="`/api/research/kuairand/${result.version}/bundle`"><Download :size="15"/>下载证据 ZIP</a>
       </div>
     </div>

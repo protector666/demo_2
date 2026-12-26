@@ -1,4 +1,5 @@
 import { reactive, computed, onScopeDispose, ref, watch } from 'vue'
+import { rememberPosition } from './workspace-return'
 import { trail } from './cohorts'
 import { followTask } from './task-poll'
 import { reportBlob } from './report-download'
@@ -12,10 +13,14 @@ export const state = reactive({
   revision: 0, exporting: false, exportProgress: null, exportSeconds: 0, exportJob: null, datasets: [], metadata_loading:false, metadata_error:'', metric: null, toast: '', toastError:false, exportError:'',
 })
 let restoring = false
+let lastLab
 const currentHref = () => workspaceHref(state.page, state.dataset, state)
 function syncWorkspaceRoute() {
   restoring = true
-  try { Object.assign(state, routeState(location.hash)) }
+  const next=routeState(location.hash)
+  if (state.dataset!==next.dataset) lastLab=null
+  else if (state.page==='experiments') lastLab=state.lab
+  try { Object.assign(state, next) }
   finally { restoring = false }
 }
 window.addEventListener('hashchange', syncWorkspaceRoute)
@@ -31,10 +36,11 @@ export function navigateWorkspace(page, dataset = state.dataset, changes = {}, s
   const sameSource = dataset === state.dataset
   const scope = sameSource ? {...state, ...(page === state.page ? {} : defaultView), ...changes} : {}
   if (page === 'reports' && scope.cohort && !scope.reportTab) scope.reportTab = 'export'
+  if (sameSource && page==='experiments' && state.page!==page && lastLab && !changes.lab) scope.lab=lastLab
   const target = workspaceHref(page, dataset, scope)
   if (target === location.hash) return
   // Preserve the exact origin, even when a drill-down happens in the same tick.
-  history.replaceState(history.state, '', currentHref())
+  rememberPosition(currentHref())
   history.pushState({steps: steps ?? (sameSource ? trail(history.state?.steps, state) : [])}, '', target)
   syncWorkspaceRoute()
 }

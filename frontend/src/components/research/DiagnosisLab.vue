@@ -18,7 +18,6 @@ const ids = ref(props.selection?.length ? props.selection.slice() : initialPair(
 const objectives = defineModel('goals',{type:Array,required:true})
 const accuracy = defineModel('accuracy',{type:String,required:true})
 const onlyFront = defineModel('onlyFront',{type:Boolean,required:true})
-const metric = ref('ndcg')
 const host = ref(null)
 const axis = ref('activity')
 const focus = ref(null)
@@ -29,9 +28,10 @@ const query = computed(() => inDiagnosis.value && chosen.value.length ? {
 } : null)
 const {data, loading, error, reload} = useDiagnosis(query)
 watch(() => props.selection, list => {
-  if (list?.length && list.join()!==ids.value.join()) ids.value = list.slice()
+  const next=list?.length ? list : initialPair(props.records)
+  if (next.join()!==ids.value.join()) ids.value = next.slice()
 }, {immediate:true})
-watch(ids, () => { focus.value = null; emit('pair',ids.value) })
+watch(ids, () => { focus.value = null; emit('pair',ids.value) }, {immediate:true})
 watch(() => props.section, async section => {
   if (section !== 'cases') focus.value = null
   await nextTick()
@@ -40,7 +40,6 @@ watch(() => props.section, async section => {
   host.value?.scrollIntoView({block:'start'})
 })
 function diagnose() {
-  metric.value = accuracy.value
   emit('section','diagnosis')
 }
 function select(index, id) {
@@ -82,7 +81,7 @@ function option(row) {
     <DataState v-if="loading||error" :loading="loading" :error="error" @retry="reload"/>
     <div v-else-if="data&&!data.overall.users&&section!=='diagnosis'" class="panel dx-empty">没有合格测试用户，请核对训练历史和候选目录。</div>
     <template v-else-if="data">
-      <UserOutcomes v-if="section==='diagnosis'" :data="data" v-model:metric="metric" :models="chosen"
+      <UserOutcomes v-if="section==='diagnosis'" :data="data" v-model:metric="accuracy" :models="chosen"
                     @cases="showCases" @strategy="emit('section','strategy')"/>
       <TargetFlow v-if="section==='diagnosis'" :data="data" @section="emit('section',$event)" @cases="showCases()"/>
       <TrainingCohort v-if="section==='cohorts'" :key="ids.join(',')" :query="query"/>

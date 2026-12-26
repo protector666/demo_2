@@ -1,4 +1,5 @@
 <script setup>
+import { labTabs, studyTabs, defaultLab, selectionIssue } from '../lab-route'
 import { groupExperiments } from '../research-groups'
 import ExplorationStudy from '../components/research/ExplorationStudy.vue'
 import DiagnosisLab from '../components/research/DiagnosisLab.vue'
@@ -7,7 +8,7 @@ import VariantChart from '../components/research/VariantChart.vue'
 import ResearchTabs from '../components/research/ResearchTabs.vue'
 
 import ContentBenchmark from '../components/ContentBenchmark.vue'
-import { ref,computed,watch } from 'vue'
+import { ref,computed } from 'vue'
 import { FlaskConical, GitCompareArrows, CheckCircle2, ChevronRight, X, Download, Info } from 'lucide-vue-next'
 import { state,useQuery,download,selectedDataset } from '../store'
 import { number,percent,shortDate,algorithmLabel } from '../api'
@@ -25,7 +26,7 @@ import { experimentSource,evaluationAvailability,KUAIRAND_DATASET } from '../qua
 import { comparisonMismatches as validateComparison,protocolFingerprint,rankingPercent,intervalText } from '../experiments'
 import { trainingVariantLabel } from '../studies'
 import '../experiment-evaluation.css'
-const selected=ref([]), detail=ref(null), comparison=ref(null)
+const detail=ref(null), comparison=ref(null)
 function showComparison() {
   comparison.value?.focus({preventScroll:true})
   comparison.value?.scrollIntoView({block:'start'})
@@ -33,34 +34,46 @@ function showComparison() {
 const evaluation=computed(()=>evaluationAvailability(selectedDataset.value))
 const {data,loading,error,reload}=useQuery('/experiments',()=>({dataset_id:state.dataset}),false)
 const evidence=useQuery('/research/index',()=>({dataset_id:state.dataset}),false)
-const section=ref('strategy'), scope=ref('')
+const labField = key => computed({get:()=>state.lab[key],set:value=>{state.lab[key]=value}})
+const section=computed({
+  get:()=>state.lab.section,
+  set:value=>{
+    if(value!=='results' && state.lab.protocol==='history') choose('')
+    state.lab.section=value
+  }
+}), scope=labField('protocol')
+const selected=computed({
+  get:()=>state.lab.selected,
+  set:ids=>{
+    if(ids.length) scope.value=active.value.id
+    state.lab.selected=ids
+  }
+})
 const groups=computed(()=>groupExperiments(data.value||[],evidence.data.value))
 const active=computed(()=>groups.value.find(g=>g.id===scope.value)||groups.value[0])
 const rows=computed(()=>active.value?.rows||[])
-const labTabs=[
-  ['strategy','策略选择'],['diagnosis','效果诊断'],['cohorts','群体分析'],['cases','推荐案例'],
-  ['reliability','稳定性复核'],['results','实验对比'],['exploration','冷启动与长尾'],['train','训练模型'],['studies','专项研究']
-]
-const study=ref('ranking')
+const study=labField('study')
 const rootNav=ref(null)
 function revealLab() {
   rootNav.value?.$el.scrollIntoView({block:'nearest'})
 }
 
-const studyTabs=[['ranking','统一排序'],['ablation','标签对照'],['content','内容基线'],['diversity','多样性研究'],['prediction','行为预测']]
 const inAnalysis=computed(()=>['strategy','diagnosis','cohorts','cases'].includes(section.value))
 const verified=computed(()=>groups.value.filter(group=>group.id!=='history'))
 const labGroup=computed(()=>verified.value.find(group=>group.id===scope.value)||verified.value[0])
-const strategyAccuracy=ref('ndcg'), strategyGoals=ref(['diversity','coverage']), onlyFront=ref(false)
-watch(()=>labGroup.value?.id,()=>{
-  strategyAccuracy.value='ndcg'
-  strategyGoals.value=['diversity','coverage']
-  onlyFront.value=false
-})
-const pair=ref([])
-const preferred=computed(()=>pair.value.every(id=>labGroup.value?.rows.some(row=>row.id===id))?pair.value:[])
+const strategyAccuracy=labField('accuracy'), strategyGoals=labField('goals'), onlyFront=labField('front')
+const pair=labField('pair')
+const issue=computed(()=>loading.value||error.value||evidence.loading.value||evidence.error.value
+  ? '' : selectionIssue(state.lab,groups.value))
+function resetLab() {
+  state.lab={...defaultLab('shortvideo'),section:section.value}
+}
+function savePair(ids) {
+  scope.value=labGroup.value.id
+  pair.value=ids
+}
 function diagnose(ids) {
-  pair.value=ids.slice()
+  savePair(ids.slice())
   detail.value=null
   section.value='diagnosis'
   revealLab()
@@ -80,12 +93,14 @@ const defaults=()=>({algorithm:'',seed:'',query:'',order:'recent'})
 const filters=ref(defaults())
 const filteredRows=computed(()=>filterRecords(rows.value,filters.value))
 function choose(id) {
+  strategyAccuracy.value='ndcg'
+  strategyGoals.value=['diversity','coverage']
+  onlyFront.value=false
   scope.value=id
   pair.value=[]
   selected.value=[]
   filters.value=defaults()
 }
-watch(()=>state.dataset,()=>{choose('');detail.value=null;section.value='strategy'})
 function reuse(row) {
   if (!runner.value?.reuse(row)) return
   detail.value=null
@@ -101,7 +116,12 @@ async function completed(ids,dataset,open=true) {
   if(ids.length===1)detail.value=data.value?.find(row=>row.id===ids[0])
 }
 useDialogFocus(() => !!detail.value, () => {detail.value=null})
-const compared=computed(()=>selected.value.map(id=>rows.value.find(e=>e.id===id)).filter(Boolean))
+// Do not expose comparison actions while records are still in the unverified history bucket.
+const compared=computed(()=>{
+  if (loading.value || error.value || evidence.loading.value || evidence.error.value ||
+      issue.value || active.value?.id==='history') return []
+  return selected.value.map(id=>rows.value.find(e=>e.id===id)).filter(Boolean)
+})
 const comparisonMismatches=computed(()=>validateComparison(compared.value))
 const {data:researchResults,loading:researchLoading,error:researchError}=useQuery('/research/results',()=>({dataset_id:state.dataset}),false)
 const predictions=computed(()=>researchResults.value?.filter(x=>x.model==='LightGBM'&&x.dataset_id===state.dataset&&x.dataset_version===selectedDataset.value?.version)||[])
@@ -113,6 +133,11 @@ function protocolText(protocol){return typeof protocol==='string'?protocol:JSON.
 <template>
 
  <ResearchTabs ref="rootNav" v-model="section" :items="labTabs" label="实验室分区"/>
+ <section v-if="issue" class="panel no-study" role="status">
+   <h2>无法恢复原对照</h2><p>{{issue}}</p>
+   <button class="btn" @click="resetLab">使用当前快照的默认选择</button>
+ </section>
+ <template v-else>
  <ReliabilityReview v-if="section==='reliability'" :groups="verified" @inspect="inspectSeed"
                     @back="section='strategy'; revealLab()"/>
  <template v-if="inAnalysis">
@@ -126,8 +151,8 @@ function protocolText(protocol){return typeof protocol==='string'?protocol:JSON.
      </div>
      <DiagnosisLab :key="labGroup.id" :records="labGroup.rows" :version="labGroup.rows[0].config.dataset_version"
        v-model:accuracy="strategyAccuracy" v-model:goals="strategyGoals" v-model:onlyFront="onlyFront"
-       :section="section" :selection="preferred" :other="(data?.length||0)-labGroup.rows.length"
-       @inspect="detail=$event" @section="section=$event; revealLab()" @pair="pair=$event"/>
+       :section="section" :selection="pair" :other="(data?.length||0)-labGroup.rows.length"
+       @inspect="detail=$event" @section="section=$event; revealLab()" @pair="savePair"/>
    </template>
    <section v-else class="panel no-study">
      <FlaskConical :size="28"/>
@@ -202,6 +227,7 @@ function protocolText(protocol){return typeof protocol==='string'?protocol:JSON.
  <button v-if="section==='results' && active?.id!=='history'" class="btn" @click="diagnose([detail.id])">诊断此实验</button>
  <ExperimentCases v-if="section!=='results'||active?.id!=='history'" :key="detail.id" :id="detail.id"/>
  <EvaluationEvidence :experiment="detail"/><h4>实验配置</h4><pre class="code-block">{{JSON.stringify(detail.config,null,2)}}</pre><h4>评估协议</h4><pre class="protocol-block">{{protocolText(detail.protocol)}}</pre><h4>运行日志</h4><pre class="code-block">{{Array.isArray(detail.logs)?detail.logs.join('\n'):detail.logs}}</pre><p class="note-box">零分也是有效实验结果。请结合暖用户覆盖、冷视频、训练已见目标和完整候选目录解读分数；公开历史日志不能证明线上CTR或因果收益。</p></section></div>
+ </template>
 </template>
 
 <style scoped>
