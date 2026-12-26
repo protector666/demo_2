@@ -1,6 +1,6 @@
 # 接手 PulseLens
 
-从 `demo_2/` 工作。先看[项目现状](PROJECT_STATUS.md)，再查[项目任务板](ROADMAP.md#当前进度)。本轮从[本机交付清单](STAGE31.md)进入。保留[概览与体验对照](STAGE28.md)及[候选交付与研究结论](CANDIDATE.md)。原 1.31.0 产品与论文材料见[正式交付索引](delivery-index.md)。带日期的 `PROJECT_HANDOFF_2026-11-21.md`、`NEW_CHAT_PROMPT.md` 和 `.planning/` 保存历史背景，当前接管版本见项目现状。
+从 `demo_2/` 工作。先看[项目现状](PROJECT_STATUS.md)，再查[项目任务板](ROADMAP.md#当前进度)。本轮从[锁定环境与恢复保障](STAGE32.md)进入。保留[概览与体验对照](STAGE28.md)及[候选交付与研究结论](CANDIDATE.md)。原 1.31.0 产品与论文材料见[正式交付索引](delivery-index.md)。带日期的 `PROJECT_HANDOFF_2026-11-21.md`、`NEW_CHAT_PROMPT.md` 和 `.planning/` 保存历史背景，当前接管版本见项目现状。
 
 ## 接续开发阶段
 
@@ -24,9 +24,16 @@
 - 如确需独立写入副本，在确认对应版本与协议后使用同一脚本的 `restore` 子命令，保留相同 `--bundle` 与 `--sha256` 参数，加上 `--output` 指向本阶段尚不存在的独立 `backend/data` 目录；该命令会核验内容与恢复时间戳。不要覆盖现存目录。若数据版本不同或备份不可用，停止复用并先确认正确来源，不从其他阶段猜测补齐。
 - 阶段结束时记录输入快照摘要、代码提交、复算条件、验收日志、报告和独有数据变化。对不再需要的数据副本，先停写入进程、逐文件核验清单/大小/SHA-256，与独立可恢复副本完全一致才列入清理候选，经所有者授权后仅清理确切重复数据路径并记录回执。不能匹配或含新数据的目录保留；不删除整个阶段目录、原始数据、正式运行库、冻结候选及历史验收证据。第15～26阶段若确需复验，先按上述清单恢复独立副本，不重新长期保存12份相同数据。
 
+## 第三十二阶段接管点
+
+2026-12-26，`feature/stage32-recovery-readiness` 从 main 的 `c319c98` 建立，仅本地提交。菲比复核时先在 `demo_2` 查看 `git status -sb`、`git log -3 --oneline` 和 `git diff --stat main...HEAD`。保留 91 个未跟踪展示文件。
+
+- 核对[阶段 32](STAGE32.md)与 `.runtime/stage32/` 下的 `receipt.json`、`installed.json`、`storage-map.json` 和测试日志。干净检出 `clean/` 使用独立虚拟环境，来源为本地 bundle，未配置 GitHub 作为该副本的来源。
+- 恢复当前基点用项目父目录 `本地备份/PulseLens-20261226-stage32-c319c98/source-history.bundle`，先核对[独立摘要](STAGE32.md#dev-105-源码检查点与磁盘)与 `git bundle verify`。数据仍用旧检查点的 `checked-backup/`。新目录仅附快照清单。两者均在 E 盘，D 与 C 共用系统盘，异盘保障待补。未清理、推送、合并或发布。
+
 ## 第三十一阶段接管点
 
-2026-12-26，`feature/stage31-delivery-readiness` 从 `main` 的 `b066392` 建立。DEV-101～103 仅本地提交，交菲比复核。先在 `demo_2` 核对 `git status -sb`、`git log -3 --oneline` 和 `git diff --stat main...HEAD`，保留 91 个未跟踪展示文件。
+2026-12-26，`feature/stage31-delivery-readiness` 从 `main` 的 `b066392` 建立。DEV-101～103 已由菲比核验并合并同步至 `c319c98`。下列为当时记录。先在 `demo_2` 核对 `git status -sb`、`git log -3 --oneline` 和 `git diff --stat main...HEAD`，保留 91 个未跟踪展示文件。
 
 - 对照[本机交付清单](STAGE31.md)与 `.runtime/stage31/` 的 `inventory.json`、`backup.json`、`original.json`、`plan.json`、`tests.log`、`launcher.json` 和 `stop.json`。本机开发环境可见系统包，锁定安装另用干净目录。旧检查点的源码包不含当前 main。
 - 本轮未启动服务，未增加或清理阶段数据。保留阶段 27～30 副本与指定独立备份。QA-001 仍部分完成。复核后由所有者决定是否安排发布前检查，不自动发布或推进新阶段。
