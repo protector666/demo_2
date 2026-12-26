@@ -1,0 +1,47 @@
+{
+  "measurement": "Desktop Chrome, 1440x960, local isolated SQLite, reduced motion, warm browser. One warm-up per source then five cycles per build. Milliseconds from navigation, except toggle from click and overviewMs from request.",
+  "before": "bfed9d4",
+  "after": "4105e66",
+  "after_build": "b32cad58bcc8b33ec278",
+  "overview_sha256": {
+    "shortvideo": "5012a92098870dc1c6e5d4096c200e948801e146d6b79431dca5b4970d78cc26",
+    "vk_lsvd": "4938b8628a5c60bcd612f58856466cfc4e2f0deed14038c771152df279db406a",
+    "kuairand_pure": "4b2712cc19635743a6d3781b40dc47a2aae36804a2ca36ca7ad191f1c1162de0"
+  },
+  "samples": {
+    "before": [
+      {"source": "shortvideo", "version": "v2-94db86a7e0a9738b389eb196", "round": 1, "kpi": 594, "chart": 596, "finding": null, "toggle": 11, "overviewMs": 557},
+      {"source": "vk_lsvd", "version": "v2-eb544ef0f5c5a29653f014b4", "round": 1, "kpi": 283, "chart": 285, "finding": null, "toggle": 11, "overviewMs": 244},
+      {"source": "kuairand_pure", "version": "v2-90042fc3133749260725472c", "round": 1, "kpi": 950, "chart": 957, "finding": null, "toggle": 17, "overviewMs": 901},
+      {"source": "shortvideo", "version": "v2-94db86a7e0a9738b389eb196", "round": 2, "kpi": 731, "chart": 734, "finding": null, "toggle": 12, "overviewMs": 690},
+      {"source": "vk_lsvd", "version": "v2-eb544ef0f5c5a29653f014b4", "round": 2, "kpi": 270, "chart": 274, "finding": null, "toggle": 11, "overviewMs": 231},
+      {"source": "kuairand_pure", "version": "v2-90042fc3133749260725472c", "round": 2, "kpi": 1018, "chart": 1022, "finding": null, "toggle": 11, "overviewMs": 964},
+      {"source": "shortvideo", "version": "v2-94db86a7e0a9738b389eb196", "round": 3, "kpi": 612, "chart": 618, "finding": null, "toggle": 11, "overviewMs": 575},
+      {"source": "vk_lsvd", "version": "v2-eb544ef0f5c5a29653f014b4", "round": 3, "kpi": 322, "chart": 325, "finding": null, "toggle": 11, "overviewMs": 283},
+      {"source": "kuairand_pure", "version": "v2-90042fc3133749260725472c", "round": 3, "kpi": 1004, "chart": 1009, "finding": null, "toggle": 8, "overviewMs": 956},
+      {"source": "shortvideo", "version": "v2-94db86a7e0a9738b389eb196", "round": 4, "kpi": 601, "chart": 604, "finding": null, "toggle": 11, "overviewMs": 565},
+      {"source": "vk_lsvd", "version": "v2-eb544ef0f5c5a29653f014b4", "round": 4, "kpi": 290, "chart": 294, "finding": null, "toggle": 10, "overviewMs": 249},
+      {"source": "kuairand_pure", "version": "v2-90042fc3133749260725472c", "round": 4, "kpi": 1018, "chart": 1021, "finding": null, "toggle": 6, "overviewMs": 953},
+      {"source": "shortvideo", "version": "v2-94db86a7e0a9738b389eb196", "round": 5, "kpi": 614, "chart": 615, "finding": null, "toggle": 12, "overviewMs": 573},
+      {"source": "vk_lsvd", "version": "v2-eb544ef0f5c5a29653f014b4", "round": 5, "kpi": 268, "chart": 273, "finding": null, "toggle": 11, "overviewMs": 230},
+      {"source": "kuairand_pure", "version": "v2-90042fc3133749260725472c", "round": 5, "kpi": 941, "chart": 946, "finding": null, "toggle": 11, "overviewMs": 891}
+    ],
+    "after": [
+      {"source": "shortvideo", "version": "v2-94db86a7e0a9738b389eb196", "round": 1, "kpi": 630, "chart": 635, "finding": 1257, "toggle": 11, "overviewMs": 577},
+      {"source": "vk_lsvd", "version": "v2-eb544ef0f5c5a29653f014b4", "round": 1, "kpi": 267, "chart": 268, "finding": 534, "toggle": 11, "overviewMs": 228},
+      {"source": "kuairand_pure", "version": "v2-90042fc3133749260725472c", "round": 1, "kpi": 992, "chart": 1001, "finding": 1818, "toggle": 11, "overviewMs": 927},
+      {"source": "shortvideo", "version": "v2-94db86a7e0a9738b389eb196", "round": 2, "kpi": 652, "chart": 657, "finding": 1213, "toggle": 11, "overviewMs": 570},
+      {"source": "vk_lsvd", "version": "v2-eb544ef0f5c5a29653f014b4", "round": 2, "kpi": 308, "chart": 314, "finding": 586, "toggle": 11, "overviewMs": 241},
+      {"source": "kuairand_pure", "version": "v2-90042fc3133749260725472c", "round": 2, "kpi": 998, "chart": 1004, "finding": 1781, "toggle": 16, "overviewMs": 905},
+      {"source": "shortvideo", "version": "v2-94db86a7e0a9738b389eb196", "round": 3, "kpi": 619, "chart": 623, "finding": 1234, "toggle": 11, "overviewMs": 538},
+      {"source": "vk_lsvd", "version": "v2-eb544ef0f5c5a29653f014b4", "round": 3, "kpi": 306, "chart": 309, "finding": 592, "toggle": 12, "overviewMs": 235},
+      {"source": "kuairand_pure", "version": "v2-90042fc3133749260725472c", "round": 3, "kpi": 993, "chart": 998, "finding": 1794, "toggle": 17, "overviewMs": 901},
+      {"source": "shortvideo", "version": "v2-94db86a7e0a9738b389eb196", "round": 4, "kpi": 597, "chart": 603, "finding": 1182, "toggle": 9, "overviewMs": 526},
+      {"source": "vk_lsvd", "version": "v2-eb544ef0f5c5a29653f014b4", "round": 4, "kpi": 294, "chart": 301, "finding": 612, "toggle": 11, "overviewMs": 230},
+      {"source": "kuairand_pure", "version": "v2-90042fc3133749260725472c", "round": 4, "kpi": 1061, "chart": 1066, "finding": 1864, "toggle": 17, "overviewMs": 957},
+      {"source": "shortvideo", "version": "v2-94db86a7e0a9738b389eb196", "round": 5, "kpi": 615, "chart": 618, "finding": 1190, "toggle": 11, "overviewMs": 539},
+      {"source": "vk_lsvd", "version": "v2-eb544ef0f5c5a29653f014b4", "round": 5, "kpi": 297, "chart": 303, "finding": 554, "toggle": 10, "overviewMs": 227},
+      {"source": "kuairand_pure", "version": "v2-90042fc3133749260725472c", "round": 5, "kpi": 959, "chart": 964, "finding": 1736, "toggle": 17, "overviewMs": 872}
+    ]
+  }
+}

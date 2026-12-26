@@ -1,6 +1,6 @@
 # PulseLens 项目现状
 
-**2026-12-25 开发进度**　[第二十七阶段](STAGE27.md)完成本机验收，90 项中完成 89 项。当前 [1.32.0-rc.1 交付候选](CANDIDATE.md)已冻结。VK 研究导览整合十项研究，三份主比较复算一致，保留默认策略。仅同步 [GitHub 功能分支](https://github.com/protector666/demo_2/tree/feature/stage27-delivery)，保留 main 和 1.31.0 正式清单。QA-001 异机安装、移动端与答辩暂缓。
+**2026-12-26 开发进度**　[第二十八阶段](STAGE28.md)完成本机验收，94 项中完成 93 项。当前 [GitHub 功能分支](https://github.com/protector666/short-video-demo_2/tree/feature/stage28-overview) 优化桌面视觉和分析概览，支持同用户复核、按视频时长查贡献和返回分析现场。保留 [1.32.0-rc.1 稳定候选](CANDIDATE.md) `bfed9d4`、1.31.0 正式清单及 main。QA-001 异机安装、移动端与答辩暂缓。
 
 ## 开发进度
 

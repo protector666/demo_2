@@ -1,6 +1,6 @@
 # 接手 PulseLens
 
-从 `demo_2/` 工作。先看[项目现状](PROJECT_STATUS.md)，再查[项目任务板](ROADMAP.md#当前进度)。本轮从[候选交付与研究结论](CANDIDATE.md)进入。原 1.31.0 产品与论文材料见[正式交付索引](delivery-index.md)。带日期的 `PROJECT_HANDOFF_2026-11-21.md`、`NEW_CHAT_PROMPT.md` 和 `.planning/` 保存历史背景，当前接管版本见项目现状。
+从 `demo_2/` 工作。先看[项目现状](PROJECT_STATUS.md)，再查[项目任务板](ROADMAP.md#当前进度)。本轮从[概览与体验验收](STAGE28.md)进入。上轮[候选交付与研究结论](CANDIDATE.md)仍可复核。原 1.31.0 产品与论文材料见[正式交付索引](delivery-index.md)。带日期的 `PROJECT_HANDOFF_2026-11-21.md`、`NEW_CHAT_PROMPT.md` 和 `.planning/` 保存历史背景，当前接管版本见项目现状。
 
 ## 接续开发阶段
 
@@ -9,6 +9,15 @@
 - 已有部分成果时先复核可复用范围，仅补未完成项。记录缺少的环境或资源，继续同阶段可独立开展的工作。
 - 交接前把当前分支、证据路径、未解决的问题及下一次的首个操作写回任务板。若中断时尚未来得及写回，先核对工作区与本机验收文件，避免重复导入、训练或发布。
 - 研究路线和早期对话仅供参考。阶段推进、验收和是否发布分别记录。论文、答辩和演示视频暂缓。
+
+## 第二十八阶段接管点
+
+2026-12-26，`feature/stage28-overview` 从 `bfed9d4` 接续。DEV-090 至 DEV-093 已完成，功能提交 `4105e66`。只同步同名功能分支。沿用包版本，通过 Git 分支、提交与构建标识区分开发界面和冻结候选。
+
+1. 从 `demo_2` 执行 `git status -sb`、`git log -3 --oneline` 与 `git rev-list --left-right --count "HEAD...@{upstream}"`。保留未跟踪的展示素材。先看[任务板](ROADMAP.md#当前进度)、[本阶段验收](STAGE28.md)和[逐轮数据](stage28-performance.json)。
+2. 本机运行 `.\start.cmd` 查看新版。对照页 `.runtime/stage28/comparison.html` 可以切换三源及拖动查看。真实数据副本位于 `.runtime/stage28/checked/demo_2/backend/data`。复查先选清华近似完播率，核对全期、两期和共同用户，再从「查看变化分析」下钻返回。
+3. 上轮稳定候选留在 `feature/stage27-delivery`。复核该版本请在独立的 `bfed9d4` 检出目录按[冻结说明](CANDIDATE.md#复核清单)操作。当前开发树与旧锁定清单存在预期差异，切勿用新结果刷新旧清单。
+4. 下一步建议第二十九阶段聚焦跨页面分析流程。先列出已支持的路由状态，优先补齐研究分区、模型对照、返回焦点与滚动位置。保留实验协议与行为筛选的边界。异机安装、移动端、答辩和正式发布继续暂缓。
 
 ## 第二十七阶段接管点
 

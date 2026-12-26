@@ -1,8 +1,8 @@
 # PulseLens · 脉镜
 
-[候选交付与研究结论](docs/CANDIDATE.md) · [本机验收](docs/STAGE27.md) · [开发进度](docs/ROADMAP.md#当前进度) · [接续开发阶段](docs/HANDOVER.md#接续开发阶段)
+[新版概览与性能对照](docs/STAGE28.md) · [稳定候选](docs/CANDIDATE.md) · [候选验收](docs/STAGE27.md) · [开发进度](docs/ROADMAP.md#当前进度) · [接续开发阶段](docs/HANDOVER.md#接续开发阶段)
 
-**开发候选版 1.32.0-rc.1**　使用 `.\start.cmd` 启动。兼容入口 `.\start-workbench.cmd` 调用同一个启动器。七个页面、导入与报表的改动及验证范围见 [DEV-002 至 DEV-004](docs/DEV-002-004.md)。原版构建与 1.31.0 发布清单保留。
+**第二十八阶段开发版**　基于 `1.32.0-rc.1`，沿用包版本。稳定候选位于 `feature/stage27-delivery` 的 `bfed9d4`。　使用 `.\start.cmd` 启动。兼容入口 `.\start-workbench.cmd` 调用同一个启动器。七个页面、导入与报表的改动及验证范围见 [DEV-002 至 DEV-004](docs/DEV-002-004.md)。原版构建与 1.31.0 发布清单保留。
 
 [开发指南](docs/DEVELOPMENT.md) · [接口说明](docs/api-contract.md)
 
