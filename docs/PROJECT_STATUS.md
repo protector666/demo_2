@@ -1,6 +1,8 @@
 # PulseLens 项目现状
 
-**2026-12-26 开发进度**　[第二十八阶段](STAGE28.md)完成本机验收，94 项中完成 93 项。当前 [GitHub 功能分支](https://github.com/protector666/short-video-demo_2/tree/feature/stage28-overview) 优化桌面视觉和分析概览，支持同用户复核、按视频时长查贡献和返回分析现场。保留 [1.32.0-rc.1 稳定候选](CANDIDATE.md) `bfed9d4`、1.31.0 正式清单及 main。QA-001 异机安装、移动端与答辩暂缓。
+**2026-12-26 开发进度**　[第二十八阶段](STAGE28.md)完成本机验收，94 项中完成 93 项。当前 [GitHub 功能分支](https://github.com/protector666/short-video-demo_2/tree/feature/stage28-overview) 优化桌面视觉和分析概览，支持同用户复核、按视频时长查贡献和返回分析现场。保留 [1.32.0-rc.1 稳定候选](CANDIDATE.md) `bfed9d4`、1.31.0 正式清单和 `v1.31.0` 标签；经所有者确认，`main` 已快进并同步至阶段28验收提交 `0655e8f`（不是正式版本发布）。QA-001 异机安装、移动端与答辩暂缓。
+
+同日已完成第15～26阶段重复数据清理，E盘实际释放约31.43 GB。数据备份与第27/28阶段完整验收副本保留；后续阶段按[数据快照复用与清理规范](HANDOVER.md#数据快照复用与清理规范)执行。
 
 ## 开发进度
 
