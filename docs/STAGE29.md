@@ -1,6 +1,6 @@
 # 第二十九阶段 · 跨页面分析流程
 
-2026-12-26，`feature/stage29-cross-page` 从 `main` 的 `04f4a6d` 接续。本轮只提交本地分支，待 dot 复核。沿用 1.32.0-rc.1 包版本，保留第二十八阶段分支、1.31.0 发布基线与第二十七阶段冻结候选。下文证据相对于本机 `.runtime/stage29/`。
+2026-12-26，`feature/stage29-cross-page` 从 `main` 的 `04f4a6d` 接续。收尾时仅本地提交，随后菲比独立核验并合并同步至 `48f0098`。沿用 1.32.0-rc.1 包版本，保留第二十八阶段分支、1.31.0 发布基线与第二十七阶段冻结候选。下文证据相对于本机 `.runtime/stage29/`。
 
 ## DEV-094 研究地址
 
@@ -30,4 +30,4 @@
 - 本阶段 Chrome 合计 58 个场景。构建 `f38d39d0ec0067c6bc90` 的三源七页、深浅主题、画像、变化分析返回和 VK 导览共 51 个，见 `pages-dims.json`、`sources-dims.json`、`guide-dims.json`。最终构建 `65aa1e0de4aaf5a7c974` 修复实验记录核验期间的提前展示，跨页专项通过 7 个，见 `cross.cjs`、`confirmed-dims.json` 与同前缀截图。验证两条记录重新勾选、过期编号阻断、三源刷新无失败请求，以及行为明细第 2 页按时长升序进入画像后返回，原按钮重新获得焦点，滚动位置恢复至 621 像素。早期脚本误读片段参数和标签匹配不精确的试跑已排除。
 - 复用已恢复的第 29 阶段隔离库执行 `check.cmd --offline --database .runtime/stage29/checked/demo_2/backend/data/pulselens.db --output .runtime/stage29/original.json`，相对 1.31.0 为 2/3，逻辑表及数据库通过。文件差异较上轮 70 项增加 `frontend/src/components/KuairandReport.vue`，用于携带原筛选。正式构建未变。按最终隔离构建和本轮文件核对，离线 3/3、在线 27/27，见 `accepted-manifest.json`、`accepted-delta.json`、`accepted-offline.json` 和 `accepted-live.json`。
 - 指定备份清单 SHA-256 为 `419efb290ef6eab023ba3ed71e04bcaa3905a40276df78675b3f31c2238301d2`。服务启动和凭证相关操作可能写入，故从独立备份恢复一个真实隔离副本 `.runtime/stage29/checked/demo_2/backend/data`，159 个文件、234,231 条行为。重连后沿用同一副本。见 `verified.log`、`restore.log`。停服后对比清单、文件集合、字节和 SHA-256 的结果见 `data-audit.json`。仅当全部相同才将上述数据目录列为候选，本轮未删除任何数据。其他阶段与正式库均保留。
-- 只做本机验证，QA-001、移动端与答辩继续暂缓。下一步建议先由 dot 验收，再决定是否扩展专题内部状态。
+- 只做本机验证，QA-001、移动端与答辩继续暂缓。后续[第三十阶段](STAGE30.md)仅处理稳定性收尾。
