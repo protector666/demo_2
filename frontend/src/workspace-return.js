@@ -8,11 +8,16 @@ function controls() {
 function key(el) {
   return el.dataset.returnKey || el.getAttribute('aria-label') || el.innerText?.trim()
 }
+function uniqueControl(label) {
+  if (!label || label.length>100) return null
+  const matches=controls().filter(el=>key(el)===label)
+  return matches.length===1 ? matches[0] : null
+}
 export function rememberPosition(href) {
   cancel()
   const active=document.activeElement
   const label=controls().includes(active) && key(active)
-  const unique=label && label.length<=100 && controls().filter(el=>key(el)===label).length===1
+  const unique=uniqueControl(label)===active
   const position={href,y:window.scrollY,label:unique?label:null,top:unique?active.getBoundingClientRect().top:0}
   history.replaceState({...history.state,position},'',href)
 }
@@ -22,7 +27,7 @@ export function restorePosition() {
   const entry=history.state?.position
   if (!entry || entry.href!==location.hash) return false
   const events=['pointerdown','wheel','keydown','touchstart']
-  let frame,timeout
+  let frame,timeout,focused
   const observer=new ResizeObserver(schedule)
   const changes=new MutationObserver(schedule)
   function schedule() {
@@ -31,8 +36,13 @@ export function restorePosition() {
   }
   function apply() {
     if (entry.href!==location.hash || document.querySelector('[aria-modal="true"]')) return stop()
-    const target=entry.label && controls().find(el=>key(el)===entry.label && el.getClientRects().length)
-    if (target) target.focus({preventScroll:true})
+    const match=uniqueControl(entry.label)
+    const target=match && !match.disabled && match.getClientRects().length ? match : null
+    if (focused && focused!==target && focused===document.activeElement) focused.blur()
+    if (target && target!==document.activeElement) {
+      target.focus({preventScroll:true})
+      focused=target
+    }
     const y=target ? window.scrollY+target.getBoundingClientRect().top-entry.top : entry.y
     window.scrollTo({top:y,behavior:'instant'})
   }
@@ -47,7 +57,8 @@ export function restorePosition() {
   cancel=stop
   events.forEach(name=>window.addEventListener(name,stop,true))
   observer.observe(document.body)
-  changes.observe(document.body,{subtree:true,childList:true})
+  changes.observe(document.body,{subtree:true,childList:true,characterData:true,
+    attributeFilter:['disabled','aria-label','data-return-key','aria-modal']})
   timeout=setTimeout(stop,6000)
   schedule()
   return true

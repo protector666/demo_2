@@ -29,7 +29,10 @@ function list(text, max, allowed) {
 export function readLab(search, dataset) {
   const lab = defaultLab(dataset)
   const tab = search.get('lab')
-  if (tab && !tabs(dataset).some(([key])=>key===tab)) return lab
+  if (tab && !tabs(dataset).some(([key])=>key===tab)) {
+    lab.invalid=dataset==='shortvideo' && ['protocol','pair','selected'].some(key=>search.has(key))
+    return lab
+  }
   if (tab) lab.section=tab
   if (dataset!=='shortvideo') return lab
   if (studyTabs.some(([key])=>key===search.get('study'))) lab.study=search.get('study')
@@ -40,7 +43,7 @@ export function readLab(search, dataset) {
   }
   lab.front=search.get('front')==='1'
   const protocol = search.get('protocol')
-  if (protocol==='history' || /^[a-f0-9]{64}$/.test(protocol)) lab.protocol=protocol
+  if (search.getAll('protocol').length===1 && (protocol==='history' || /^[a-f0-9]{64}$/.test(protocol))) lab.protocol=protocol
   else if (search.has('protocol')) lab.invalid=true
   for (const [key,max] of [['pair',2],['selected',4]]) {
     if (!search.has(key)) continue

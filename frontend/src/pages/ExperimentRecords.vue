@@ -43,7 +43,8 @@ const section=computed({
   }
 }), scope=labField('protocol')
 const selected=computed({
-  get:()=>state.lab.selected,
+  // Keep the link for retry, but never mark unverified history rows as selected.
+  get:()=>active.value?.id==='history' ? [] : state.lab.selected,
   set:ids=>{
     if(ids.length) scope.value=active.value.id
     state.lab.selected=ids

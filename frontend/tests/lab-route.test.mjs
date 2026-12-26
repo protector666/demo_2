@@ -29,6 +29,25 @@ test('source-specific allowlists exclude stale links and unrelated pages',()=>{
 
 const a='a'.repeat(32), b='b'.repeat(32), protocol='c'.repeat(64)
 const groups=[{id:protocol,rows:[a,b].map(id=>({id,config:{seed:42}}))}]
+test('ambiguous protocols and obsolete sections cannot discard comparison errors',()=>{
+  for(const query of [`protocol=${protocol}&protocol=history&pair=${a}`,
+    'lab=obsolete&pair=bad',`lab=obsolete&selected=${a}`]) {
+    const state=routeState('#experiments?'+query)
+    assert.ok(selectionIssue(state.lab,groups))
+    assert.ok(selectionIssue(roundtrip(state).lab,groups))
+  }
+  assert.equal(selectionIssue(routeState('#experiments?lab=obsolete').lab,groups),'')
+  for(const dataset of ['vk_lsvd','kuairand_pure']) {
+    assert.deepEqual(routeState(`#experiments?dataset=${dataset}&lab=obsolete&pair=bad`).lab,defaultLab(dataset))
+  }
+})
+test('record selections must belong to the linked verified protocol',()=>{
+  const other='d'.repeat(64)
+  const split=[{id:protocol,rows:[groups[0].rows[0]]},{id:other,rows:[groups[0].rows[1]]}]
+  const state=routeState(`#experiments?lab=results&protocol=${protocol}&selected=${a},${b}`)
+  assert.ok(selectionIssue(state.lab,split))
+  assert.equal(selectionIssue(state.lab,groups),'')
+})
 test('pair order, result selections and empty versus default objectives are preserved',()=>{
   for(const goals of [[],['coverage','seconds']]) {
     const lab={...defaultLab('shortvideo'),protocol,pair:[b,a],selected:[a,b],goals,accuracy:'precision',front:true}
